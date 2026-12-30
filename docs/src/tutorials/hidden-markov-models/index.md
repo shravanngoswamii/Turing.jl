@@ -47,9 +47,9 @@ With this in mind, let's set up our model.
 We are going to use some of our knowledge as modelers to provide additional information about our system.
 This takes the form of the prior on our emission parameter.
 
-$$
+```math
 m_i \sim \mathrm{Normal}(i, 0.5) \quad \text{where} \quad m = \{1,2,3\}
-$$
+```
 
 Simply put, this says that we expect state one to emit values in a Normally distributed manner, where the mean of each state's emissions is that state's value.
 The variance of 0.5 helps the model converge more quickly — consider the case where we have a variance of 1 or 2.

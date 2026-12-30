@@ -102,7 +102,7 @@ The transition, the value returned to the user, is the parameter vector itself.
 
 Metropolis-Hastings proposes ``\theta' \sim q(\theta' \mid \theta)`` and accepts it with probability
 
-```{.cell-bg}
+```math
 \alpha = \min\left[1, \frac{\pi(\theta')}{\pi(\theta)} \frac{q(\theta \mid \theta')}{q(\theta' \mid \theta)}\right].
 ```
 

@@ -11,16 +11,16 @@ The goal is to understand $\mathbf{X}$ through a lower dimensional subspace (e.g
 In order to project the original data matrix into low dimensions, we need to find the principal directions where most of the variations of $\mathbf{X}$ lie in.
 Traditionally, this is implemented via [singular value decomposition (SVD)](https://en.wikipedia.org/wiki/Singular_value_decomposition) which provides a robust and accurate computational framework for decomposing matrix into products of rotation-scaling-rotation matrices, particularly for large datasets (see an illustration [here](https://intoli.com/blog/pca-and-svd/)):
 
-$$
+```math
 \mathbf{X}_{N \times D} =  \mathbf{U}_{N \times r} \times \boldsymbol{\Sigma}_{r \times r}  \times  \mathbf{V}^T_{r \times D}
-$$
+```
 
 where $\Sigma_{r \times r}$ contains only $r := \operatorname{rank} \mathbf{X} \leq \min\{N,D\}$ non-zero singular values of $\mathbf{X}$.
 If we pad $\Sigma$ with zeros and add arbitrary orthonormal columns to $\mathbf{U}$ and $\mathbf{V}$, we obtain the more compact form:[^1]
 
-$$
+```math
 \mathbf{X}_{N \times D} = \mathbf{U}_{N \times N} \mathbf{\Sigma}_{N \times D} \mathbf{V}_{D \times D}^T
-$$
+```
 
 where $\mathbf{U}$ and $\mathbf{V}$ are unitary matrices (i.e. with orthonormal columns).
 Such a decomposition always exists for any matrix.
@@ -35,15 +35,15 @@ Note that, here we use the flipped version of the data matrix. We aim to represe
 
 We first assume that each latent variable $z_i$ is normally distributed:
 
-$$
+```math
 z_i \sim \mathcal{N}(0, I)
-$$
+```
 
 and the corresponding data point is generated via projection:
 
-$$
+```math
 x_i | z_i \sim \mathcal{N}(\mathbf{W} z_i + \boldsymbol{μ}, \sigma^2 \mathbf{I})
-$$
+```
 
 where the projection matrix $\mathbf{W}_{D \times k}$ accommodates the principal axes.
 The above formula expresses $x_i$ as a linear combination of the basis columns in the projection matrix `W`, where the combination coefficients sit in `z_i` (they are the coordinates of `x_i` in the new $k$-dimensional space.).

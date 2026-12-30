@@ -26,13 +26,13 @@ Observe it has three columns:
 
 We will use a Binomial model for the data, whose success probability is parametrised by a transformation of a GP. Something along the lines of:
 
-$$
+```math
 \begin{aligned}
 f & \sim \operatorname{GP}(0, k) \\
 y_j \mid f(d_j) & \sim \operatorname{Binomial}(n_j, g(f(d_j))) \\
 g(x) & := \frac{1}{1 + e^{-x}}
 \end{aligned}
-$$
+```
 
 To do this, let's define our Turing.jl model:
 

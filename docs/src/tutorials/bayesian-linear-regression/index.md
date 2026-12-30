@@ -88,15 +88,15 @@ nothing # hide
 
 In a traditional frequentist model using [OLS](https://en.wikipedia.org/wiki/Ordinary_least_squares), our model might look like:
 
-$$
+```math
 \mathrm{MPG}_i = \alpha + \boldsymbol{\beta}^\mathsf{T}\boldsymbol{X_i}
-$$
+```
 
 where $\boldsymbol{\beta}$ is a vector of coefficients and $\boldsymbol{X}$ is a vector of inputs for observation $i$. The Bayesian model we are more concerned with is the following:
 
-$$
+```math
 \mathrm{MPG}_i \sim \mathcal{N}(\alpha + \boldsymbol{\beta}^\mathsf{T}\boldsymbol{X_i}, \sigma^2)
-$$
+```
 
 where $\alpha$ is an intercept term common to all observations, $\boldsymbol{\beta}$ is a coefficient vector, $\boldsymbol{X_i}$ is the observed data for car $i$, and $\sigma^2$ is a common variance term.
 
@@ -204,9 +204,9 @@ DataFrame(; MPG=testset[!, target], Bayes=test_prediction_bayes, OLS=test_predic
 ```
 
 Now let's evaluate the loss for each method, and each prediction set. We will use the mean squared error to evaluate loss, given by
-$$
+```math
 \mathrm{MSE} = \frac{1}{n} \sum_{i=1}^n {(y_i - \hat{y_i})^2}
-$$
+```
 where $y_i$ is the actual value (true MPG) and $\hat{y_i}$ is the predicted value using either OLS or Bayesian linear regression. A lower MSE indicates a closer fit to the data.
 
 ```@example 1

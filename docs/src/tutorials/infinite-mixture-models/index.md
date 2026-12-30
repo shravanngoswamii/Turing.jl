@@ -70,14 +70,14 @@ end
 
 If we have more than two components, this model can elegantly be extended using a Dirichlet distribution as prior for the mixing weights $\pi_1, \dots, \pi_K$. Note that the Dirichlet distribution is the multivariate generalization of the beta distribution. The resulting model can be written as:
 
-$$
+```math
 \begin{align}
 (\pi_1, \dots, \pi_K) &\sim Dirichlet(K, \alpha) \\
 \mu_k &\sim \mathrm{Normal}(\mu_0, \Sigma_0), \;\; \forall k \\
 z &\sim Categorical(\pi_1, \dots, \pi_K) \\
 x &\sim \mathrm{Normal}(\mu_z, \Sigma)
 \end{align}
-$$
+```
 
 which resembles the model in the [Gaussian mixture model tutorial](../gaussian-mixture-models/index.md) with a slightly different notation.
 
@@ -98,9 +98,9 @@ See Carl E. Rasmussen: [The Infinite Gaussian Mixture Model](https://www.seas.ha
 
 In fact, if the mixing weights are integrated out, the conditional prior for the latent variable $z$ is given by:
 
-$$
+```math
 p(z_i = k \mid z_{\not i}, \alpha) = \frac{n_k + \alpha K}{N - 1 + \alpha}
-$$
+```
 
 where $z_{\not i}$ are the latent assignments of all observations except observation $i$.
 Note that we use $n_k$ to denote the number of observations at component $k$ excluding observation $i$.
@@ -112,15 +112,15 @@ To obtain the Chinese restaurant process construction, we can now derive the con
 
 For $n_k > 0$ we obtain:
 
-$$
+```math
 p(z_i = k \mid z_{\not i}, \alpha) = \frac{n_k}{N - 1 + \alpha}
-$$
+```
 
 and for all infinitely many clusters that are empty (combined) we get:
 
-$$
+```math
 p(z_i = k \mid z_{\not i}, \alpha) = \frac{\alpha}{N - 1 + \alpha}
-$$
+```
 
 Those equations show that the conditional prior for component assignments is proportional to the number of such observations, meaning that the Chinese restaurant process has a rich get richer property.
 
@@ -167,9 +167,9 @@ end
 
 Further, we can see that the number of clusters is logarithmic in the number of observations and data points. This is a side-effect of the "rich-get-richer" phenomenon, i.e. we expect large clusters and thus the number of clusters has to be smaller than the number of observations.
 
-$$
+```math
 \mathbb{E}[K \mid N] \approx \alpha \cdot log \big(1 + \frac{N}{\alpha}\big)
-$$
+```
 
 We can see from the equation that the concentration parameter $\alpha$ allows us to control the number of clusters formed *a priori*.
 
@@ -275,23 +275,23 @@ Alternative methods of constructing a Dirichlet process can be employed via the 
 
 - Size-Biased Sampling Process:
 
-  $$
+  ```math
   j_k \sim \mathrm{Beta}(1, \alpha) \cdot \mathrm{surplus}
-  $$
+  ```
 
 - Stick-Breaking Process:
 
-  $$
+  ```math
   v_k \sim \mathrm{Beta}(1, \alpha)
-  $$
+  ```
 
 - Chinese Restaurant Process:
 
-  $$
+  ```math
   p(z_n = k | z_{1:n-1}) \propto \begin{cases}
   \frac{m_k}{n-1+\alpha}, \text{ if } m_k > 0\\\
   \frac{\alpha}{n-1+\alpha}
   \end{cases}
-  $$
+  ```
 
 For more details see [this article](https://www.stats.ox.ac.uk/%7Eteh/research/npbayes/Teh2010a.pdf).

@@ -30,12 +30,12 @@ nothing # hide
 These differential equations are frequently used to describe the dynamics of biological systems in which two species interact, one as a predator and the other as prey.
 The populations change through time according to the pair of equations
 
-$$
+```math
 \begin{aligned}
 \frac{\mathrm{d}x}{\mathrm{d}t} &= (\alpha - \beta y(t))x(t), \\
 \frac{\mathrm{d}y}{\mathrm{d}t} &= (\delta x(t) - \gamma)y(t),
 \end{aligned}
-$$
+```
 
 where $x(t)$ and $y(t)$ denote the populations of prey and predator at time $t$, respectively, and $\alpha, \beta, \gamma, \delta$ are positive parameters.
 In the absence of predators, the prey population $x$ would increase exponentially at rate $\alpha$ (with dimensions of time^-1^).
@@ -239,12 +239,12 @@ This is useful to model a delayed effect, such as the incubation time of a virus
 
 Here is a delayed version of the Lotka–Volterra system:
 
-$$
+```math
 \begin{aligned}
 \frac{\mathrm{d}x}{\mathrm{d}t} &= \alpha x(t-\tau) - \beta y(t) x(t),\\
 \frac{\mathrm{d}y}{\mathrm{d}t} &= - \gamma y(t) + \delta x(t) y(t),
 \end{aligned}
-$$
+```
 
 where $\tau$ is a (positive) delay and $x(t-\tau)$ is the variable $x$ at an earlier time point $t - \tau$.
 

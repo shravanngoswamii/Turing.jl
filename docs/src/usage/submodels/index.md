@@ -132,12 +132,14 @@ rand(Xoshiro(468), outer_with_retval())
 Here is a motivating example for the use of submodels.
 Suppose we want to fit a (very simplified) regression model to some data $x$ and $y$, where
 
-$$\begin{align}
+```math
+\begin{align}
 c_0 &\sim \text{Normal}(0, 5) \\
 c_1 &\sim \text{Normal}(0, 5) \\
 \mu &= c_0 + c_1x \\
 y &\sim d
-\end{align}$$
+\end{align}
+```
 
 where $d$ is _some_ distribution parameterised by the value of $\mu$, which we don't know the exact form of.
 

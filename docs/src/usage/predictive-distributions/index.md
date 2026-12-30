@@ -42,9 +42,9 @@ mean(chain[@varname(m)])
 If we use these samples of the parameters to generate new data points, we obtain the *posterior predictive distribution*.
 Statistically, this is defined as
 
-$$
+```math
 p(\tilde{x} | \mathbf{X}) = \int p(\tilde{x} | \theta) p(\theta | \mathbf{X}) d\theta,
-$$
+```
 
 where $\tilde{x}$ are the new data which you wish to draw, $\theta$ are the model parameters, and $\mathbf{X}$ are the observed data.
 $p(\tilde{x} | \theta)$ is the distribution of the new data given the parameters, which is specified in the Turing.jl model (the `X ~ ...` line); and $p(\theta | \mathbf{X})$ is the posterior distribution, as given by the Markov chain.
@@ -99,9 +99,9 @@ For example, perhaps `X` contains some time-series data, in which case you can p
 
 Alternatively, if we use the prior distribution of the parameters $p(\theta)$, we obtain the *prior predictive distribution*:
 
-$$
+```math
 p(\tilde{x}) = \int p(\tilde{x} | \theta) p(\theta) d\theta,
-$$
+```
 
 In an exactly analogous fashion to above, you could sample from the prior distribution of the conditioned model, and _then_ pass that to `predict`:
 

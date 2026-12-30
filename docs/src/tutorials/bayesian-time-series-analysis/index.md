@@ -12,11 +12,15 @@ Before we start coding, let us talk about what exactly we mean with time series 
 In a nutshell, it is a divide-and-conquer approach where we express a time series as a sum or a product of simpler series.
 For instance, the time series $f(t)$ can be decomposed into a sum of $n$ components
 
-$$f(t) = \sum_{i=1}^n f_i(t),$$
+```math
+f(t) = \sum_{i=1}^n f_i(t),
+```
 
 or we can decompose $g(t)$ into a product of $m$ components
 
-$$g(t) = \prod_{i=1}^m g_i(t).$$
+```math
+g(t) = \prod_{i=1}^m g_i(t).
+```
 
 We refer to this as *additive* or *multiplicative* [decomposition](https://en.wikipedia.org/wiki/Decomposition_of_time_series) respectively.
 This type of decomposition allows us to reason about individual components separately, which simplifies encoding prior information and interpreting model predictions.
@@ -119,9 +123,9 @@ freq_ptl = plot(
 
 Having constructed the cyclical features, we can finally build our model. The model we will implement looks like this
 
-$$
+```math
 f(t) = \alpha + \beta_t t + \sum_{i=1}^F \beta_{\sin{},i} \sin{}(2\pi f_i t) + \sum_{i=1}^F \beta_{\cos{},i} \cos{}(2\pi f_i t),
-$$
+```
 
 with a Gaussian likelihood $y \sim \mathcal{N}(f(t), \sigma^2)$.
 For convenience we are treating the cyclical feature weights $\beta_{\sin{},i}$ and $\beta_{\cos{},i}$ the same in code and weight them with $\beta_c$.

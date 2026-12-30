@@ -13,10 +13,12 @@ To specify distributions of random variables, Turing models use `~` notation: `x
 This resembles the notation used in statistical models.
 For example, the model:
 
-$$\begin{align}
+```math
+\begin{align}
 a &\sim \text{Normal}(0, 1) \\
 x &\sim \text{Normal}(a, 1)
-\end{align}$$
+\end{align}
+```
 
 is written in Turing as:
 

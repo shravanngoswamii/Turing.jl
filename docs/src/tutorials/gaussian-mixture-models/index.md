@@ -49,20 +49,20 @@ More precisely, we want to infer the mixture weights, the parameters $\mu_1$ and
 In a Bayesian [Gaussian mixture model](https://en.wikipedia.org/wiki/Mixture_model#Gaussian_mixture_model) with $K$ components, each data point $x_i$ ($i = 1,\ldots,N$) is generated according to the following generative process.
 First we draw the model parameters: the cluster means $\mu_k$ and the mixture weights $w$ that determine the probability of each cluster.
 We use standard normal distributions as priors for $\mu_k$ and a Dirichlet distribution with parameters $\alpha_1 = \cdots = \alpha_K = 1$ as prior for $w$:
-$$
+```math
 \begin{aligned}
 \mu_k &\sim \mathcal{N}(0, 1) \qquad (k = 1,\ldots,K)\\
 w &\sim \operatorname{Dirichlet}(\alpha_1, \ldots, \alpha_K)
 \end{aligned}
-$$
+```
 After having constructed all the necessary model parameters, we can generate an observation by first selecting one of the clusters
-$$
+```math
 z_i \sim \operatorname{Categorical}(w) \qquad (i = 1,\ldots,N),
-$$
+```
 and then drawing the datum accordingly, i.e., in our example drawing
-$$
+```math
 x_i \sim \mathcal{N}([\mu_{z_i}, \mu_{z_i}]^\mathsf{T}, I) \qquad (i=1,\ldots,N).
-$$
+```
 For more details on Gaussian mixture models, refer to Chapter 9 of Christopher M. Bishop, *Pattern Recognition and Machine Learning*.
 
 We specify the model in Turing:
@@ -246,11 +246,15 @@ scatter(
 
 We can write out the marginal posterior of (continuous) $w, \mu$ by summing out the influence of our (discrete) assignments $z_i$ from our likelihood:
 
-$$p(y \mid w, \mu ) = \sum_{k=1}^K w_k p_k(y \mid \mu_k)$$
+```math
+p(y \mid w, \mu ) = \sum_{k=1}^K w_k p_k(y \mid \mu_k)
+```
 
 In our case, this gives us:
 
-$$p(y \mid w, \mu) = \sum_{k=1}^K w_k \cdot \operatorname{MvNormal}(y \mid \mu_k, I)$$
+```math
+p(y \mid w, \mu) = \sum_{k=1}^K w_k \cdot \operatorname{MvNormal}(y \mid \mu_k, I)
+```
 
 
 ### Marginalizing By Hand
@@ -259,7 +263,9 @@ We could implement the above version of the Gaussian mixture model in Turing as 
 
 First, Turing uses log-probabilities, so the likelihood above must be converted into log-space:
 
-$$\log \left( p(y \mid w, \mu) \right) = \text{logsumexp} \left[\log (w_k) + \log(\operatorname{MvNormal}(y \mid \mu_k, I)) \right]$$
+```math
+\log \left( p(y \mid w, \mu) \right) = \text{logsumexp} \left[\log (w_k) + \log(\operatorname{MvNormal}(y \mid \mu_k, I)) \right]
+```
 
 Where we sum the components with `logsumexp` from the [`LogExpFunctions.jl` package](https://juliastats.org/LogExpFunctions.jl/stable/).
 The manually incremented likelihood can be added to the log-probability with `@addlogprob!`, giving us the following model:
@@ -348,7 +354,9 @@ plot(chains[[@varname(μ[1]), @varname(μ[2])]], legend=true)
 As we have summed over possible assignments, the latent parameter representing the assignments is no longer available in our chain.
 This is not a problem, however, as given any fixed sample $(\mu, w)$, the assignment probability $p(z_i \mid y_i)$ can be recovered using Bayes's theorme:
 
-$$p(z_i \mid y_i) = \frac{p(y_i \mid z_i) p(z_i)}{\sum_{k = 1}^K \left(p(y_i \mid z_i) p(z_i) \right)}$$
+```math
+p(z_i \mid y_i) = \frac{p(y_i \mid z_i) p(z_i)}{\sum_{k = 1}^K \left(p(y_i \mid z_i) p(z_i) \right)}
+```
 
 This quantity can be computed for every $p(z = z_i \mid y_i)$, resulting in a probability vector, which is then used to sample posterior predictive assignments from a categorial distribution.
 For details on the mathematics here, see [the Stan documentation on latent discrete parameters](https://mc-stan.org/docs/stan-users-guide/latent-discrete.html).

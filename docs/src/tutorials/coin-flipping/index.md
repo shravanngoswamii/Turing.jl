@@ -103,13 +103,17 @@ Over time, with more and more coin flips, $\alpha$ and $\beta$ will be approxima
 
 The mean of the $\operatorname{Beta}(\alpha, \beta)$ distribution is
 
-$$\operatorname{E}[X] = \dfrac{\alpha}{\alpha+\beta}.$$
+```math
+\operatorname{E}[X] = \dfrac{\alpha}{\alpha+\beta}.
+```
 
 This implies that the plot of the distribution will become centred around 0.5 for a large enough number of coin flips, as we expect $\alpha \approx \beta$.
 
 The variance of the $\operatorname{Beta}(\alpha, \beta)$ distribution is
 
-$$\operatorname{var}[X] = \dfrac{\alpha\beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)}.$$
+```math
+\operatorname{var}[X] = \dfrac{\alpha\beta}{(\alpha + \beta)^2 (\alpha + \beta + 1)}.
+```
 
 Thus the variance of the distribution will approach 0 with more and more samples, as the denominator will grow faster than will the numerator.
 More samples means less variance.

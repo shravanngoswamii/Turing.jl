@@ -35,7 +35,9 @@ println("logpdf: $(logpdf(Normal(), samples[1]))")
 
 The probability density function for the normal distribution with mean 0 and standard deviation 1 is
 
-$$p(x) = \frac{1}{\sqrt{2\pi}} \exp{\left(-\frac{x^2}{2}\right)},$$
+```math
+p(x) = \frac{1}{\sqrt{2\pi}} \exp{\left(-\frac{x^2}{2}\right)},
+```
 
 so we could also have calculated this manually using:
 
@@ -105,14 +107,18 @@ This 'explanation' on its own does not really mean much, though.
 A perhaps more useful approach is to not talk about _probability densities_, but instead to make it more concrete by relating them to actual _probabilities_.
 If we think about the normal distribution as a continuous curve, what the probability density function $p(x)$ really tells us is that: for any two points $a$ and $b$ (where $a \leq b$), the probability of drawing a sample between $a$ and $b$ is the corresponding area under the curve, i.e.
 
-$$\int_a^b p(x) \, \mathrm{d}x.$$
+```math
+\int_a^b p(x) \, \mathrm{d}x.
+```
 
 For example, if $(a, b) = (-\infty, \infty)$, then the probability of drawing a sample between $a$ and $b$ is 1.
 
 Let's say that the probability density function of the log-normal distribution is $q(y)$.
 Then, the area under the curve between the two points $\exp(a)$ and $\exp(b)$ is:
 
-$$\int_{\exp(a)}^{\exp(b)} q(y) \, \mathrm{d}y.$$
+```math
+\int_{\exp(a)}^{\exp(b)} q(y) \, \mathrm{d}y.
+```
 
 This integral should be equal to the one above, because the probability of drawing from $[a, b]$ in the original distribution should be the same as the probability of drawing from $[\exp(a), \exp(b)]$ in the transformed distribution.
 The question we have to solve here is: how do we find a function $q(y)$ such that this equality holds?
@@ -120,14 +126,17 @@ The question we have to solve here is: how do we find a function $q(y)$ such tha
 We can approach this by making the substitution $y = \exp(x)$ in the first integral (see [Wikipedia](https://en.wikipedia.org/wiki/Integration_by_substitution) for a refresher on substitutions in integrals, if needed).
 We have that:
 
-$$\frac{\mathrm{d}y}{\mathrm{d}x} = \exp(x) = y \implies \mathrm{d}x = \frac{1}{y}\,\mathrm{d}y$$
+```math
+\frac{\mathrm{d}y}{\mathrm{d}x} = \exp(x) = y \implies \mathrm{d}x = \frac{1}{y}\,\mathrm{d}y
+```
 
 and so
 
-$$\int_{x=a}^{x=b} p(x) \, \mathrm{d}x
+```math
+\int_{x=a}^{x=b} p(x) \, \mathrm{d}x
   = \int_{y=\exp(a)}^{y=\exp(b)} p(\log(y)) \frac{1}{y} \,\mathrm{d}y
   = \int_{\exp(a)}^{\exp(b)} q(y) \, \mathrm{d}y,
-$$
+```
 
 from which we can read off $q(y) = p(\log(y)) / y$.
 
@@ -158,7 +167,9 @@ println("Actual   : $(logpdf(MyLogNormal(), samples_lognormal[1]))")
 The same process can be applied to any kind of (invertible) transformation.
 If we have some transformation from $x$ to $y$, and the probability density functions of $x$ and $y$ are $p(x)$ and $q(y)$ respectively, then we have a general formula that:
 
-$$q(y) = p(x) \left| \frac{\mathrm{d}x}{\mathrm{d}y} \right|.$$
+```math
+q(y) = p(x) \left| \frac{\mathrm{d}x}{\mathrm{d}y} \right|.
+```
 
 In this case, we had $y = \exp(x)$, so $\mathrm{d}x/\mathrm{d}y = 1/y$.
 (This equation is (11.5) in Bishop's textbook.)
@@ -170,7 +181,9 @@ In this case, we had $y = \exp(x)$, so $\mathrm{d}x/\mathrm{d}y = 1/y$.
 
 Note that $\mathrm{d}y/\mathrm{d}x$ is equal to $(\mathrm{d}x/\mathrm{d}y)^{-1}$, so the formula above can also be written as:
 
-$$q(y) \left| \frac{\mathrm{d}y}{\mathrm{d}x} \right| = p(x).$$
+```math
+q(y) \left| \frac{\mathrm{d}y}{\mathrm{d}x} \right| = p(x).
+```
 
 ## The Jacobian
 
@@ -179,18 +192,24 @@ In this case, we need to extend the rule above by introducing what is known as t
 
 In this case, the rule above has to be extended by replacing the derivative $\mathrm{d}x/\mathrm{d}y$ with the determinant of the inverse Jacobian matrix:
 
-$$\mathbf{J} = \begin{pmatrix}
+```math
+\mathbf{J} = \begin{pmatrix}
 \partial y_1/\partial x_1 & \partial y_1/\partial x_2 \\
 \partial y_2/\partial x_1 & \partial y_2/\partial x_2
-\end{pmatrix}.$$
+\end{pmatrix}.
+```
 
 This allows us to write the direct generalisation as:
 
-$$q(y_1, y_2) \left| \det(\mathbf{J}) \right| = p(x_1, x_2),$$
+```math
+q(y_1, y_2) \left| \det(\mathbf{J}) \right| = p(x_1, x_2),
+```
 
 or equivalently,
 
-$$q(y_1, y_2) = p(x_1, x_2) \left| \det(\mathbf{J}^{-1}) \right|.$$
+```math
+q(y_1, y_2) = p(x_1, x_2) \left| \det(\mathbf{J}^{-1}) \right|.
+```
 
 where $\mathbf{J}^{-1}$ is the inverse of the Jacobian matrix.
 This is the same as equation (11.9) in Bishop.
@@ -198,10 +217,12 @@ This is the same as equation (11.9) in Bishop.
 !!! note
     Instead of inverting the original Jacobian matrix to get $\mathbf{J}^{-1}$, we could also use the Jacobian of the inverse function:
 
-    $$\mathbf{J}_\text{inv} = \begin{pmatrix}
+    ```math
+    \mathbf{J}_\text{inv} = \begin{pmatrix}
     \partial x_1/\partial y_1 & \partial x_1/\partial y_2 \\
     \partial x_2/\partial y_1 & \partial x_2/\partial y_2
-    \end{pmatrix}.$$
+    \end{pmatrix}.
+    ```
 
     As it turns out, these are entirely equivalent: the Jacobian of the inverse function is the inverse of the original Jacobian matrix.
 
@@ -215,29 +236,37 @@ A motivating example where one might like to use a Jacobian is the [Box–Muller
 
 The Box–Muller transform works by first sampling two random variables from the uniform distribution between 0 and 1:
 
-$$\begin{align}
+```math
+\begin{align}
 x_1 &\sim U(0, 1) \\
 x_2 &\sim U(0, 1).
-\end{align}$$
+\end{align}
+```
 
 Both of these have a probability density function of $p(x) = 1$ for $0 < x \leq 1$, and 0 otherwise.
 Because they are independent, we can write that
 
-$$p(x_1, x_2) = p(x_1) p(x_2) = \begin{cases}
+```math
+p(x_1, x_2) = p(x_1) p(x_2) = \begin{cases}
 1 & \text{if } 0 < x_1 \leq 1 \text{ and } 0 < x_2 \leq 1, \\
 0 & \text{otherwise}.
-\end{cases}$$
+\end{cases}
+```
 
 The next step is to perform the transforms
 
-$$\begin{align}
+```math
+\begin{align}
 y_1 &= \sqrt{-2 \log(x_1)} \cos(2\pi x_2); \\
 y_2 &= \sqrt{-2 \log(x_1)} \sin(2\pi x_2),
-\end{align}$$
+\end{align}
+```
 
 and it turns out that with these transforms, both $y_1$ and $y_2$ are independent and normally distributed with mean 0 and standard deviation 1, i.e.
 
-$$q(y_1, y_2) = \frac{1}{2\pi} \exp{\left(-\frac{y_1^2}{2}\right)} \exp{\left(-\frac{y_2^2}{2}\right)}.$$
+```math
+q(y_1, y_2) = \frac{1}{2\pi} \exp{\left(-\frac{y_1^2}{2}\right)} \exp{\left(-\frac{y_2^2}{2}\right)}.
+```
 
 How can we show that this is the case?
 
@@ -245,49 +274,63 @@ There are many ways to work out the required calculus.
 Some are more elegant and some rather less so!
 One of the less headache-inducing ways is to define the intermediate variables:
 
-$$r = \sqrt{-2 \log(x_1)}; \quad \theta = 2\pi x_2,$$
+```math
+r = \sqrt{-2 \log(x_1)}; \quad \theta = 2\pi x_2,
+```
 
 from which we can see that $y_1 = r\cos\theta$ and $y_2 = r\sin\theta$, and hence
 
-$$\begin{align}
+```math
+\begin{align}
 x_1 &= \exp{\left(-\frac{r^2}{2}\right)} = \exp{\left(-\frac{y_1^2}{2}\right)}\exp{\left(-\frac{y_2^2}{2}\right)}; \\
 x_2 &= \frac{\theta}{2\pi} = \frac{1}{2\pi} \, \arctan\left(\frac{y_2}{y_1}\right).
-\end{align}$$
+\end{align}
+```
 
 This lets us obtain the requisite partial derivatives in a way that doesn't involve _too_ much algebra.
 As an example, we have
 
-$$\frac{\partial x_1}{\partial y_1} = -y_1 \exp{\left(-\frac{y_1^2}{2}\right)}\exp{\left(-\frac{y_2^2}{2}\right)} = -y_1 x_1,$$
+```math
+\frac{\partial x_1}{\partial y_1} = -y_1 \exp{\left(-\frac{y_1^2}{2}\right)}\exp{\left(-\frac{y_2^2}{2}\right)} = -y_1 x_1,
+```
 
 (where we used the product rule), and
 
-$$\frac{\partial x_2}{\partial y_1} = \frac{1}{2\pi} \left(\frac{1}{1 + (y_2/y_1)^2}\right) \left(-\frac{y_2}{y_1^2}\right),$$
+```math
+\frac{\partial x_2}{\partial y_1} = \frac{1}{2\pi} \left(\frac{1}{1 + (y_2/y_1)^2}\right) \left(-\frac{y_2}{y_1^2}\right),
+```
 
 (where we used the chain rule, and the derivative $\mathrm{d}(\arctan(a))/\mathrm{d}a = 1/(1 + a^2)$).
 
 Putting together the Jacobian matrix, we have:
 
-$$\mathbf{J} = \begin{pmatrix}
+```math
+\mathbf{J} = \begin{pmatrix}
 -y_1 x_1 & -y_2 x_1 \\
 -cy_2/y_1^2 & c/y_1 \\
-\end{pmatrix},$$
+\end{pmatrix},
+```
 
 where $c = [2\pi(1 + (y_2/y_1)^2)]^{-1}$.
 The determinant of this matrix is
 
-$$\begin{align}
+```math
+\begin{align}
 \det(\mathbf{J}) &= -cx_1 - cx_1(y_2/y_1)^2 \\
 &= -cx_1\left[1 + \left(\frac{y_2}{y_1}\right)^2\right] \\
 &= -\frac{1}{2\pi} x_1 \\
 &= -\frac{1}{2\pi}\exp{\left(-\frac{y_1^2}{2}\right)}\exp{\left(-\frac{y_2^2}{2}\right)},
-\end{align}$$
+\end{align}
+```
 
 Coming right back to our probability density, we have that
 
-$$\begin{align}
+```math
+\begin{align}
 q(y_1, y_2) &= p(x_1, x_2) \cdot |\det(\mathbf{J})| \\
 &= \frac{1}{2\pi}\exp{\left(-\frac{y_1^2}{2}\right)}\exp{\left(-\frac{y_2^2}{2}\right)},
-\end{align}$$
+\end{align}
+```
 
 as desired.
 
