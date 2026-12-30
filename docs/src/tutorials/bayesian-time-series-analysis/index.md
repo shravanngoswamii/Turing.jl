@@ -6,7 +6,7 @@ To analyse this it is useful to decompose time series into simpler components (c
 and infer their relevance.
 In this tutorial we are going to use Turing for time series analysis and learn about useful ways to decompose time series.
 
-# Modelling time series
+## Modelling time series
 
 Before we start coding, let us talk about what exactly we mean with time series decomposition.
 In a nutshell, it is a divide-and-conquer approach where we express a time series as a sum or a product of simpler series.
@@ -76,7 +76,7 @@ $\tilde{g}(t) = f₁(t) * (1 + f₂(t)) * (1 + f₃(t)),$
 but for convenience we will leave it as is.
 The inference machinery is the same for both cases.
 
-# Model fitting
+## Model fitting
 
 Having discussed time series decomposition, let us fit a model to the time series above and recover the true parameters.
 Before building our model, we standardise the time axis to $[0, 1]$ and subtract the max of the time series.
@@ -343,7 +343,7 @@ plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])
 
 While a multiplicative model does manage to fit the data, it does not recover the true parameters for this dataset.
 
-# Wrapping up
+## Wrapping up
 
 In this tutorial we have seen how to implement and fit time series models using additive and multiplicative decomposition.
 We also saw how to visualise the model fit, and how to interpret learned cyclical components.

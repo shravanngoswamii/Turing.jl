@@ -1,12 +1,12 @@
 # Variational Inference
 
-# Overview
+## Overview
 
 In this post, we'll examine variational inference (VI), a family of approximate Bayesian inference methods. We will focus on one of the more standard VI methods, Automatic Differentiation Variational Inference (ADVI).
 
 Here, we'll examine the theory behind VI, but if you're interested in using ADVI in Turing, [check out this tutorial](../../../tutorials/variational-inference/index.md).
 
-# Motivation
+## Motivation
 
 In Bayesian inference, one usually specifies a model as follows: given data $\\{x_i\\}_{i = 1}^n$,
 
@@ -33,7 +33,7 @@ In such a case, it might be desirable to sacrifice some of these asymptotic guar
 
 There are multiple approaches to take in this case, one of which is **variational inference (VI)**.
 
-# Variational Inference (VI)
+## Variational Inference (VI)
 
 In VI, we're looking to approximate $p(z \mid \\{ x_i \\}_{i = 1}^n )$ using some _approximate_ or _variational_ posterior $q(z)$.
 
@@ -65,7 +65,7 @@ Otherwise, there might be a point $z_0 \sim q(z)$ such that $p(z_0 \mid \\{ x_i 
 
 One major problem: as we can see in the definition of the KL-divergence, we need $p(z \mid \\{ x_i \\}_{i = 1}^n)$ for any $z$ if we want to compute the KL-divergence between this and $q(z)$. We don't have that. The entire reason we even do Bayesian inference is that we don't know the posterior! Clearly this isn't going to work. _Or is it?!_
 
-## Computing KL-divergence without knowing the posterior
+### Computing KL-divergence without knowing the posterior
 
 First off, recall that
 
@@ -126,7 +126,7 @@ Sidenote: in the case where $q(z)$ is tractable but $\mathbb{H} \left(q(z) \righ
 
 Also, I fooled you real good: the ELBO _isn't_ an arbitrary name, hah! In fact it's an abbreviation for the **expected lower bound (ELBO)** because it, uhmm, well, it's the _expected_ lower bound (remember $\mathrm{D_{KL}} \ge 0$). Yup.
 
-## Maximizing the ELBO
+### Maximizing the ELBO
 
 Finding the optimal $q$ over _all_ possible densities of course isn't feasible. Instead we consider a family of _parameterized_ densities $\mathscr{D}\_{\Theta}$ where $\Theta$ denotes the space of possible parameters. Each density in this family $q\_{\theta} \in \mathscr{D}\_{\Theta}$ is parameterized by a unique $\theta \in \Theta$. Moreover, we'll assume
 
@@ -147,7 +147,7 @@ Under this assumption we can differentiate the sampling process by taking the de
 
 With all this nailed down, we eventually reach the section on **Automatic Differentiation Variational Inference (ADVI)**.
 
-## Automatic Differentiation Variational Inference (ADVI)
+### Automatic Differentiation Variational Inference (ADVI)
 
 So let's revisit the assumptions we've made at this point:
 
@@ -185,7 +185,7 @@ $$
 \theta = (\mu, \sigma^2) := (\mu\_1, \dots, \mu\_d, \sigma\_1^2, \dots, \sigma\_d^2).
 $$
 
-### Examples
+#### Examples
 
 As a (trivial) example we could apply the approach described above to is the following generative model for $p(z \mid \\{ x_i \\}\_{i = 1}^n)$:
 
@@ -230,11 +230,11 @@ $$
 
 Recall from the definition of the KL-divergence that when this is the case, the KL-divergence isn't well defined. This gets us to the *automatic* part of ADVI.
 
-### "Automatic"? How?
+#### "Automatic"? How?
 
 For a lot of the standard (continuous) densities $p$ we can actually construct a probability density $\tilde{p}$ with non-zero probability on all of $\mathbb{R}$ by *transforming* the "constrained" probability density $p$ to $\tilde{p}$. In fact, in these cases this is a one-to-one relationship. As we'll see, this helps solve the support-issue we've been going on and on about.
 
-#### Transforming densities using change of variables
+##### Transforming densities using change of variables
 
 If we want to compute the probability of $x$ taking a value in some set $A \subseteq \mathrm{supp} \left( p(x) \right)$, we have to integrate $p(x)$ over $A$, i.e.
 
@@ -274,7 +274,7 @@ $$
 
 *Note: it's also necessary that the log-abs-det-jacobian term is non-vanishing. This can for example be accomplished by assuming $f$ to also be elementwise monotonic.*
 
-#### Back to VI
+##### Back to VI
 
 So why is this is useful? Well, we're looking to generalise our approach using a normal distribution to cases where the supports don't match up. How about defining $q(z)$ by
 

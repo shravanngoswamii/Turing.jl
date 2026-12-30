@@ -1,6 +1,6 @@
 # Documentation
 
-# Navigating Turing's documentation system
+## Navigating Turing's documentation system
 
 Each of the packages in the Turing ecosystem (see [Libraries](https://turinglang.org/library/)) has its own documentation, which is typically found in the `docs` folder of the corresponding package.
 For example, the source code for DynamicPPL's documentation can be found in [its repository](https://github.com/TuringLang/DynamicPPL.jl).
@@ -16,7 +16,7 @@ This is because it is more easily discoverable for users via the search bar and 
 Documentation written on the individual package repositories can be found via the main site's search bar (due to a GitHub workflow that scrapes all the packages' contents and indexes them here), but once you navigate to a package's documentation, you cannot then use the sidebar to come back to the main documentation site.
 As such, we tend to only use package-specific documentation for developer notes and API docs.
 
-## Documenting unreleased features
+### Documenting unreleased features
 
 There are sometimes cases where it is not possible to add docs to the `docs` repository.
 In particular, because the `docs` repo builds from a released version of Turing and all its dependencies, new features in unreleased versions cannot be documented here.
@@ -25,9 +25,9 @@ However, it's always better to document things as you go along rather than to wa
 In such instances, we recommend first adding documentation to the relevant package's internal documentation (using Documenter.jl as usual), and later copying it over to the main `docs` repository (adjusting for the Quarto format) once the new version is released.
 Note that because the `docs` repository is tied to a specific version of Turing.jl, if you have updated the documentation for a new dependency of Turing (e.g. DynamicPPL or Bijectors), you also need to ensure that there is a version of Turing.jl that is compatible with that new version.
 
-# How to contribute to the docs repo
+## How to contribute to the docs repo
 
-## Local development
+### Local development
 
 The `TuringLang/docs` repository uses Quarto.
 You can add a new page by creating a new `.qmd` file and including its filepath in the top-level `_quarto.yml` file, which defines the structure of the website.
@@ -38,7 +38,7 @@ When you create a new page, you can test it locally by running `quarto render /p
 Note that if you use `quarto preview`, this may take a very long time since Quarto will attempt to render the entire site!
 You can see the [repository README](https://github.com/TuringLang/docs) for some information on how to get around this using the `_freeze` folder.
 
-## The docs environment
+### The docs environment
 
 The `docs` repository is built from a single Manifest file, which contains a pinned version of Turing.jl.
 All notebooks are run with the same environment, which ensures consistency across the documentation site.
@@ -51,7 +51,7 @@ Whenever a new version of Turing.jl is released, the Manifest file should ideall
 This process is not yet automated, though, so sometimes the version of Turing may fall behind the latest release.
 Usually for minor versions we make sure to update the docs as soon as practicable, but less so for patch versions.
 
-## GitHub CI
+### GitHub CI
 
 Each PR to the `docs` repository will trigger two GitHub Actions workflows:
 

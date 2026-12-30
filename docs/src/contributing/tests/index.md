@@ -1,6 +1,6 @@
 # Tests
 
-# Running all tests
+## Running all tests
 
 For any Julia repository, you can run the whole suite by running `julia --project=.` from the root of the Turing repository, and then running
 
@@ -14,7 +14,7 @@ or equivalently
 import Pkg; Pkg.test()
 ```
 
-# Running a subset of tests
+## Running a subset of tests
 
 However, it is not always desirable to run the entire test suite: Turing.jl's test suite takes around an hour.
 It would be far better to run only a subset of tests when working on a specific feature.
@@ -30,7 +30,7 @@ For example, if `test/runtests.jl` includes `test/utils.jl`, and `test/myfeature
 
 Any help in refactoring test suites in this way is very welcome!
 
-## Turing.jl
+### Turing.jl
 
 For the main Turing.jl repository, we can't use TestPicker.jl (yet).
 You can, however, run specific test files using the `test_args` keyword argument of `Pkg.test()`.
@@ -48,7 +48,7 @@ julia --project=. -e 'import Pkg; Pkg.test(; test_args=ARGS)' -- optim hmc --ski
 
 (or equivalently, set the global `ARGS` variable, and call `include("test/runtests.jl")`.)
 
-## DynamicPPL.jl
+### DynamicPPL.jl
 
 DynamicPPL has been completely set up to work with TestPicker.
 Consequently, you can run any test file on its own by:
@@ -58,7 +58,7 @@ Consequently, you can run any test file on its own by:
 
 If you are modifying another package to be compatible with TestPicker, you can follow the style of the test files in DynamicPPL as a guide.
 
-## Other repositories
+### Other repositories
 
 Other repositories in the Turing ecosystem are in various stages of being set up to work with TestPicker; you will have to check this by yourself.
 

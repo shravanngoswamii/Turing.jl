@@ -5,7 +5,7 @@ Contributions of all kinds are welcome, whether that's fixing a bug, writing a t
 
 If you're not sure where to begin, feel free to ask on any issue, or come say hello in the `#turing` channel on the [Julia Slack](https://julialang.org/slack/) or [Discourse](https://discourse.julialang.org/c/domain/probprog/48).
 
-# What kinds of contributions are we looking for?
+## What kinds of contributions are we looking for?
 
 - **Bug reports and edge cases:** If you run into something that doesn't work, please [open an issue](https://github.com/TuringLang/Turing.jl/issues)! If you aren't sure which repository to post on, don't worry: just post it on the main Turing.jl repo and we can triage it.
 
@@ -23,7 +23,7 @@ If you're not sure where to begin, feel free to ask on any issue, or come say he
 
 However, please don't let these categories restrict you: please do feel free to open pull requests or issues for anything you think would be a useful contribution!
 
-# Overview of the TuringLang ecosystem
+## Overview of the TuringLang ecosystem
 
 The Turing ecosystem really comprises [a number of Julia packages](https://turinglang.org/library).
 The most important ones to know about are:
@@ -42,7 +42,7 @@ The most important ones to know about are:
 
 If you're looking to contribute documentation, do also check out our guide to [documentation contributions](../documentation/index.md), as that describes how Turing's docs are structured.
 
-# New to Julia / open-source development?
+## New to Julia / open-source development?
 
 If you are new to open-source, GitHub has a [good introduction to the workflow](https://docs.github.com/en/get-started/using-github/github-flow), and Julia's own [contribution guide](https://github.com/JuliaLang/julia/blob/master/CONTRIBUTING.md) is also helpful.
 

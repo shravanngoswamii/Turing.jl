@@ -6,7 +6,7 @@ Even an imperfect or half-finished PR is welcome; it's often easier to discuss c
 Once you open a PR, someone from the dev team will review your code (if they don't, ping `@TuringLang/maintainers` in a comment to get their attention).
 If all looks good, we'll merge it. If not, we'll help you fix it and then merge it.
 
-# Which branch should I target?
+## Which branch should I target?
 
 All TuringLang repositories follow [semantic versioning](https://semver.org/); however, the way we manage this differs between repositories.
 
@@ -24,7 +24,7 @@ If you're unsure about whether your change is breaking, just let us know in the 
 **Other repositories** don't have separate `main` and `breaking` branches.
 In this case, if you have a breaking change, just target `main` and make sure to increment the appropriate version in the `Project.toml` file (see below).
 
-# Version numbers
+## Version numbers
 
 For packages which have a version number of `0.x.y`:
 
@@ -45,7 +45,7 @@ For packages which have a version number of `1.x.y` or higher:
 - If you are introducing breaking changes, you should increment the major version (the first number) and reset the minor and patch versions to zero.
   For example, 1.2.3 would go to 2.0.0.
 
-# Changelogs
+## Changelogs
 
 When you make a PR, please add an entry to `HISTORY.md` describing the change.
 You can see existing entries for examples of the style.
@@ -53,14 +53,14 @@ You can see existing entries for examples of the style.
 If you are working on a repo that does not already have a `HISTORY.md` file, please consider creating one at the root of the repository!
 A changelog that's started late is still better than no changelog at all.
 
-# What happens after I open a PR?
+## What happens after I open a PR?
 
-## Code review
+### Code review
 
 A maintainer will review your code.
 This is a collaborative process: don't worry if you get comments or change requests, that's normal and expected.
 
-## CI checks
+### CI checks
 
 We run the test suite in GitHub Actions for several Julia versions.
 Generally, all tests and code formatting checks should pass before merging.

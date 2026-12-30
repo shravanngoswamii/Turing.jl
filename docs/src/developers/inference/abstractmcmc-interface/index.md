@@ -1,6 +1,6 @@
 # Interface Guide
 
-# The sampling interface
+## The sampling interface
 
 Turing's samplers are built on the interface defined in [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl), a small set of types and functions that any Markov chain Monte Carlo sampler can implement.
 A sampler written against this interface gets multiple-chain sampling, warmup and thinning, progress logging and callbacks from `sample` without writing any of that itself, and can be used on Turing models through `externalsampler`.
@@ -8,7 +8,7 @@ A sampler written against this interface gets multiple-chain sampling, warmup an
 This guide implements the interface without Turing, using a Metropolis-Hastings sampler as the example.
 The [Implementing Samplers](../implementing-samplers/index.md) page works through a second, more involved example, and the [External Samplers](../../../usage/external-samplers/index.md) page lists what Turing additionally needs from a sampler.
 
-## Interface overview
+### Interface overview
 
 A sampler implements:
 
@@ -27,17 +27,17 @@ Optionally, it can also implement:
 
 Everything else comes from `sample`: `MCMCThreads()`, `MCMCDistributed()` and `MCMCSerial()` for several chains, `num_warmup`, `discard_initial` and `thinning`, progress logging, `callback`, and `initial_params` and `initial_state` for choosing where to start.
 
-## Why do you have an interface?
+### Why do you have an interface?
 
 Markov chain Monte Carlo methods share most of their machinery: run a kernel repeatedly, keep the draws, report progress, run several chains at once.
 An interface lets each sampler package implement only its kernel and share the rest, and lets one sampler serve every model implementation that speaks the interface, Turing models included.
 
-## Implementing Metropolis-Hastings without Turing
+### Implementing Metropolis-Hastings without Turing
 
 [Metropolis-Hastings](https://en.wikipedia.org/wiki/Metropolis%E2%80%93Hastings_algorithm) is often the first sampling method that people meet, and it is short enough to implement completely here.
 A full implementation with several proposal types lives in [AdvancedMH.jl](https://github.com/TuringLang/AdvancedMH.jl).
 
-### Imports
+#### Imports
 
 ```@example 1
 using AbstractMCMC: AbstractMCMC
@@ -48,7 +48,7 @@ using Random
 using Statistics: mean, std
 ```
 
-### Model
+#### Model
 
 The sampler needs one thing from the model: the log density at a parameter vector.
 AbstractMCMC wraps any object that implements the [LogDensityProblems.jl](https://github.com/tpapp/LogDensityProblems.jl) interface in `AbstractMCMC.LogDensityModel`, and samplers define their `step` methods on that wrapper.
@@ -74,7 +74,7 @@ data = rand(Xoshiro(1), Normal(5, 3), 30)
 model = AbstractMCMC.LogDensityModel(NormalDensity(data))
 ```
 
-### Sampler
+#### Sampler
 
 The sampler holds the proposal distribution and nothing else.
 
@@ -84,7 +84,7 @@ struct MetropolisHastings{D} <: AbstractMCMC.AbstractSampler
 end
 ```
 
-### State
+#### State
 
 The state holds the current position and its log density.
 Caching the log density means each iteration evaluates the model once, for the proposal, rather than twice.
@@ -98,7 +98,7 @@ end
 
 The transition, the value returned to the user, is the parameter vector itself.
 
-### Steps
+#### Steps
 
 Metropolis-Hastings proposes ``\theta' \sim q(\theta' \mid \theta)`` and accepts it with probability
 
@@ -148,7 +148,7 @@ function AbstractMCMC.step(
 end
 ```
 
-### Sampling
+#### Sampling
 
 That is the whole sampler.
 `sample` runs the two methods, throws away the first 2000 draws, and then collects the 20000 requested transitions and returns them as a vector.
@@ -186,14 +186,14 @@ chains = AbstractMCMC.sample(
 [mean(reduce(hcat, chain); dims=2) for chain in chains]
 ```
 
-### Chain formats
+#### Chain formats
 
 By default `sample` returns the vector of transitions, which is what `chain_type=Any` means.
 To return a richer object, implement `AbstractMCMC.bundle_samples(samples, model, sampler, state, chain_type; kwargs...)` for the `chain_type` you want to support, and users select it with the `chain_type` keyword argument of `sample`.
 When the sampler is used on a Turing model through `externalsampler`, Turing builds its own chain from `AbstractMCMC.getparams(state)` and `AbstractMCMC.getstats(state)`, so those two methods are what to implement next.
 The [External Samplers](../../../usage/external-samplers/index.md) page describes that path.
 
-## Conclusion
+### Conclusion
 
 Two `step` methods and a sampler type are enough to plug a new algorithm into `sample`, and from there into Turing.
 The interface keeps evolving, so please open an issue at [AbstractMCMC](https://github.com/TuringLang/AbstractMCMC.jl) with feature requests or problems.

@@ -3,7 +3,7 @@
 The TuringLang ecosystem currently uses [JuliaFormatter.jl](https://github.com/domluna/JuliaFormatter.jl) to ensure consistent code style across the codebase.
 All code must be formatted before submitting a pull request, and ideally with every commit.
 
-# Basic usage
+## Basic usage
 
 We use v1 of JuliaFormatter (as of the time of writing, JuliaFormatter v2 is still somewhat unreliable).
 Make sure to install it in your *global* Julia environment (not the project environment, as adding it to the `Project.toml` would make it an invalid dependency of the project):
@@ -21,7 +21,7 @@ julia -e 'using JuliaFormatter; format(".")'
 
 Run this command from the root of the repository before committing your changes.
 
-# Faster Formatting
+## Faster Formatting
 
 !!! note
     This section is optional, but highly recommended if you are comfortable with Julia and are working on Turing codebases regularly.
@@ -34,7 +34,7 @@ The easiest way to do so is to directly copy [the code in this GitHub Gist](http
 You can of course modify this as you see fit.
 Once you have done this (and started a new shell session), you can simply use the `jf1` command to format your code, which will be *much* faster than the previous method.
 
-# Pre-commit hook
+## Pre-commit hook
 
 We do not currently have [pre-commit hooks](https://pre-commit.com/) for code formatting, but you can include your own if you wish.
 

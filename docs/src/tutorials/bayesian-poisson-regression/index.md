@@ -23,7 +23,7 @@ Random.seed!(12);
 nothing # hide
 ```
 
-# Generating data
+## Generating data
 
 We start off by creating a toy dataset. We take the case of a person who takes medicine to prevent excessive sneezing. Alcohol consumption increases the rate of sneezing for that person. Thus, the two factors affecting the number of sneezes in a given day are alcohol consumption and whether the person has taken his medicine. Both these variables are taken as boolean valued while the number of sneezes will be a count valued variable. We also take into consideration that the interaction between the two boolean variables will affect the number of sneezes
 
@@ -62,7 +62,7 @@ df = DataFrame(;
 df[sample(1:nrow(df), 5; replace=false), :]
 ```
 
-# Visualisation of the dataset
+## Visualisation of the dataset
 
 We plot the distribution of the number of sneezes for the 4 different cases taken above. As expected, the person sneezes the most when he has taken alcohol and not taken his medicine. He sneezes the least when he doesn't consume alcohol and takes his medicine.
 
@@ -104,7 +104,7 @@ We must standardise our data (centring about 0 with unit variance) to help the T
 data = (data .- mean(data; dims=1)) ./ std(data; dims=1)
 ```
 
-# Declaring the Model: Poisson Regression
+## Declaring the Model: Poisson Regression
 
 Our model, `poisson_regression` takes four arguments:
 
@@ -138,7 +138,7 @@ end;
 nothing # hide
 ```
 
-# Sampling from the posterior
+## Sampling from the posterior
 
 We use the `NUTS` sampler to sample values from the posterior. We run multiple chains using the `MCMCThreads()` function to nullify the effect of a problematic chain. We then use the Gelman, Rubin, and Brooks Diagnostic to check the convergence of these multiple chains.
 
@@ -162,7 +162,7 @@ chain # hide
     The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance. If you do not, the multiple chains
     will run sequentially, and you may notice a warning. For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
 
-# Viewing the Diagnostics
+## Viewing the Diagnostics
 
 We use the Gelman, Rubin, and Brooks Diagnostic to check whether our chains have converged. Note that we require multiple chains to use this diagnostic which analyses the difference between these multiple chains.
 
@@ -199,11 +199,11 @@ Visualising the posterior by plotting it:
 plot(chain)
 ```
 
-# Interpreting the Obtained Mean Values
+## Interpreting the Obtained Mean Values
 
 The exponentiated mean of the coefficient `b1` is roughly half of that of `b2`. This makes sense because in the data that we generated, the number of sneezes was more sensitive to the medicinal intake as compared to the alcohol consumption. We also get a weaker dependence on the interaction between the alcohol consumption and the medicinal intake as can be seen from the value of `b3`.
 
-# Removing the Warmup Samples
+## Removing the Warmup Samples
 
 As can be seen from the plots above, the parameters converge to their final distributions after a few iterations.
 The initial samples during the [warmup phase](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo) show higher variability and should be discarded before computing posterior statistics.
