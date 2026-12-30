@@ -38,9 +38,9 @@ The populations change through time according to the pair of equations
 ```
 
 where $x(t)$ and $y(t)$ denote the populations of prey and predator at time $t$, respectively, and $\alpha, \beta, \gamma, \delta$ are positive parameters.
-In the absence of predators, the prey population $x$ would increase exponentially at rate $\alpha$ (with dimensions of time^-1^).
-However, the predators kill some prey at a rate $\beta$ (prey predator^-1^ time^-1^), which enables the predator population to increase at rate $\delta$ (predators prey^-1^ time^-1^).
-Finally, predators are removed by natural mortality at rate $\gamma$ (time^-1^).
+In the absence of predators, the prey population $x$ would increase exponentially at rate $\alpha$ (with dimensions of time$^{-1}$).
+However, the predators kill some prey at a rate $\beta$ (prey predator$^{-1}$ time$^{-1}$), which enables the predator population to increase at rate $\delta$ (predators prey$^{-1}$ time$^{-1}$).
+Finally, predators are removed by natural mortality at rate $\gamma$ (time$^{-1}$).
 
 We implement the Lotka–Volterra model and simulate it with parameters $\alpha = 1.5$, $\beta = 1$, $\gamma = 3$, and $\delta = 1$ and initial conditions $x(0) = y(0) = 1$.
 
