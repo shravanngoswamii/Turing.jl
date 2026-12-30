@@ -121,7 +121,7 @@ nothing # hide
 !!! warning "Sampling With Multiple Threads"
     The `sample()` call above assumes that you have at least two threads available in your Julia instance.
     If you do not, the multiple chains will run sequentially, and you may notice a warning.
-    For more information, see [the Turing documentation on sampling multiple chains.]({{<meta core-functionality>}}#sampling-multiple-chains)
+    For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
 
 ```@setup 1
 using FlexiChains

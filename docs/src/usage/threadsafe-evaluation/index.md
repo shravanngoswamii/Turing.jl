@@ -220,7 +220,7 @@ In previous versions of Turing, this cost would **always** be incurred whenever 
 
 ## AD support
 
-Finally, if you are [using Turing with automatic differentiation]({{< meta usage-automatic-differentiation >}}), you also need to keep track of which AD backends support threadsafe evaluation.
+Finally, if you are [using Turing with automatic differentiation](../automatic-differentiation/index.md), you also need to keep track of which AD backends support threadsafe evaluation.
 
 ForwardDiff and Enzyme are the only AD backends that we find to work reliably with threaded model evaluation.
 Note that for Enzyme, you should use a relatively recent version (at least v0.13.140) as prior to that reverse-mode could yield incorrect results.

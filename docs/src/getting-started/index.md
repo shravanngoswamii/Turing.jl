@@ -76,5 +76,5 @@ mean(chain[@varname(m)]), mean(chain[@varname(s²)])
     The underlying theory of Bayesian machine learning is not explained in detail in this documentation.
     A thorough introduction to the field is [*Pattern Recognition and Machine Learning*](https://www.springer.com/us/book/9780387310732) (Bishop, 2006); an online version is available [here (PDF, 18.1 MB)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf).
 
-The next page on [Turing's core functionality]({{<meta core-functionality>}}) explains the basic features of the Turing language.
-From there, you can either look at [worked examples of how different models are implemented in Turing]({{<meta tutorials-intro>}}), or [specific tips and tricks that can help you get the most out of Turing]({{<meta usage-performance-tips>}}).
+The next page on [Turing's core functionality](../core-functionality/index.md) explains the basic features of the Turing language.
+From there, you can either look at [worked examples of how different models are implemented in Turing](../tutorials/coin-flipping/index.md), or [specific tips and tricks that can help you get the most out of Turing](../usage/performance-tips/index.md).

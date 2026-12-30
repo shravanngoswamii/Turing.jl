@@ -26,7 +26,7 @@ result.primal_time, result.grad_time
 ```
 
 Both times are median seconds per evaluation.
-If the gradient takes many times longer than the log density itself, the AD backend is the thing to change: see [Choose your AD backend](#choose-your-ad-backend) below, and the [Automatic Differentiation]({{<meta usage-automatic-differentiation>}}) page for how to compare several backends on your model.
+If the gradient takes many times longer than the log density itself, the AD backend is the thing to change: see [Choose your AD backend](#Choose-your-AD-backend) below, and the [Automatic Differentiation](../automatic-differentiation/index.md) page for how to compare several backends on your model.
 If the log density itself is slow, the model is the thing to change, and the remaining sections on this page apply.
 
 To find out where the time goes within a single evaluation, you can use [Julia's built-in profiler](https://docs.julialang.org/en/v1/manual/profile/) on the model's log density:
@@ -86,7 +86,7 @@ However, if you need more speed, you can try different backends via the standard
 
 Generally, `adtype = AutoForwardDiff()` is likely to be the fastest and most reliable for models with few parameters (say, less than 20 or so), while reverse-mode backends such as `AutoMooncake()` or `AutoReverseDiff()` will perform better for models with many parameters or linear algebra operations.
 If in doubt, you can benchmark your model with different backends to see which one performs best.
-See the [Automatic Differentiation]({{<meta usage-automatic-differentiation>}}) page for details.
+See the [Automatic Differentiation](../automatic-differentiation/index.md) page for details.
 
 ### Special care for ReverseDiff with a compiled tape
 

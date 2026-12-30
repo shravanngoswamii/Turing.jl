@@ -45,7 +45,7 @@ and then restart your Julia session.
 Note that this creates a `Preferences.toml` or `LocalPreferences.toml` file on your system.
 Because of this, unfortunately, there is no configuration option that Turing can expose for this: you have to run the above code yourself (this is a limitation of ForwardDiff.jl).
 
-Alternatively, consider [switching to a different AD backend]({{< meta usage-automatic-differentiation >}}).
+Alternatively, consider [switching to a different AD backend](../automatic-differentiation/index.md).
 
 ## Initial parameters
 
@@ -108,7 +108,7 @@ model = initial_bad2() | (y = 50.0,)
 ```
 
 The problem here is that HMC's default initialisation strategy is `InitFromUniform(-2, 2)`: in other words, it attempts to find initial values for transformed parameters inside the region of `[-2, 2]`.
-For a distribution of `Exponential(100)`, the appropriate transformation is `log(x)` (see the [variable transformation docs]({{< meta dev-transforms-distributions >}}) for more info).
+For a distribution of `Exponential(100)`, the appropriate transformation is `log(x)` (see the [variable transformation docs](../../developers/transforms/distributions/index.md) for more info).
 
 Thus, HMC attempts to find initial values of `log(x)` in the region of `[-2, 2]`, which corresponds to `x` in the region of `[exp(-2), exp(2)]` = `[0.135, 7.39]`.
 However, all of these values of `x` will give rise to a zero probability density for `y` because the value of `y = 50.0` is outside the support of `Uniform(0, x)`.
@@ -122,7 +122,7 @@ logjoint(model, (x = exp(-2),))
 logjoint(model, (x = exp(2),))
 ```
 
-You can fix this by overriding the default initialisation strategy (discussed in more detail in [the sampling options page]({{< meta usage-sampling-options >}}#specifying-initial-parameters)).
+You can fix this by overriding the default initialisation strategy (discussed in more detail in [the sampling options page](../sampling-options/index.md#Specifying-initial-parameters)).
 
 ```@example 1
 # Use initial parameters drawn from the model's prior.
@@ -239,4 +239,4 @@ where the template `Vector{Float64}(undef, 2)` informs DynamicPPL of the type an
 end
 ```
 
-Please see the [`VarNamedTuple` documentation page]({{< meta usage-varnamedtuple >}}) for more information about what this means.
+Please see the [`VarNamedTuple` documentation page](../varnamedtuple/index.md) for more information about what this means.

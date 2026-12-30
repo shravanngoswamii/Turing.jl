@@ -1,6 +1,6 @@
 # Vectorisation of Turing models
 
-The 'native' data structure for a Turing model is [`VarNamedTuple`]({{< meta usage-varnamedtuple >}}), which is a mapping from `VarName`s to values.
+The 'native' data structure for a Turing model is [`VarNamedTuple`](../varnamedtuple/index.md), which is a mapping from `VarName`s to values.
 For example, `rand(model)` returns a `VarNamedTuple`:
 
 ```@example 1
@@ -60,7 +60,7 @@ info = @vnt begin
 end
 ```
 
-(For more information on the `@vnt` macro, please see [the VarNamedTuple page]({{< meta usage-varnamedtuple >}}).)
+(For more information on the `@vnt` macro, please see [the VarNamedTuple page](../varnamedtuple/index.md).)
 
 To flatten the parameters, we can then do the following:
 
@@ -180,7 +180,7 @@ LogDensityProblems.capabilities(ldf_ad)
 LogDensityProblems.logdensity_and_gradient(ldf_ad, randn(N))
 ```
 
-If you need more information on how to choose an AD backend, please see the [automatic differentiation page]({{< meta usage-automatic-differentiation >}}) for more information.
+If you need more information on how to choose an AD backend, please see the [automatic differentiation page](../automatic-differentiation/index.md) for more information.
 
 ## Changing the log-density function
 
@@ -253,7 +253,7 @@ We already saw that we can draw random samples from a `LogDensityFunction` in ve
 rand(ldf_ad)
 ```
 
-By default, this draws from the prior of the model, using `InitFromPrior` (see [Sampling options]({{< meta usage-sampling-options >}}#specifying-initial-parameters) for more information on this).
+By default, this draws from the prior of the model, using `InitFromPrior` (see [Sampling options](../sampling-options/index.md#Specifying-initial-parameters) for more information on this).
 If you want vectorised samples for a _specific_ set of parameters, you can provide an initialisation strategy that uses those parameters:
 
 ```@example 1

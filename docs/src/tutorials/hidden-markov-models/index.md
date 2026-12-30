@@ -106,7 +106,7 @@ You may wonder why it is that we are not assigning `s` to the HMC sampler, and w
 This is because the parameter `s` is not a continuous variable.
 It is a vector of **integers**, and thus Hamiltonian methods like HMC and NUTS won't work correctly.
 Gibbs allows us to apply the right tools to the best effect.
-If you are a particularly advanced user interested in higher performance, you may benefit from setting up your Gibbs sampler to use [different automatic differentiation]({{<meta usage-automatic-differentiation>}}#compositional-sampling-with-differing-ad-modes) backends for each parameter space.
+If you are a particularly advanced user interested in higher performance, you may benefit from setting up your Gibbs sampler to use [different automatic differentiation](../../usage/automatic-differentiation/index.md#Compositional-Sampling-with-Differing-AD-Modes) backends for each parameter space.
 
 Time to run our sampler.
 

@@ -1,6 +1,6 @@
 # Gaussian Process Latent Variable Models
 
-In a previous tutorial, we have discussed latent variable models, in particular [probabilistic principal component analysis (pPCA)]({{< meta probabilistic-pca >}}).
+In a previous tutorial, we have discussed latent variable models, in particular [probabilistic principal component analysis (pPCA)](../probabilistic-pca/index.md).
 Here, we show how we can extend the mapping provided by pPCA to non-linear mappings between input and output.
 For more details about the Gaussian Process Latent Variable Model (GPLVM),
 we refer the reader to the [original publication](https://jmlr.org/papers/v6/lawrence05a.html) and a [further extension](http://proceedings.mlr.press/v9/titsias10a/titsias10a.pdf).

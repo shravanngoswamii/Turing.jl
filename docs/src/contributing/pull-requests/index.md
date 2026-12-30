@@ -65,7 +65,7 @@ This is a collaborative process: don't worry if you get comments or change reque
 We run the test suite in GitHub Actions for several Julia versions.
 Generally, all tests and code formatting checks should pass before merging.
 
-If the formatting check fails, please follow [the instructions on the Code Formatting page]({{< meta contributing-code-formatting >}}) to fix it.
+If the formatting check fails, please follow [the instructions on the Code Formatting page](../code-formatting/index.md) to fix it.
 
 Some CI checks are allowed to fail:
 

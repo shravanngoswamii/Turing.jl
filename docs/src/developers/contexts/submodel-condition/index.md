@@ -2,7 +2,7 @@
 
 This page is a technical explanation of how contexts are managed for submodels.
 
-A user-facing guide to submodels is available on [this page]({{< meta usage-submodels >}}).
+A user-facing guide to submodels is available on [this page](../../../usage/submodels/index.md).
 
 ## PrefixContext
 

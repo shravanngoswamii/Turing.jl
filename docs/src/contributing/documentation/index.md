@@ -2,7 +2,7 @@
 
 # Navigating Turing's documentation system
 
-Each of the packages in the Turing ecosystem (see [Libraries](/library)) has its own documentation, which is typically found in the `docs` folder of the corresponding package.
+Each of the packages in the Turing ecosystem (see [Libraries](https://turinglang.org/library/)) has its own documentation, which is typically found in the `docs` folder of the corresponding package.
 For example, the source code for DynamicPPL's documentation can be found in [its repository](https://github.com/TuringLang/DynamicPPL.jl).
 
 On top of the library-specific documentation, we also have a general documentation repository, which is what builds the website you are currently reading!

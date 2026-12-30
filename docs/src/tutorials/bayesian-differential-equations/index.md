@@ -344,7 +344,7 @@ The fit is pretty good even though the data was quite noisy to start.
 ## Scaling to Large Models: Adjoint Sensitivities
 
 Turing's gradient-based MCMC algorithms, such as NUTS, use ForwardDiff by default.
-This works well for small models, but for larger models with many parameters, reverse-mode automatic differentiation is often more efficient (see [the automatic differentiation page]({{< meta usage-automatic-differentiation >}}) for more information).
+This works well for small models, but for larger models with many parameters, reverse-mode automatic differentiation is often more efficient (see [the automatic differentiation page](../../usage/automatic-differentiation/index.md) for more information).
 
 To use reverse-mode AD with differential equations, you need to first load the [SciMLSensitivity.jl package](https://docs.sciml.ai/SciMLSensitivity/stable/), which forms part of SciML's differential equation suite.
 Here, 'sensitivity' refers to the derivative of the solution of a differential equation with respect to its parameters.

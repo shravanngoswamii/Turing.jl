@@ -1,7 +1,7 @@
 # MCMC Sampling Options
 
 Markov chain Monte Carlo sampling in Turing.jl is performed using the `sample()` function.
-As described on the [Core Functionality page]({{< meta core-functionality >}}), single-chain and multiple-chain sampling can be done using, respectively,
+As described on the [Core Functionality page](../../core-functionality/index.md), single-chain and multiple-chain sampling can be done using, respectively,
 
 ```julia
 sample(model, sampler, niters)
@@ -105,7 +105,7 @@ There are several options; all the `InitFrom...` structs are re-exported by Turi
 
 - `InitFromPrior()`: generate initial parameters by sampling from the prior
 - `InitFromUniform(lower, upper)`: generate initial parameters by sampling uniformly from the given bounds in linked space
-- `InitFromParams(vnt)`: use the provided initial parameters, supplied as a [`VarNamedTuple`]({{< meta usage-varnamedtuple >}}). `NamedTuple` and `Dict{VarName}` input is also supported.
+- `InitFromParams(vnt)`: use the provided initial parameters, supplied as a [`VarNamedTuple`](../varnamedtuple/index.md). `NamedTuple` and `Dict{VarName}` input is also supported.
 
 There are also a number of other overloads for `InitFromParams`, such as `InitFromParams(mode_estimate)`, which lets you use the parameters in the optimisation result obtained via `maximum_a_posteriori` or `maximum_likelihood`.
 Please see the docstrings for `InitFromParams` for more details (use `?InitFromParams` in the REPL).
@@ -118,7 +118,7 @@ chn[@varname(x), iter=1, chain=1], chn[@varname(y), iter=1, chain=1]
 ```
 
 !!! note
-    Note that a number of samplers use warm-up steps by default (see the [Thinning and Warmup section below](#thinning-and-warmup)), so `chn[@varname(param), iter=1, chain=1]` may not correspond to the exact initial parameters you provided.
+    Note that a number of samplers use warm-up steps by default (see the [Thinning and Warmup section below](#Thinning-and-warmup)), so `chn[@varname(param), iter=1, chain=1]` may not correspond to the exact initial parameters you provided.
     `MH()` does not do this, which is why we use it here.
 
 This approach scales for parameters with more complex types.

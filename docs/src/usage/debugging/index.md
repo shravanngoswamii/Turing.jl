@@ -1,7 +1,7 @@
 # Debugging Models
 
 This page describes the tools available for checking that a Turing model is defined correctly.
-It complements the [Troubleshooting]({{<meta usage-troubleshooting>}}) page, which explains specific error messages: the tools here help you find problems before (or without) hitting an error.
+It complements the [Troubleshooting](../troubleshooting/index.md) page, which explains specific error messages: the tools here help you find problems before (or without) hitting an error.
 
 ```@example 1
 using Turing
@@ -69,7 +69,7 @@ The keyword argument `error_on_failure=true` makes `check_model` throw an error 
 
 Type instability is one of the most common reasons for a model being slower than expected.
 `DynamicPPL.DebugUtils.model_warntype(model)` works like `@code_warntype`, but for an entire model: types that the compiler cannot infer are marked in red in the output.
-The [Performance Tips]({{<meta usage-performance-tips>}}#ensure-that-types-in-your-model-can-be-inferred) page has a worked example, along with advice on how to fix the instabilities it finds.
+The [Performance Tips](../performance-tips/index.md#Ensure-that-types-in-your-model-can-be-inferred) page has a worked example, along with advice on how to fix the instabilities it finds.
 There is also `DynamicPPL.DebugUtils.model_typed`, which returns the typed representation instead of printing it.
 
 ## Checking gradients
@@ -86,7 +86,7 @@ run_ad(gaussian(1.5), AutoReverseDiff())
 ```
 
 If the gradient is incorrect, this errors.
-For debugging `NaN` or infinite gradients, see the [Troubleshooting]({{<meta usage-troubleshooting>}}) page.
+For debugging `NaN` or infinite gradients, see the [Troubleshooting](../troubleshooting/index.md) page.
 
 ## Further help
 

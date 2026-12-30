@@ -36,7 +36,7 @@ In the case of $y = \exp(x)$, the inverse function is $x = \log(y)$.
     However, we specified that the bijection $y = \exp(x)$ maps values of $x \in (-\infty, \infty)$ to $y \in (0, \infty)$, so the point $y = 0$ is not within the domain of the inverse function.
 
 Specifically, one of the primary purposes of Bijectors.jl is to construct _bijections which map constrained distributions to unconstrained ones_.
-For example, the log-normal distribution which we saw in [the previous page]({{< meta dev-transforms-distributions >}}) is constrained: its _support_, i.e. the range over which $p(x) > 0$, is $(0, \infty)$.
+For example, the log-normal distribution which we saw in [the previous page](../distributions/index.md) is constrained: its _support_, i.e. the range over which $p(x) > 0$, is $(0, \infty)$.
 However, we can transform that to an unconstrained distribution (the normal distribution) using the transformation $y = \log(x)$.
 
 !!! note

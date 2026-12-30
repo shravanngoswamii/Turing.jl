@@ -4,7 +4,7 @@
 
 In this post, we'll examine variational inference (VI), a family of approximate Bayesian inference methods. We will focus on one of the more standard VI methods, Automatic Differentiation Variational Inference (ADVI).
 
-Here, we'll examine the theory behind VI, but if you're interested in using ADVI in Turing, [check out this tutorial]({{<meta variational-inference>}}).
+Here, we'll examine the theory behind VI, but if you're interested in using ADVI in Turing, [check out this tutorial](../../../tutorials/variational-inference/index.md).
 
 # Motivation
 
@@ -315,4 +315,4 @@ $$
 
 And maximizing this wrt. $\mu$ and $\Sigma$ is what's referred to as **Automatic Differentiation Variational Inference (ADVI)**!
 
-Now if you want to try it out, [check out the tutorial on how to use ADVI in Turing.jl]({{<meta variational-inference>}})!
+Now if you want to try it out, [check out the tutorial on how to use ADVI in Turing.jl](../../../tutorials/variational-inference/index.md)!

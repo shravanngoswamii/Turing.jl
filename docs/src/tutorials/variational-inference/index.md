@@ -2,7 +2,7 @@
 
 This post will look at **variational inference (VI)**, an optimisation approach to _approximate_ Bayesian inference, and how to use it in Turing.jl as an alternative to other approaches such as MCMC.
 This post will focus on the usage of VI in Turing rather than the principles and theory underlying VI.
-If you are interested in understanding the mathematics you can checkout [our write-up]({{<meta dev-variational-inference>}}) or any other resource online (there are a lot of great ones).
+If you are interested in understanding the mathematics you can checkout [our write-up](../../developers/inference/variational-inference/index.md) or any other resource online (there are a lot of great ones).
 
 Let's start with a minimal example. 
 Consider a `DynamicPPL.Model`, which we denote as `model`.
@@ -19,7 +19,7 @@ The default algorithm uses stochastic gradient descent to minimise the (exclusiv
 This approach is commonly referred to as *automatic differentiation variational inference* (ADVI)[^KTRGB2017], *stochastic gradient VI*[^TL2014], and *black-box variational inference*[^RGB2014] with the reparameterization gradient[^KW2014][^RMW2014][^TL2014].
 
 To get a bit more into what we can do with VI, let's look at a more concrete example.
-We will reproduce the [tutorial on Bayesian linear regression]({{<meta linear-regression>}}) using VI instead of MCMC.
+We will reproduce the [tutorial on Bayesian linear regression](../bayesian-linear-regression/index.md) using VI instead of MCMC.
 After that, we will discuss how to customise the behaviour of `vi` for more advanced usage.
 
 Let's first import the relevant packages:
@@ -37,7 +37,7 @@ nothing # hide
 
 ## Bayesian Linear Regression Example
 Let's start by setting up our example.
-We will re-use the [Bayesian linear regression]({{<meta linear-regression>}}) example.
+We will re-use the [Bayesian linear regression](../bayesian-linear-regression/index.md) example.
 As we'll see, there is really no additional work required to apply variational inference to a more complex `Model`.
 
 ```@example 1
@@ -208,7 +208,7 @@ We can see that `ELBO_q_avg` is slightly more optimal.
     For larger models a reverse-mode backend such as `AutoMooncake()` is often faster than the `AutoForwardDiff()` used above.
     Note that it should be supplied in both places: changing only the algorithm's backend leaves the model's own gradient — usually the expensive part — on `vi`'s default.
     As with sampling, you must load the backend package yourself, for example `import Mooncake`.
-    See the [Automatic Differentiation]({{<meta usage-automatic-differentiation>}}) page for more on backends.
+    See the [Automatic Differentiation](../../usage/automatic-differentiation/index.md) page for more on backends.
 
     Note that `AutoReverseDiff(; compile=true)` is not supported for VI and raises an error, because a compiled tape can silently give incorrect gradients when reused across optimisation steps.
     Use `AutoReverseDiff(; compile=false)` instead.
@@ -349,7 +349,7 @@ rand(result_fr)
     Calling `rand(result_fr.ldf)` will return a vector of samples in the transformed space.
     However, note that these vectors are harder to interpret and work with.
 
-Each sample is a [`DynamicPPL.VarNamedTuple`]({{< meta usage-varnamedtuple >}}), and a matrix of these can be converted into a `FlexiChain` object.
+Each sample is a [`DynamicPPL.VarNamedTuple`](../../usage/varnamedtuple/index.md), and a matrix of these can be converted into a `FlexiChain` object.
 
 ```@example 1
 z = rand(result_fr, 100_000, 1)

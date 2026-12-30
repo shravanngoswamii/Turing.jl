@@ -79,7 +79,7 @@ x &\sim \mathrm{Normal}(\mu_z, \Sigma)
 \end{align}
 $$
 
-which resembles the model in the [Gaussian mixture model tutorial]({{<meta gaussian-mixture-model>}}) with a slightly different notation.
+which resembles the model in the [Gaussian mixture model tutorial](../gaussian-mixture-models/index.md) with a slightly different notation.
 
 ## Infinite Mixture Model
 

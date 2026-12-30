@@ -123,7 +123,7 @@ chain = sample(m, NUTS(), MCMCThreads(), 1_500, 3)
 !!! info "Sampling With Multiple Threads"
     The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance.
     If you do not, the multiple chains will run sequentially, and you may notice a warning.
-    For more information, see [the Turing documentation on sampling multiple chains.]({{<meta core-functionality>}}#sampling-multiple-chains)
+    For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
 
 Since we ran multiple chains, we may as well do a spot check to make sure each chain converges around similar points.
 

@@ -6,7 +6,7 @@ Turing's samplers are built on the interface defined in [AbstractMCMC.jl](https:
 A sampler written against this interface gets multiple-chain sampling, warmup and thinning, progress logging and callbacks from `sample` without writing any of that itself, and can be used on Turing models through `externalsampler`.
 
 This guide implements the interface without Turing, using a Metropolis-Hastings sampler as the example.
-The [Implementing Samplers]({{< meta using-turing-implementing-samplers >}}) page works through a second, more involved example, and the [External Samplers]({{< meta usage-external-samplers >}}) page lists what Turing additionally needs from a sampler.
+The [Implementing Samplers](../implementing-samplers/index.md) page works through a second, more involved example, and the [External Samplers](../../../usage/external-samplers/index.md) page lists what Turing additionally needs from a sampler.
 
 ## Interface overview
 
@@ -191,7 +191,7 @@ chains = AbstractMCMC.sample(
 By default `sample` returns the vector of transitions, which is what `chain_type=Any` means.
 To return a richer object, implement `AbstractMCMC.bundle_samples(samples, model, sampler, state, chain_type; kwargs...)` for the `chain_type` you want to support, and users select it with the `chain_type` keyword argument of `sample`.
 When the sampler is used on a Turing model through `externalsampler`, Turing builds its own chain from `AbstractMCMC.getparams(state)` and `AbstractMCMC.getstats(state)`, so those two methods are what to implement next.
-The [External Samplers]({{< meta usage-external-samplers >}}) page describes that path.
+The [External Samplers](../../../usage/external-samplers/index.md) page describes that path.
 
 ## Conclusion
 

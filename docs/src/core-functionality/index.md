@@ -33,7 +33,7 @@ end
 
 Indexing and field access is supported, so that `x[i] ~ distr` and `x.field ~ distr` are valid statements.
 However, in these cases, `x` must be defined in the scope of the model function.
-`distr` is typically either a distribution from Distributions.jl (see [this page]({{< meta usage-custom-distribution >}}) for implementing custom distributions), or another Turing model wrapped in `to_submodel()` (see [this page]({{< meta usage-submodels >}}) for submodels).
+`distr` is typically either a distribution from Distributions.jl (see [this page](../usage/custom-distribution/index.md) for implementing custom distributions), or another Turing model wrapped in `to_submodel()` (see [this page](../usage/submodels/index.md) for submodels).
 
 There are two classes of tilde-statements: _observe_ statements, where the left-hand side contains an observed value, and _assume_ statements, where the left-hand side is not observed.
 These respectively correspond to likelihood and prior terms.
@@ -493,7 +493,7 @@ or
 maximum_a_posteriori(nmodel)
 ```
 
-For more details see the [mode estimation page]({{<meta usage-mode-estimation>}}).
+For more details see the [mode estimation page](../usage/mode-estimation/index.md).
 
 ## Beyond the Basics
 
@@ -530,7 +530,7 @@ Gibbs does not support model arguments that contain `missing`.
 Declare the latent variable inside the model and condition on the observations with `|` or `condition` instead.
 
 The `Gibbs` sampler can be used to specify unique automatic differentiation backends for different variable spaces.
-Please see the [Automatic Differentiation]({{<meta usage-automatic-differentiation>}}) page for more.
+Please see the [Automatic Differentiation](../usage/automatic-differentiation/index.md) page for more.
 
 For more details of compositional sampling in Turing.jl, please see [the corresponding paper](https://proceedings.mlr.press/v84/ge18b.html).
 
@@ -622,13 +622,13 @@ The default AD backend is [ForwardDiff](https://github.com/JuliaDiff/ForwardDiff
 Three other backends are also supported: [Mooncake](https://github.com/chalk-lab/Mooncake.jl), [ReverseDiff](https://github.com/JuliaDiff/ReverseDiff.jl), and [Enzyme](https://github.com/EnzymeAD/Enzyme.jl).
 These require the user to explicitly load them, for example `import Mooncake` next to `using Turing`.
 
-For more information on Turing's automatic differentiation backend, please see the [Automatic Differentiation]({{<meta usage-automatic-differentiation>}}) article.
+For more information on Turing's automatic differentiation backend, please see the [Automatic Differentiation](../usage/automatic-differentiation/index.md) article.
 
 #### Progress Logging
 
 `Turing.jl` uses ProgressLogging.jl to log the sampling progress.
 Progress logging is enabled as default but might slow down inference.
-It can be turned on or off by setting the keyword argument `progress` of `sample`; see the [Sampling Options]({{<meta usage-sampling-options>}}) page for more details.
+It can be turned on or off by setting the keyword argument `progress` of `sample`; see the [Sampling Options](../usage/sampling-options/index.md) page for more details.
 Moreover, you can enable or disable progress logging globally by calling `setprogress!(true)` or `setprogress!(false)`, respectively.
 
 Turing uses heuristics to select an appropriate visualisation backend.

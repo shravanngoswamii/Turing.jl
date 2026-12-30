@@ -40,7 +40,7 @@ The most important ones to know about are:
 
 - [**Bijectors.jl**](https://github.com/TuringLang/Bijectors.jl), and specifically the `Bijectors.VectorBijectors` module, defines transformations between constrained and unconstrained parameter spaces.
 
-If you're looking to contribute documentation, do also check out our guide to [documentation contributions]({{< meta contributing-documentation >}}), as that describes how Turing's docs are structured.
+If you're looking to contribute documentation, do also check out our guide to [documentation contributions](../documentation/index.md), as that describes how Turing's docs are structured.
 
 # New to Julia / open-source development?
 

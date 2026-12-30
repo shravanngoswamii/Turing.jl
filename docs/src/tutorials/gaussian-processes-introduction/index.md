@@ -94,7 +94,7 @@ In any case, you can judge for yourself whether you think this is the most usefu
 
 Moving on, we generate samples from the posterior using the default `NUTS` sampler.
 We'll make use of [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl), as it has better performance than [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl/) on this example.
-See the [automatic differentiation docs]({{< meta usage-automatic-differentiation >}}) for more info.
+See the [automatic differentiation docs](../../usage/automatic-differentiation/index.md) for more info.
 
 ```@example 1
 using Random
