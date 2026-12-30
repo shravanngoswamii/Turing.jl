@@ -1,16 +1,4 @@
----
-title: Variational Inference
-engine: julia
-aliases:
- - ../09-variational-inference/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Variational Inference
 
 This post will look at **variational inference (VI)**, an optimisation approach to _approximate_ Bayesian inference, and how to use it in Turing.jl as an alternative to other approaches such as MCMC.
 This post will focus on the usage of VI in Turing rather than the principles and theory underlying VI.

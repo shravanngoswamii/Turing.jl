@@ -1,17 +1,4 @@
----
-title: Threadsafe Evaluation
-engine: julia
-julia:
-  exeflags: 
-    - "--threads=4"
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Threadsafe Evaluation
 
 A common technique to speed up Julia code is to use multiple threads to run computations in parallel.
 The Julia manual [has a section on multithreading](https://docs.julialang.org/en/v1/manual/multi-threading), which is a good introduction to the topic.

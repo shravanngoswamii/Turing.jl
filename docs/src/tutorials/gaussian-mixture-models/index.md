@@ -1,16 +1,4 @@
----
-title: Gaussian Mixture Models
-engine: julia
-aliases:
- - ../01-gaussian-mixture-model/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Gaussian Mixture Models
 
 The following tutorial illustrates the use of Turing for an unsupervised task, namely, clustering data using a Bayesian mixture model.
 The aim of this task is to infer a latent grouping (hidden structure) from unlabelled data.

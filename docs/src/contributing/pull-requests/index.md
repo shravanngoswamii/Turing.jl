@@ -1,6 +1,4 @@
----
-title: Pull Requests, Versions, and Releases
----
+# Pull Requests, Versions, and Releases
 
 Don't worry about getting everything right on your first PR — we're happy to help you through the process.
 Even an imperfect or half-finished PR is welcome; it's often easier to discuss changes with code in front of us.

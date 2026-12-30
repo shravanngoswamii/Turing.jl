@@ -1,14 +1,4 @@
----
-title: Vectorisation of Turing models
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Vectorisation of Turing models
 
 The 'native' data structure for a Turing model is [`VarNamedTuple`]({{< meta usage-varnamedtuple >}}), which is a mapping from `VarName`s to values.
 For example, `rand(model)` returns a `VarNamedTuple`:

@@ -1,16 +1,4 @@
----
-title: "Core Functionality"
-engine: julia
-aliases:
-  - ../tutorials/docs-12-using-turing-guide/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Core Functionality
 
 This article provides an overview of the core functionality in Turing.jl, which are likely to be used across a wide range of models.
 

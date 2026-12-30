@@ -1,14 +1,4 @@
----
-title: Troubleshooting
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Troubleshooting
 
 This page collects a number of common error messages observed when using Turing, along with suggestions on how to fix them.
 

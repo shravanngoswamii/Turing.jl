@@ -1,7 +1,4 @@
----
-title: "Frequently Asked Questions"
-description: "Common questions and answers about using Turing.jl"
----
+# Frequently Asked Questions
 
 ## Why is this variable being treated as random instead of observed?
 

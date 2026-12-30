@@ -1,14 +1,4 @@
----
-title: Predictive Distributions
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Predictive Distributions
 
 Standard MCMC sampling methods return values of the parameters of the model.
 However, it is often also useful to generate new data points using the model, given a distribution of the parameters.

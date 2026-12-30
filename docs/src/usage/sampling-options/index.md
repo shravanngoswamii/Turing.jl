@@ -1,14 +1,4 @@
----
-title: "MCMC Sampling Options"
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# MCMC Sampling Options
 
 Markov chain Monte Carlo sampling in Turing.jl is performed using the `sample()` function.
 As described on the [Core Functionality page]({{< meta core-functionality >}}), single-chain and multiple-chain sampling can be done using, respectively,

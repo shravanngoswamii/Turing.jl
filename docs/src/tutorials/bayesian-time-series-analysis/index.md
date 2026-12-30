@@ -1,16 +1,4 @@
----
-title: Bayesian Time Series Analysis
-engine: julia
-aliases:
- - ../13-seasonal-time-series/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Time Series Analysis
 
 In time series analysis we are often interested in understanding how various real-life circumstances impact our quantity of interest.
 These can be, for instance, season, day of week, or time of day.

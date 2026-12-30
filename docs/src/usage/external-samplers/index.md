@@ -1,16 +1,4 @@
----
-title: Using External Samplers
-engine: julia
-aliases:
- - ../../tutorials/docs-16-using-turing-external-samplers/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Using External Samplers
 
 ## Using External Samplers on Turing Models
 

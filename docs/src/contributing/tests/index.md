@@ -1,6 +1,4 @@
----
-title: Tests
----
+# Tests
 
 # Running all tests
 

@@ -1,17 +1,4 @@
----
-title: Getting Started
-engine: julia
-aliases:
-  - ../tutorials/docs-00-getting-started/index.html
-  - ../index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Getting Started
 
 ### Installation
 

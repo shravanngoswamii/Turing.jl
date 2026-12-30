@@ -1,16 +1,4 @@
----
-title: Mode Estimation
-engine: julia
-aliases:
- - ../../tutorials/docs-17-mode-estimation/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Mode Estimation
 
 After defining a statistical model, in addition to sampling from its distributions, one may be interested in finding the parameter values that maximise (for instance) the posterior density, or the likelihood.
 This is called mode estimation.

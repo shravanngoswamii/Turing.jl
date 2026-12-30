@@ -1,6 +1,4 @@
----
-title: For Core Developers
----
+# For Core Developers
 
 This page contains notes that are specific to core developers of TuringLang.
 Everything on the other Contributing pages applies to core devs too; this is just the extra stuff.

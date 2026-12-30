@@ -1,17 +1,4 @@
----
-title: Custom Distributions
-engine: julia
-aliases:
-  - ../../tutorials/usage-custom-distribution/index.html
-  - ../../tutorials/docs-09-using-turing-advanced/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Custom Distributions
 
 `Turing.jl` supports the use of distributions from the Distributions.jl package. By extension, it also supports the use of customised distributions by defining them as subtypes of the `Distribution` type in the Distributions.jl package, as well as corresponding functions.
 

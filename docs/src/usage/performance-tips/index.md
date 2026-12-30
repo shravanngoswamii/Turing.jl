@@ -1,16 +1,4 @@
----
-title: Performance Tips
-engine: julia
-aliases:
- - ../../tutorials/docs-13-using-turing-performance-tips/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Performance Tips
 
 This section briefly summarises a few common techniques to ensure good performance when using Turing.
 We refer to [the Julia documentation](https://docs.julialang.org/en/v1/manual/performance-tips/index.html) for general techniques to ensure good performance of Julia programs.

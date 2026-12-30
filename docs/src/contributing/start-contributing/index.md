@@ -1,9 +1,4 @@
----
-title: Start Contributing
-aliases:
-  - ../../developers/contributing/index.html
-  - ../../tutorials/docs-01-contributing-guide/index.html
----
+# Start Contributing
 
 Turing is an open-source project [hosted on GitHub](https://github.com/TuringLang), and we'd love your help!
 Contributions of all kinds are welcome, whether that's fixing a bug, writing a tutorial, improving the docs, or just reporting an issue you've run into.

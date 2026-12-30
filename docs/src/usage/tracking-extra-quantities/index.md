@@ -1,17 +1,4 @@
----
-title: Tracking Extra Quantities
-engine: julia
-aliases:
-  - ../../tutorials/usage-generated-quantities/index.html
-  - ../generated-quantities/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Tracking Extra Quantities
 
 Often, there are quantities in models that we might be interested in viewing the values of, but which are not random variables in the model that are explicitly drawn from a distribution.
 

@@ -1,16 +1,4 @@
----
-title: Multinomial Logistic Regression
-engine: julia
-aliases:
- - ../08-multinomial-logistic-regression/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Multinomial Logistic Regression
 
 Multinomial logistic regression is an extension of logistic regression.
 Logistic regression is used to model problems in which there are exactly two possible discrete outcomes.

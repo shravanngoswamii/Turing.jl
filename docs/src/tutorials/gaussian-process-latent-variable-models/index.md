@@ -1,16 +1,4 @@
----
-title: Gaussian Process Latent Variable Models
-engine: julia
-aliases:
- - ../12-gplvm/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Gaussian Process Latent Variable Models
 
 In a previous tutorial, we have discussed latent variable models, in particular [probabilistic principal component analysis (pPCA)]({{< meta probabilistic-pca >}}).
 Here, we show how we can extend the mapping provided by pPCA to non-linear mappings between input and output.

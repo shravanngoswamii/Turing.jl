@@ -1,16 +1,4 @@
----
-title: Bayesian Logistic Regression
-engine: julia
-aliases:
- - ../02-logistic-regression/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Logistic Regression
 
 Bayesian logistic regression is the Bayesian counterpart to a common tool in machine learning, logistic regression.
 The goal of logistic regression is to predict a one or a zero for a given training item.

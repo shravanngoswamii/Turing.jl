@@ -1,17 +1,4 @@
----
-title: "Introduction: Coin Flipping"
-engine: julia
-aliases:
-  - ../00-introduction/index.html
-  - ../00-introduction/
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Introduction: Coin Flipping
 
 This is the first of a series of guided tutorials on the Turing language.
 In this tutorial, we will use Bayesian inference to estimate the probability that a coin flip will result in heads, given a series of observations.

@@ -1,14 +1,4 @@
----
-title: External Likelihoods
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# External Likelihoods
 
 Sometimes a model's likelihood is not expressed directly as a distribution over observed data, but is instead computed by an external algorithm.
 A common example is **state-space models**, where a filtering algorithm (e.g. a Kalman filter or a particle filter) marginalises out the latent states and returns the marginal log-likelihood of the observations given the model parameters.

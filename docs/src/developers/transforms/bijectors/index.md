@@ -1,14 +1,4 @@
----
-title: "Bijectors in MCMC"
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bijectors in MCMC
 
 All the above has been purely a mathematical discussion of how distributions can be transformed.
 Now, we turn to their implementation in Julia, specifically using the [Bijectors.jl package](https://github.com/TuringLang/Bijectors.jl).

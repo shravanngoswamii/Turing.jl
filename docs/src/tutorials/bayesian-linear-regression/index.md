@@ -1,16 +1,4 @@
----
-title: Bayesian Linear Regression
-engine: julia
-aliases:
- - ../05-linear-regression/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Linear Regression
 
 Turing is powerful when applied to complex hierarchical models, but it can also be applied to common statistical procedures, like [linear regression](https://en.wikipedia.org/wiki/Linear_regression).
 This tutorial covers how to implement a linear regression model in Turing.

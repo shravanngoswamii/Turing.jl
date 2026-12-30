@@ -1,18 +1,4 @@
----
-title: Interface Guide
-engine: julia
-julia:
-    exeflags: ["--project=@.", "-t 4"]
-aliases:
-  - ../../tutorials/docs-06-for-developers-interface/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Interface Guide
 
 # The sampling interface
 

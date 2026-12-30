@@ -1,16 +1,4 @@
----
-title: Bayesian Poisson Regression
-engine: julia
-aliases:
- - ../07-poisson-regression/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Poisson Regression
 
 This notebook is ported from the [example notebook](https://www.pymc.io/projects/examples/en/latest/generalized_linear_models/GLM-poisson-regression.html) of PyMC3 on Poisson Regression.
 

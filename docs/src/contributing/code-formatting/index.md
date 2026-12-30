@@ -1,6 +1,4 @@
----
-title: Code Formatting
----
+# Code Formatting
 
 The TuringLang ecosystem currently uses [JuliaFormatter.jl](https://github.com/domluna/JuliaFormatter.jl) to ensure consistent code style across the codebase.
 All code must be formatted before submitting a pull request, and ideally with every commit.

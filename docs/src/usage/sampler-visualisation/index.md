@@ -1,16 +1,4 @@
----
-title: Sampler Visualization
-engine: julia
-aliases:
- - ../../tutorials/docs-15-using-turing-sampler-viz/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Sampler Visualization
 
 ## Introduction
 

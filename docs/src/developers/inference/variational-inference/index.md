@@ -1,9 +1,4 @@
----
-title: Variational Inference
-engine: julia
-aliases:
-  - ../../tutorials/docs-07-for-developers-variational-inference/index.html
----
+# Variational Inference
 
 # Overview
 

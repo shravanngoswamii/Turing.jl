@@ -1,16 +1,4 @@
----
-title: Bayesian Neural Networks
-engine: julia
-aliases:
- - ../03-bayesian-neural-network/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Neural Networks
 
 In this tutorial, we demonstrate how one can implement a Bayesian Neural Network using a combination of Turing and [Lux](https://github.com/LuxDL/Lux.jl), a suite of machine learning tools. We will use Lux to specify the neural network's layers and Turing to implement the probabilistic inference, with the goal of implementing a classification algorithm.
 

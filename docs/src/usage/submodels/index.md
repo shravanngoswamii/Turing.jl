@@ -1,7 +1,4 @@
----
-title: Submodels
-engine: julia
----
+# Submodels
 
 ```{julia}
 using Turing

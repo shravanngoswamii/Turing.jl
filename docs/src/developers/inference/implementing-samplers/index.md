@@ -1,18 +1,4 @@
----
-title: Implementing Samplers
-engine: julia
-julia:
-    exeflags: ["--project=@.", "-t 4"]
-aliases:
-  - ../../tutorials/docs-17-implementing-samplers/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Implementing Samplers
 
 In this tutorial, we'll go through step-by-step how to implement a "simple" sampler in [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl) in such a way that it can be easily applied to Turing.jl models.
 

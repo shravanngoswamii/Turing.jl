@@ -1,16 +1,4 @@
----
-title: Bayesian Differential Equations
-engine: julia
-aliases:
- - ../10-bayesian-differential-equations/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Bayesian Differential Equations
 
 A basic scientific problem is to mathematically model a system of interest, then compare this model to the observable reality around us.
 Such models often involve dynamical systems of differential equations.

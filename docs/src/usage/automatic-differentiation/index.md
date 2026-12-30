@@ -1,16 +1,4 @@
----
-title: Automatic Differentiation
-engine: julia
-aliases:
-  - ../../tutorials/docs-10-using-turing-autodiff/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Automatic Differentiation
 
 ## What is Automatic Differentiation?
 

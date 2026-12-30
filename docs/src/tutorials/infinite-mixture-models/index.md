@@ -1,16 +1,4 @@
----
-title: Infinite Mixture Models
-engine: julia
-aliases:
- - ../06-infinite-mixture-model/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Infinite Mixture Models
 
 In many applications it is desirable to allow the model to adjust its complexity to the amount of data.
 Consider for example the task of assigning objects into clusters or groups.

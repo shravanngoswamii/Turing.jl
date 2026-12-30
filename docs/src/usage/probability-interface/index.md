@@ -1,16 +1,4 @@
----
-title: Querying Model Probabilities
-engine: julia
-aliases:
-  - ../../tutorials/usage-probability-interface/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Querying Model Probabilities
 
 The easiest way to manipulate and query Turing models is via the DynamicPPL probability interface.
 

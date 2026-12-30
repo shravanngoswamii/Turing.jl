@@ -1,14 +1,4 @@
----
-title: Debugging Models
-engine: julia
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Debugging Models
 
 This page describes the tools available for checking that a Turing model is defined correctly.
 It complements the [Troubleshooting]({{<meta usage-troubleshooting>}}) page, which explains specific error messages: the tools here help you find problems before (or without) hitting an error.

@@ -1,16 +1,4 @@
----
-title: Hidden Markov Models
-engine: julia
-aliases:
- - ../04-hidden-markov-model/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Hidden Markov Models
 
 This tutorial illustrates training Bayesian [hidden Markov models](https://en.wikipedia.org/wiki/Hidden_Markov_model) (HMMs) using Turing.
 The main goals are learning the transition matrix, emission parameter, and hidden states.

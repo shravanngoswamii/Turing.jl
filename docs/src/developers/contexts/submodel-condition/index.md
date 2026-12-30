@@ -1,7 +1,4 @@
----
-title: "Conditioning and fixing in submodels"
-engine: julia
----
+# Conditioning and fixing in submodels
 
 This page is a technical explanation of how contexts are managed for submodels.
 

@@ -1,9 +1,4 @@
----
-title: Manually Defining a Model
-engine: julia
-aliases:
-  - ../../../tutorials/dev-model-manual/index.html
----
+# Manually Defining a Model
 
 Traditionally, models in Turing are defined using the `@model` macro:
 

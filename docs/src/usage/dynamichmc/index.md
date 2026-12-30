@@ -1,16 +1,4 @@
----
-title: Using DynamicHMC
-engine: julia
-aliases:
- - ../../tutorials/docs-11-using-turing-dynamichmc/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Using DynamicHMC
 
 Turing supports the use of [DynamicHMC](https://github.com/tpapp/DynamicHMC.jl) as a sampler through the `DynamicNUTS` function.
 

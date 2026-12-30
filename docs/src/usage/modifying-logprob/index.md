@@ -1,16 +1,4 @@
----
-title: Modifying the Log Probability
-engine: julia
-aliases:
- - ../../tutorials/usage-modifying-logprob/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Modifying the Log Probability
 
 Turing accumulates log probabilities internally in an internal data structure that is accessible through the internal variable `__varinfo__` within the model definition. To avoid users having to deal with internal data structures, Turing provides the `@addlogprob!` macro which increases the accumulated log probability. For instance, this allows you to [include arbitrary terms in the likelihood](https://github.com/TuringLang/Turing.jl/issues/1332)
 

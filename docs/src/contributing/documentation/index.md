@@ -1,6 +1,4 @@
----
-title: Documentation
----
+# Documentation
 
 # Navigating Turing's documentation system
 

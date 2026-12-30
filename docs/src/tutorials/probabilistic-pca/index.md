@@ -1,16 +1,4 @@
----
-title: Probabilistic PCA
-engine: julia
-aliases:
- - ../11-probabilistic-pca/index.html
----
-
-```{julia}
-#| echo: false
-#| output: false
-using Pkg;
-Pkg.instantiate();
-```
+# Probabilistic PCA
 
 ## Overview of PCA
 
