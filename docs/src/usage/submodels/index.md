@@ -1,6 +1,6 @@
 # Submodels
 
-```{julia}
+```@example 1
 using Turing
 using Random: Xoshiro, seed!
 seed!(468)
@@ -9,7 +9,7 @@ seed!(468)
 In Turing.jl, you can define models and use them as components of larger models (i.e., _submodels_), using the `to_submodel` function.
 In this way, you can (for example) define a model once and use it in multiple places:
 
-```{julia}
+```@example 1
 @model function inner()
     a ~ Normal()
     return a + 100
@@ -28,7 +28,7 @@ end
 
 If we sample from this model, we would expect that `x.a` should be close to zero, and `b` close to 100:
 
-```{julia}
+```@example 1
 rand(outer())
 ```
 
@@ -39,7 +39,7 @@ rand(outer())
 In general, everything that can be done to a model 'carries over' to when it is used as a submodel.
 For example, you can condition a variable in a submodel in two ways:
 
-```{julia}
+```@example 1
 # From the outside; the prefix `x` must be applied because
 # from the perspective of `outer`, the variable is called
 # `x.a`.
@@ -49,7 +49,7 @@ rand(Xoshiro(468), outer_conditioned1)
 
 Or equivalently, from the inside:
 
-```{julia}
+```@example 1
 @model function outer_conditioned2()
     # The prefix doesn't need to be applied here because
     # `inner` itself has no knowledge of the prefix.
@@ -64,7 +64,7 @@ In both cases the variable `x.a` does not appear.
 Note, however, that you cannot condition on the return value of a submodel.
 Thus, for example, if we had:
 
-```{julia}
+```@example 1
 @model function inner_sensible()
     a ~ Normal()
     return a
@@ -90,7 +90,7 @@ This is done to avoid clashes if the same submodel is used multiple times in a m
 
 You can disable this by passing `false` as the second argument to `to_submodel`:
 
-```{julia}
+```@example 1
 @model function outer_no_prefix()
     x ~ to_submodel(inner(), false)
     b ~ Normal(x)
@@ -103,7 +103,7 @@ rand(outer_no_prefix())
 In all of the examples above, `x` is equal to `a + 100` because that is the return value of the submodel.
 To access the actual latent variables in the submodel itself, the simplest option is to include the variable in the return value of the submodel:
 
-```{julia}
+```@example 1
 @model function inner_with_retval()
     a ~ Normal()
     # You can return anything you like from the model,
@@ -144,7 +144,7 @@ where $d$ is _some_ distribution parameterised by the value of $\mu$, which we d
 
 In practice, what we would do is to write several different models, one for each function $f$:
 
-```{julia}
+```@example 1
 @model function normal(x, y)
     c0 ~ Normal(0, 5)
     c1 ~ Normal(0, 5)
@@ -182,7 +182,7 @@ For example, if we wanted to adjust the priors on `c0` and `c1`, we would have t
 If this was any other kind of code, we would naturally think of extracting the common parts into a separate function.
 In this case we can do exactly that with a submodel:
 
-```{julia}
+```@example 1
 @model function priors(x)
     c0 ~ Normal(0, 5)
     c1 ~ Normal(0, 5)
@@ -208,7 +208,7 @@ end
 
 One could go even further and extract the `y` section into its own submodel as well, which would bring us to a generalised linear modelling interface that does not actually require the user to define their own Turing models at all:
 
-```{julia}
+```@example 1
 @model function normal_family(mu, y)
     sigma ~ truncated(Cauchy(0, 3); lower=0)
     for i in eachindex(y)
@@ -306,21 +306,21 @@ This is slightly more behind-the-scenes and therefore will likely be of most int
 Fundamentally, submodels are to be compared against distributions: both of them can appear on the right-hand side of a tilde statement.
 However, distributions only have one 'output', i.e., the value that is sampled from them:
 
-```{julia}
+```@example 1
 dist = Normal()
 rand(dist)
 ```
 
 Another point to bear in mind is that, given a sample from `dist`, asking for its log-probability is a meaningful calculation.
 
-```{julia}
+```@example 1
 logpdf(dist, rand(dist))
 ```
 
 In contrast, models (and hence submodels) have two different outputs: the latent variables, and the return value.
 These are accessed respectively using `rand(model)` and `model()`:
 
-```{julia}
+```@example 1
 @model function f()
     a ~ Normal()
     return "hello, world."
@@ -329,19 +329,19 @@ end
 model = f()
 ```
 
-```{julia}
+```@example 1
 # Latent variables
 rand(model)
 ```
 
-```{julia}
+```@example 1
 # Return value
 model()
 ```
 
 Just like for distributions, one can indeed ask for the log-probability of the latent variables (although we have to specify whether we want the joint, likelihood, or prior):
 
-```{julia}
+```@example 1
 logjoint(model, rand(model))
 ```
 

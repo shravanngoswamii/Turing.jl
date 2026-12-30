@@ -76,7 +76,7 @@ We use PCA to explore underlying structure or pattern which may not necessarily 
 
 First, we load the dependencies used.
 
-```{julia}
+```@example 1
 using Turing
 using Mooncake
 using LinearAlgebra, FillArrays
@@ -87,6 +87,7 @@ using DataFrames, StatsPlots, Measures
 # Set a seed for reproducibility.
 using Random
 Random.seed!(1789);
+nothing # hide
 ```
 
 All packages used in this tutorial are listed here.
@@ -111,7 +112,7 @@ Even so, spotting the structures or patterns in a 9-feature space would be a cha
 By design, we manually divide the 60 cells into two groups. the first 3 gene features of the first 30 cells have mean 10, while those of the last 30 cells have mean 10.
 These two groups of cells differ in the expression of genes.
 
-```{julia}
+```@example 1
 n_genes = 9 # D
 n_cells = 60 # N
 
@@ -124,7 +125,7 @@ mat_exp[(2 * (n_genes ÷ 3) + 1):end, (n_cells ÷ 2 + 1):end] .+= 10
 
 To visualise the $(D=9) \times (N=60)$ data matrix `mat_exp`, we use the `heatmap` plot.
 
-```{julia}
+```@example 1
 heatmap(
     mat_exp;
     c=:summer,
@@ -147,7 +148,7 @@ Note that:
 Here we construct the probabilistic model `pPCA()`.
 As per the p-PCA formula, we think of each row (i.e. each gene feature) following an $N=60$ dimensional multivariate normal distribution centred around the corresponding row of $\mathbf{W}_{D \times k} \times \mathbf{Z}_{k \times N} + \boldsymbol{\mu}_{D \times N}$.
 
-```{julia}
+```@example 1
 @model function pPCA(X::AbstractMatrix{<:Real}, k::Int)
     # retrieve the dimension of input matrix X.
     N, D = size(X)
@@ -163,6 +164,7 @@ As per the p-PCA formula, we think of each row (i.e. each gene feature) followin
     genes_mean = W * Z .+ reshape(μ, n_genes, 1)
     return X ~ arraydist([MvNormal(m, I) for m in eachcol(genes_mean')])
 end;
+nothing # hide
 ```
 
 The function `pPCA()` accepts:
@@ -186,21 +188,22 @@ We run the inference using the NUTS sampler.
 By default, `sample` samples a single chain (in this case with 500 samples).
 You can also use [different samplers]({{< meta usage-sampler-visualisation >}}) if you wish.
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 k = 2 # k is the dimension of the projected space, i.e. the number of principal components/axes of choice
 ppca = pPCA(mat_exp', k) # instantiate the probabilistic model
 chain_ppca = sample(ppca, NUTS(; adtype=AutoMooncake()), 500);
+nothing # hide
 ```
 
 The samples are saved in `chain_ppca`, which is a `FlexiChains.VNChain` object.
 Sampling statistics such as R-hat, ESS, mean estimates, and so on can be obtained from this:
 
-```{julia}
+```@example 1
 using FlexiChains
 
 summarystats(chain_ppca)
@@ -212,7 +215,7 @@ We try to reconstruct the input data using the posterior mean as parameter estim
 We first retrieve the samples for the projection matrix `W` from `chain_ppca`.
 Then we calculate the mean value for each element in $W$, averaging over the whole chain of samples.
 
-```{julia}
+```@example 1
 # Extract parameter estimates for predicting x - mean of posterior
 W = mean(chain_ppca[@varname(W)])
 Z = mean(chain_ppca[@varname(Z)])
@@ -221,7 +224,7 @@ Z = mean(chain_ppca[@varname(Z)])
 mat_rec = W * Z .+ repeat(μ; inner=(1, n_cells))
 ```
 
-```{julia}
+```@example 1
 heatmap(
     mat_rec;
     c=:summer,
@@ -236,7 +239,7 @@ heatmap(
 
 We can quantitatively check the absolute magnitudes of the column average of the gap between `mat_exp` and `mat_rec`:
 
-```{julia}
+```@example 1
 diff_matrix = mat_exp .- mat_rec
 for col in 4:6
     @assert abs(mean(diff_matrix[:, col])) <= 0.5
@@ -252,7 +255,7 @@ Now we have represented the original high-dimensional data in two dimensions, wi
 Finally, the benefits of performing PCA is to analyse and visualise the dimension-reduced data in the projected, low-dimensional space.
 we save the dimension-reduced matrix $\mathbf{Z}$ as a `DataFrame`, rename the columns and visualise the first two dimensions.
 
-```{julia}
+```@example 1
 df_pca = DataFrame(Z', :auto)
 rename!(df_pca, Symbol.(["z" * string(i) for i in collect(1:k)]))
 df_pca[!, :type] = repeat([1, 2]; inner=n_cells ÷ 2)
@@ -276,7 +279,7 @@ ARD can help pick the correct number of principal directions by regularising the
 Essentially, we are using a specific prior over the factor loadings $\mathbf{W}$ that allows us to prune away dimensions in the latent space. The prior is determined by a precision hyperparameter $\alpha$. Here, smaller values of $\alpha$ correspond to more important components.
 You can find more details about this in, for example, Bishop (2006) [^5].
 
-```{julia}
+```@example 1
 @model function pPCA_ARD(X)
     # Dimensionality of the problem.
     N, D = size(X)
@@ -293,6 +296,7 @@ You can find more details about this in, for example, Bishop (2006) [^5].
     tau ~ Gamma(1.0, 1.0)
     return X ~ arraydist([MvNormal(m, 1.0 / sqrt(tau)) for m in eachcol(mu)])
 end;
+nothing # hide
 ```
 
 Instead of drawing samples of each entry in $\mathbf{W}$ from a standard normal, this time we repeatedly draw $D$ samples from the $D$-dimensional MND, forming a $D \times D$ matrix $\mathbf{W}$.
@@ -302,7 +306,7 @@ We also re-parametrise the sampling distribution, i.e. each dimension across all
 
 We instantiate the model and ask Turing to sample from it using NUTS sampler. The sample trajectories of $\alpha$ is plotted using the `plot` function from the package `StatsPlots`.
 
-```{julia}
+```@example 1
 ppca_ARD = pPCA_ARD(mat_exp') # instantiate the probabilistic model
 chain_ppcaARD = sample(ppca_ARD, NUTS(; adtype=AutoMooncake()), 500) # sampling
 plot(chain_ppcaARD, [@varname(α)]; margin=6.0mm)
@@ -315,7 +319,7 @@ We see that the chains have converged and the posterior of the $\alpha$ paramete
 In the following, we will use the mean of the small values to select the *relevant* dimensions (remember that, smaller values of $\alpha$ correspond to more important components.).
 We can clearly see from the values of $\alpha$ that two of its values are smaller, which implies that there should be two dimensions for this dataset.
 
-```{julia}
+```@example 1
 # Extract parameter mean estimates of the posterior
 W = mean(chain_ppcaARD[@varname(W)])
 Z = mean(chain_ppcaARD[@varname(Z)])
@@ -328,7 +332,7 @@ To do this, we first sort `α` using `sortperm()` (in ascending order by default
 After picking the desired principal directions, we extract the corresponding subset loading vectors from $\mathbf{W}$, and the corresponding dimensions of $\mathbf{Z}$.
 We obtain a posterior predicted matrix $\mathbf{X} \in \mathbb{R}^{2 \times 60}$ as the product of the two sub-matrices, and compare the recovered info with the original matrix.
 
-```{julia}
+```@example 1
 α_indices = sortperm(α)[1:2]
 k = size(α_indices)[1]
 X_rec = (W[α_indices, :])' * Z[α_indices, :]
@@ -349,7 +353,7 @@ heatmap(
 We observe that, the data in the original space is recovered with key information, the distinct feature values in the first and last three genes for the two cell groups, are preserved.
 We can also examine the data in the dimension-reduced space, i.e. the selected components (rows) in $\mathbf{Z}$.
 
-```{julia}
+```@example 1
 df_pro = DataFrame(Z[α_indices, :]', :auto)
 rename!(df_pro, Symbol.(["z" * string(i) for i in collect(1:k)]))
 df_pro[!, :type] = repeat([1, 2]; inner=n_cells ÷ 2)

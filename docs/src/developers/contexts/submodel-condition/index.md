@@ -11,7 +11,7 @@ Submodels in DynamicPPL come with the notion of _prefixing_ variables: under the
 `PrefixContext` is a context that, as the name suggests, prefixes all variables inside a model with a given symbol.
 Thus, for example:
 
-```{julia}
+```@example 1
 using DynamicPPL, Distributions
 
 @model function f()
@@ -27,7 +27,7 @@ end
 inside the submodel `f`, the variables `x` and `y` become `a.x` and `a.y` respectively.
 This is easiest to observe by running the model:
 
-```{julia}
+```@example 1
 vi = VarInfo(g())
 keys(vi)
 ```
@@ -49,7 +49,7 @@ These values are internally stored as a `VarNamedTuple.`
 
 One can inspect the conditioning values with, for example:
 
-```{julia}
+```@example 1
 @model function d()
     x ~ Normal()
     return y ~ Normal()
@@ -62,19 +62,19 @@ cond_values = conditioned(cond_model)
 
 There are several internal functions that are used to determine whether a variable is conditioned, and if so, what its value is.
 
-```{julia}
+```@example 1
 cond_ctx = cond_model.context
 
 DynamicPPL.hasconditioned_nested(cond_ctx, @varname(x))
 ```
 
-```{julia}
+```@example 1
 DynamicPPL.getconditioned_nested(cond_ctx, @varname(x))
 ```
 
 These functions are in turn used by the function `DynamicPPL.contextual_isassumption`, which is largely the same as `hasconditioned_nested`, but also checks whether the value is `missing` (in which case it isn't really conditioned).
 
-```{julia}
+```@example 1
 DynamicPPL.contextual_isassumption(cond_ctx, @varname(x))
 ```
 
@@ -85,7 +85,7 @@ Notice that (neglecting `missing` values) the return value of `contextual_isassu
 If a variable `x` is conditioned on, then the effect of this is to set the value of `x` to the given value (while still including its contribution to the log probability density).
 Since `x` is no longer a random variable, if we were to evaluate the model, we would find only one key:
 
-```{julia}
+```@example 1
 rand(cond_model)
 ```
 
@@ -101,7 +101,7 @@ When paired together, these two contexts have the potential to cause substantial
 We begin by mentioning some high-level desiderata for their joint behaviour.
 Take these models, for example:
 
-```{julia}
+```@example 1
 @model function inner()
     println("inner context: $(__model__.context)")
     x ~ Normal()
@@ -158,7 +158,7 @@ When we enter the inner submodel, this `CondFixContext` has to be passed down an
 We make the claim here that the best way to do this is to nest the `PrefixContext` _inside_ the `CondFixContext`.
 This is indeed what happens, as can be demonstrated by running the model.
 
-```{julia}
+```@example 1
 with_outer_cond()
 ```
 
@@ -167,13 +167,13 @@ The inner model will itself contain a `CondFixContext` will contain a `VarName` 
 When we run the model, this `CondFixContext` should be then nested _inside_ a `PrefixContext` to form the final evaluation context.
 Again, we can run the model to see this in action:
 
-```{julia}
+```@example 1
 with_inner_cond()
 ```
 
 Putting all of the information so far together, what it means is that if we have these two inner contexts (taken from above):
 
-```{julia}
+```@example 1
 using DynamicPPL: PrefixContext, DefaultContext, CondFixContext, Condition
 
 outer_cond = @vnt begin
@@ -190,11 +190,11 @@ inner_ctx_with_inner_cond = PrefixContext(@varname(a), CondFixContext{Condition}
 
 then we want both of these to be `true` (and thankfully, they are!):
 
-```{julia}
+```@example 1
 DynamicPPL.hasconditioned_nested(inner_ctx_with_outer_cond, @varname(a.x))
 ```
 
-```{julia}
+```@example 1
 DynamicPPL.hasconditioned_nested(inner_ctx_with_inner_cond, @varname(a.x))
 ```
 
@@ -228,7 +228,7 @@ This is done inside the `@model` macro, or technically, its subsidiary function 
 Just in case the above wasn't complicated enough, we need to also be very careful when dealing with nested submodels, which have multiple layers of `PrefixContext`s which may be interspersed with `CondFixContext`s.
 For example, in this series of nested submodels,
 
-```{julia}
+```@example 1
 @model function charlie()
     x ~ Normal()
     y ~ Normal()
@@ -244,14 +244,14 @@ end
 
 we expect that the only variable to be sampled should be `z` inside `charlie`, or rather, `a.b.z` once it has been through the prefixes.
 
-```{julia}
+```@example 1
 keys(VarInfo(alpha()))
 ```
 
 The general strategy that we adopt is similar to above.
 Following the principle that `PrefixContext` should be nested inside the outer context, but outside the inner submodel's context, we can infer that the correct context inside `charlie` should be:
 
-```{julia}
+```@example 1
 vnt_by = @vnt begin
     b.y := 1.0
 end
@@ -275,7 +275,7 @@ Let's work with a function called `myprefix(::AbstractContext, ::VarName)` (to a
 We should like `myprefix(big_ctx, @varname(x))` to return `@varname(a.b.x)`.
 Consider the following naive implementation, which mirrors a lot of code in the tilde-pipeline:
 
-```{julia}
+```@example 1
 using DynamicPPL: childcontext, AbstractContext, AbstractParentContext
 using AbstractPPL: AbstractPPL
 
@@ -295,7 +295,7 @@ This implementation clearly is not correct, because it applies the _inner_ `Pref
 
 The right way to implement `myprefix` is to, essentially, reverse the order of two lines above:
 
-```{julia}
+```@example 1
 function myprefix(ctx::DynamicPPL.PrefixContext, vn::VarName)
     # Pass to the child context first
     new_vn = myprefix(childcontext(ctx), vn)
@@ -318,7 +318,7 @@ If you have encountered left and right folds, the above discussion illustrates t
 
 Sometimes users may want to manually prefix a model, for example:
 
-```{julia}
+```@example 1
 @model function inner_manual()
     x ~ Normal()
     return y ~ Normal()
@@ -340,7 +340,7 @@ When automatic prefixing is used, this application of `PrefixContext` occurs ins
 In the manual prefixing case, we need to make sure that `prefix(submodel::Model, ::Symbol)` does the same thing, i.e. it inserts a `PrefixContext` at the outermost layer of `submodel`'s context.
 We can see that this is precisely what happens:
 
-```{julia}
+```@example 1
 @model f() = x ~ Normal()
 
 model = f()

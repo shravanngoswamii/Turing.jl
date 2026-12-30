@@ -6,7 +6,7 @@ Turing.jl allows you to do this using the `predict` function, along with conditi
 
 Consider the following simple model, where we observe some normally-distributed data `X` and want to learn about its mean `m`.
 
-```{julia}
+```@example 1
 using Turing
 @model function f(N)
     m ~ Normal()
@@ -23,7 +23,7 @@ Whether you use `missing` or `fill(missing, N)` depends on whether `X` is treate
 This is rather finicky, so we recommend using the current approach: conditioning and deconditioning `X` as a whole should work regardless of how `X` is defined in the model.
 :::
 
-```{julia}
+```@example 1
 # Generate some synthetic data
 N = 5
 true_m = 3.0
@@ -54,7 +54,7 @@ To obtain samples of $\tilde{x}$, we need to first remove the observed data from
 This means that when the model is evaluated, it will sample a new value for `X`.
 If you don't decondition the model, then `X` will remain fixed to the observed data, and no new samples will be generated.
 
-```{julia}
+```@example 1
 predictive_model = decondition(model)
 ```
 
@@ -66,7 +66,7 @@ If you only want to decondition a single variable `X`, you can use `decondition(
 
 To demonstrate how this deconditioned model can generate new data, we can fix the value of `m` to be its mean and evaluate the model:
 
-```{julia}
+```@example 1
 predictive_model_with_mean_m = predictive_model | (; m = mean(chain[@varname(m)]))
 rand(predictive_model_with_mean_m)
 ```
@@ -75,7 +75,7 @@ This has given us a single sample of `X` given the mean value of `m`.
 Of course, to take our Bayesian uncertainty into account, we want to use the full posterior distribution of `m`, not just its mean.
 To do so, we use `predict`, which _effectively_ does the same as above but for every sample in the chain:
 
-```{julia}
+```@example 1
 predictive_samples = predict(predictive_model, chain)
 ```
 
@@ -93,7 +93,7 @@ If you want to only include the newly predicted variables, you can use `predict(
 
 We can visualise the predictive distribution by combining all the samples and making a density plot:
 
-```{julia}
+```@example 1
 using StatsPlots: density, density!, vline!
 
 predicted_X = vec(predictive_samples[@varname(X), stack=true])
@@ -113,7 +113,7 @@ $$
 
 In an exactly analogous fashion to above, you could sample from the prior distribution of the conditioned model, and _then_ pass that to `predict`:
 
-```{julia}
+```@example 1
 prior_params = sample(model, Prior(), 1_000; progress=false)
 prior_predictive_samples = predict(predictive_model, prior_params)
 ```
@@ -121,14 +121,14 @@ prior_predictive_samples = predict(predictive_model, prior_params)
 In fact there is a simpler way: you can directly sample from the deconditioned model, using Turing's `Prior` sampler.
 This will, in a single call, generate prior samples for both the parameters as well as the new data.
 
-```{julia}
+```@example 1
 prior_predictive_samples = sample(predictive_model, Prior(), 1_000; progress=false)
 ```
 
 We can visualise the prior predictive distribution in the same way as before.
 Let's compare the two predictive distributions:
 
-```{julia}
+```@example 1
 prior_predicted_X = vec(prior_predictive_samples[@varname(X), stack=true])
 density(prior_predicted_X, label="Prior predictive")
 density!(predicted_X, label="Posterior predictive")

@@ -67,7 +67,7 @@ On the other hand, if neither of the above are true, then this is treated as an 
 Below is a simple Gaussian demo illustrating the basic usage of Turing.jl.
 
 
-```{julia}
+```@example 1
 # Import packages.
 using Turing
 using StatsPlots
@@ -86,20 +86,20 @@ In Turing.jl, MCMC sampling is performed using the `sample()` function, which (a
 For this model, the prior expectation of `s²` is `mean(InverseGamma(2, 3)) = 3/(2 - 1) = 3`, and the prior expectation of `m` is 0.
 We can check this using the `Prior` sampler:
 
-```{julia}
-#| output: false
+```@example 1
 using Random
 Random.seed!(468)
 setprogress!(false)
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 p1 = sample(gdemo(missing, missing), Prior(), 100000)
 ```
 
 To perform inference, we simply need to specify the sampling algorithm we want to use.
 
-```{julia}
+```@example 1
 #  Run sampler, collect results.
 c1 = sample(gdemo(1.5, 2), SMC(), 1000)
 c2 = sample(gdemo(1.5, 2), PG(10), 1000)
@@ -247,8 +247,7 @@ To perform distributed sampling (using multiple processes), you must first impor
 
 Process parallel sampling can be done like so:
 
-```{julia}
-#| eval: false
+```julia
 # Load Distributed to add processes and the @everywhere macro.
 using Distributed
 
@@ -285,8 +284,7 @@ sample(model, NUTS(), MCMCDistributed(), 1000, 4)
 
 Turing allows you to sample from a declared model's prior. If you wish to draw a chain from the prior to inspect your prior distributions, you can run
 
-```{julia}
-#| eval: false
+```julia
 chain = sample(model, Prior(), n_samples)
 ```
 
@@ -294,7 +292,7 @@ You can also run your model (as if it were a function) from the prior distributi
 In the below example, we specify a `gdemo` model which returns two variables, `x` and `y`.
 Here, including the `return` statement is necessary to retrieve the sampled `x` and `y` values.
 
-```{julia}
+```@example 1
 @model function gdemo(x, y)
     s² ~ InverseGamma(2, 3)
     m ~ Normal(0, sqrt(s²))
@@ -306,7 +304,7 @@ end
 
 To produce a sample from the prior distribution, we instantiate the model with `missing` inputs:
 
-```{julia}
+```@example 1
 # Samples from p(x,y)
 g_prior_sample = gdemo(missing, missing)
 g_prior_sample()
@@ -318,7 +316,7 @@ g_prior_sample()
 
 Inputs to the model that have a value `missing` are treated as parameters, aka random variables, to be estimated/sampled. This can be useful if you want to simulate draws for that parameter, or if you are sampling from a conditional distribution. Turing supports the following syntax:
 
-```{julia}
+```@example 1
 @model function gdemo(x, ::Type{T}=Float64) where {T}
     if x === missing
         # Initialise `x` if missing
@@ -342,7 +340,7 @@ The generated values for `x` can be extracted from the `FlexiChain` object using
 Turing also supports mixed `missing` and non-`missing` values in `x`, where the missing ones will be treated as random variables to be sampled while the others get treated as observations.
 For example:
 
-```{julia}
+```@example 1
 @model function gdemo(x)
     s² ~ InverseGamma(2, 3)
     m ~ Normal(0, sqrt(s²))
@@ -363,7 +361,7 @@ For instance, the following will assign `missing` to `x` and treat it as a rando
 If the default value is not `missing`, `x` will be assigned that value and will be treated as an observation instead.
 
 
-```{julia}
+```@example 1
 using Turing
 
 @model function generative(x=missing, ::Type{T}=Float64) where {T<:Real}
@@ -416,7 +414,7 @@ Turing offers three functions: [`loglikelihood`](https://turinglang.org/DynamicP
 
 Let's look at a simple model called `gdemo`:
 
-```{julia}
+```@example 1
 @model function gdemo0()
     s ~ InverseGamma(2, 3)
     m ~ Normal(0, sqrt(s))
@@ -426,39 +424,39 @@ end
 
 If we observe x to be 1.0, we can condition the model on this datum using the [`condition`](https://turinglang.org/DynamicPPL.jl/dev/api/#AbstractPPL.condition) syntax:
 
-```{julia}
+```@example 1
 model = gdemo0() | (x=1.0,)
 ```
 
 Now, let's compute the log-likelihood of the observation given specific values of the model parameters, `s` and `m`:
 
-```{julia}
+```@example 1
 loglikelihood(model, (s=1.0, m=1.0))
 ```
 
 We can easily verify that value in this case:
 
-```{julia}
+```@example 1
 logpdf(Normal(1.0, 1.0), 1.0)
 ```
 
 We can also compute the log-prior probability of the model for the same values of s and m:
 
-```{julia}
+```@example 1
 logprior(model, (s=1.0, m=1.0))
 ```
 
-```{julia}
+```@example 1
 logpdf(InverseGamma(2, 3), 1.0) + logpdf(Normal(0, sqrt(1.0)), 1.0)
 ```
 
 Finally, we can compute the log-joint probability of the model parameters and data:
 
-```{julia}
+```@example 1
 logjoint(model, (s=1.0, m=1.0))
 ```
 
-```{julia}
+```@example 1
 logpdf(Normal(1.0, 1.0), 1.0) +
 logpdf(InverseGamma(2, 3), 1.0) +
 logpdf(Normal(0, sqrt(1.0)), 1.0)
@@ -466,11 +464,11 @@ logpdf(Normal(0, sqrt(1.0)), 1.0)
 
 Querying with `FlexiChain` objects is easy as well:
 
-```{julia}
+```@example 1
 chn = sample(model, Prior(), 10)
 ```
 
-```{julia}
+```@example 1
 loglikelihood(model, chn)
 ```
 
@@ -479,7 +477,7 @@ loglikelihood(model, chn)
 Turing also has functions for estimating the maximum a posteriori and maximum likelihood parameters of a model.
 This can be done with
 
-```{julia}
+```@example 1
 @model function normal_model()
     x ~ Normal()
     y ~ Normal(x)
@@ -492,7 +490,7 @@ maximum_likelihood(nmodel)
 
 or 
 
-```{julia}
+```@example 1
 maximum_a_posteriori(nmodel)
 ```
 
@@ -504,7 +502,7 @@ For more details see the [mode estimation page]({{<meta usage-mode-estimation>}}
 
 Turing.jl provides a Gibbs interface to combine different samplers. For example, one can combine an `HMC` sampler with a `PG` sampler to run inference for different parameters in a single model as below.
 
-```{julia}
+```@example 1
 @model function simple_choice(xs)
     p ~ Beta(2, 2)
     z ~ Bernoulli(p)
@@ -545,14 +543,14 @@ For the sampler above, the HMC component's statistics appear as `p_acceptance_ra
 `SMC` runs a single sequential Monte Carlo sweep, and the number of samples you ask `sample` for is the number of particles in that sweep.
 The particles are resampled once at the end, so the returned draws carry equal weight and can be summarised directly.
 
-```{julia}
+```@example 1
 using FlexiChains
 c_smc = sample(gdemo(1.5, 2), SMC(), 1000)
 ```
 
 Every draw of an `SMC` chain carries the same `log_normalizing_constant`, whose exponential is an unbiased estimate of the marginal likelihood of the data under the usual particle-filter assumptions, and an `ess_per_step` vector with the effective sample size after each likelihood term.
 
-```{julia}
+```@example 1
 c_smc[FlexiChains.Extra(:log_normalizing_constant)][1], c_smc[FlexiChains.Extra(:ess_per_step)][1]
 ```
 
@@ -561,7 +559,7 @@ The scheme and the threshold can be chosen: the scheme types are `StratifiedResa
 For `PG` the chosen scheme is used in the first, unconditional sweep only.
 The later conditional sweeps keep the threshold but always draw their ancestors from the multinomial distribution over the weights, whatever scheme was chosen.
 
-```{julia}
+```@example 1
 c_sys = sample(gdemo(1.5, 2), SMC(Turing.Inference.SystematicResampler(), 0.5), 1000)
 c_pg = sample(gdemo(1.5, 2), PG(10, Turing.Inference.MultinomialResampler(), 0.5), 200)
 ```
@@ -588,7 +586,7 @@ The function `filldist` provides a general interface to construct product distri
 In general, `filldist(dist, sz1, sz2, ...)` constructs a product distribution over an array of size `(sz1, sz2, ...)`, where each element is distributed according to `dist`.
 However, `filldist` also uses FillArrays.jl to provide an efficient representation of the product distribution.
 
-```{julia}
+```@example 1
 @model function demo(x, g)
     k = length(unique(g))
     a ~ filldist(Exponential(), k)
@@ -602,7 +600,7 @@ end
 
 `arraydist` is completely semantically equivalent to [`Distributions.product_distribution`](https://juliastats.org/Distributions.jl/stable/product/), although may have slightly improved performance in some cases.
 
-```{julia}
+```@example 1
 @model function demo(x, g)
     k = length(unique(g))
     a ~ arraydist([Exponential(i) for i in 1:k])

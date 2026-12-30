@@ -7,7 +7,7 @@ It assumes:
 - some basic knowledge of probability distributions (the notions of sampling from them and calculating the probability density function for a given distribution); and
 - some calculus (the chain and product rules for differentiation, and changes of variables in integrals).
 
-```{julia}
+```@example 1
 import Random
 Random.seed!(468);
 
@@ -20,7 +20,7 @@ using Plots: histogram
 To sample from a distribution (as defined in [Distributions.jl](https://juliastats.org/Distributions.jl/)), we can use the `rand` function.
 Let's sample from a normal distribution and then plot a histogram of the samples.
 
-```{julia}
+```@example 1
 samples = rand(Normal(), 5000)
 histogram(samples, bins=50)
 ```
@@ -28,7 +28,7 @@ histogram(samples, bins=50)
 (Calling `Normal()` without any arguments, as we do here, gives us a normal distribution with mean 0 and standard deviation 1.)
 If you want to know the log probability density of observing any of the samples, you can use `logpdf`:
 
-```{julia}
+```@example 1
 println("sample: $(samples[1])")
 println("logpdf: $(logpdf(Normal(), samples[1]))")
 ```
@@ -39,7 +39,7 @@ $$p(x) = \frac{1}{\sqrt{2\pi}} \exp{\left(-\frac{x^2}{2}\right)},$$
 
 so we could also have calculated this manually using:
 
-```{julia}
+```@example 1
 log(1 / sqrt(2π) * exp(-samples[1]^2 / 2))
 ```
 
@@ -55,7 +55,7 @@ For the purposes of this tutorial, let's implement our own `MyLogNormal` distrib
 (Distributions.jl already defines its own `LogNormal`, so we have to use a different name.)
 To do this, we need to overload `Base.rand` for our new distribution.
 
-```{julia}
+```@example 1
 struct MyLogNormal <: Distributions.ContinuousUnivariateDistribution
     μ::Float64
     σ::Float64
@@ -69,7 +69,7 @@ end
 
 Now we can do the same as above:
 
-```{julia}
+```@example 1
 samples_lognormal = rand(MyLogNormal(), 5000)
 # Cut off the tail for clearer visualisation
 histogram(samples_lognormal, bins=0:0.1:5; xlims=(0, 5))
@@ -81,13 +81,13 @@ Or in other words, if we observe a sample $y$, how do we know what the probabili
 Naively, we might think to just un-transform the variable `y` by reversing the exponential, i.e. taking the logarithm.
 We could then use the `logpdf` of the original distribution of `x`.
 
-```{julia}
+```@example 1
 naive_logpdf(d::MyLogNormal, y) = logpdf(Normal(d.μ, d.σ), log(y))
 ```
 
 We can compare this function against the logpdf implemented in Distributions.jl:
 
-```{julia}
+```@example 1
 println("Sample   : $(samples_lognormal[1])")
 println("Expected : $(logpdf(LogNormal(), samples_lognormal[1]))")
 println("Actual   : $(naive_logpdf(MyLogNormal(), samples_lognormal[1]))")
@@ -133,7 +133,7 @@ from which we can read off $q(y) = p(\log(y)) / y$.
 
 In contrast, when we implemented `naive_logpdf`
 
-```{julia}
+```@example 1
 naive_logpdf(d::MyLogNormal, y) = logpdf(Normal(d.μ, d.σ), log(y))
 ```
 
@@ -143,13 +143,13 @@ We left out a factor of $1/y$!
 Indeed, now we can define the correct `logpdf` function.
 Since everything is a logarithm here, instead of multiplying by $1/y$ we subtract $\log(y)$:
 
-```{julia}
+```@example 1
 Distributions.logpdf(d::MyLogNormal, y) = logpdf(Normal(d.μ, d.σ), log(y)) - log(y)
 ```
 
 and check that it works:
 
-```{julia}
+```@example 1
 println("Sample   : $(samples_lognormal[1])")
 println("Expected : $(logpdf(LogNormal(), samples_lognormal[1]))")
 println("Actual   : $(logpdf(MyLogNormal(), samples_lognormal[1]))")

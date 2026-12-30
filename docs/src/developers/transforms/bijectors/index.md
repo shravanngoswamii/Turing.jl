@@ -5,7 +5,7 @@ Now, we turn to their implementation in Julia, specifically using the [Bijectors
 
 ## Bijectors.jl
 
-```{julia}
+```@example 1
 import Random
 Random.seed!(468);
 
@@ -49,7 +49,7 @@ But for the purposes of MCMC, unconstraining is the most common transformation, 
 The `bijector` function, when applied to a distribution, returns a bijection $f$ that can be used to map the constrained distribution to an unconstrained one.
 Unsurprisingly, for the log-normal distribution, the bijection is (a broadcasted version of) the $\log$ function.
 
-```{julia}
+```@example 1
 import Bijectors as B
 
 f = B.bijector(LogNormal())
@@ -57,7 +57,7 @@ f = B.bijector(LogNormal())
 
 We can apply this transformation to samples from the original distribution, for example:
 
-```{julia}
+```@example 1
 samples_lognormal = rand(LogNormal(), 5)
 
 samples_normal = f(samples_lognormal)
@@ -65,7 +65,7 @@ samples_normal = f(samples_lognormal)
 
 We can also obtain the inverse of a bijection, $f^{-1}$:
 
-```{julia}
+```@example 1
 f_inv = B.inverse(f)
 
 f_inv(samples_normal) == samples_lognormal
@@ -74,21 +74,21 @@ f_inv(samples_normal) == samples_lognormal
 We know that the transformation $y = \log(x)$ changes the log-normal distribution to the normal distribution.
 Bijectors.jl also gives us a way to access that transformed distribution:
 
-```{julia}
+```@example 1
 transformed_dist = B.transformed(LogNormal(), f)
 ```
 
 This type doesn't immediately look like a `Normal()`, but it behaves in exactly the same way.
 For example, we can sample from it and plot a histogram:
 
-```{julia}
+```@example 1
 samples_plot = rand(transformed_dist, 5000)
 histogram(samples_plot, bins=50)
 ```
 
 We can also obtain the logpdf of the transformed distribution and check that it is the same as that of a normal distribution:
 
-```{julia}
+```@example 1
 println("Sample:   $(samples_plot[1])")
 println("Expected: $(logpdf(Normal(), samples_plot[1]))")
 println("Actual:   $(logpdf(transformed_dist, samples_plot[1]))")
@@ -101,7 +101,7 @@ $$\log(q(\mathbf{y})) = \log(p(\mathbf{x})) - \log(|\det(\mathbf{J})|).$$
 
 You can access $\log(|\det(\mathbf{J})|)$ (evaluated at the point $\mathbf{x}$) using the `logabsdetjac` function:
 
-```{julia}
+```@example 1
 # Reiterating the setup, just to be clear
 original_dist = LogNormal()
 x = rand(original_dist)
@@ -118,7 +118,7 @@ from which you can see that the equation above holds.
 There are more functions available in the Bijectors.jl API; for full details do check out the [documentation](https://turinglang.org/Bijectors.jl/stable/).
 For example, `logpdf_with_trans` can directly give us $\log(q(\mathbf{y}))$ without going through the effort of constructing the bijector:
 
-```{julia}
+```@example 1
 B.logpdf_with_trans(original_dist, x, true)
 ```
 
@@ -135,7 +135,7 @@ To see the practical impact of this on sampling, let's attempt to sample from a 
 One way of handling constraints is to simply reject any steps that would take us out of bounds.
 This is a barebones implementation which does precisely that:
 
-```{julia}
+```@example 1
 # Take a step where the proposal is a normal distribution centred around
 # the current value. Return the new value, plus a flag to indicate whether
 # the new value was in bounds.
@@ -181,7 +181,7 @@ However, doing so here allows us to track how often this happens, and also illus
 
 Now to actually perform the sampling:
 
-```{julia}
+```@example 1
 logp(x) = logpdf(LogNormal(), x)
 samples, n_out_of_bounds = mh(logp, 10000, x -> x > 0)
 histogram(samples, bins=0:0.1:5; xlims=(0, 5))
@@ -192,7 +192,7 @@ For one, we can check that the mean of the samples are what we expect them to be
 From [Wikipedia](https://en.wikipedia.org/wiki/Log-normal_distribution), the mean of a log-normal distribution is given by $\exp[\mu + (\sigma^2/2)]$.
 For our log-normal distribution, we set $\mu = 0$ and $\sigma = 1$, so:
 
-```{julia}
+```@example 1
 println("expected mean: $(exp(0 + (1^2/2)))")
 println("  actual mean: $(mean(samples))")
 ```
@@ -201,7 +201,7 @@ println("  actual mean: $(mean(samples))")
 
 The issue with this is that many of the sampling steps are unproductive, in that they bring us to the region of $x \leq 0$ and get rejected:
 
-```{julia}
+```@example 1
 println("went out of bounds $n_out_of_bounds/10000 times")
 ```
 
@@ -214,7 +214,7 @@ Since the sampler only ever sees an unconstrained distribution, it doesn't have 
 To make this happen, instead of passing $\log(p(x))$ to the sampler, we pass $\log(q(y))$.
 This can be obtained using the `Bijectors.logpdf_with_trans` function that was introduced above.
 
-```{julia}
+```@example 1
 d = LogNormal()
 f = B.bijector(d)     # Transformation function
 f_inv = B.inverse(f)  # Inverse transformation function
@@ -223,25 +223,26 @@ function logq(y)
     return B.logpdf_with_trans(d, x, true)
 end
 samples_transformed, n_oob_transformed = mh(logq, 10000, x -> true);
+nothing # hide
 ```
 
 Now, this process gives us samples that have been transformed, so we need to un-transform them to get the samples from the original distribution:
 
-```{julia}
+```@example 1
 samples_untransformed = f_inv(samples_transformed)
 histogram(samples_untransformed, bins=0:0.1:5; xlims=(0, 5))
 ```
 
 We can check the mean of the samples too, to see that it is what we expect:
 
-```{julia}
+```@example 1
 println("expected mean: $(exp(0 + (1^2/2)))")
 println("  actual mean: $(mean(samples_untransformed))")
 ```
 
 On top of that, we can also verify that we don't ever go out of bounds:
 
-```{julia}
+```@example 1
 println("went out of bounds $n_oob_transformed/10000 times")
 ```
 
@@ -265,7 +266,7 @@ As it happens, this might seem like an intuitive conclusion, but it's not necess
 
 A robust comparison would involve performing both methods many times and seeing how _reliable_ the sample mean is.
 
-```{julia}
+```@example 1
 function get_sample_mean(; transform)
     if transform
        # Sample from transformed distribution
@@ -278,12 +279,12 @@ function get_sample_mean(; transform)
 end
 ```
 
-```{julia}
+```@example 1
 means_with_rejection = [get_sample_mean(; transform=false) for _ in 1:1000]
 mean(means_with_rejection), var(means_with_rejection)
 ```
 
-```{julia}
+```@example 1
 means_with_transformation = [get_sample_mean(; transform=true) for _ in 1:1000]
 mean(means_with_transformation), var(means_with_transformation)
 ```
@@ -295,7 +296,7 @@ Alternatively, we could also try to directly measure how correlated the samples 
 One way to do this is to calculate the _effective sample size_ (ESS), which is described in [the Stan documentation](https://mc-stan.org/docs/reference-manual/analysis.html#effective-sample-size.section), and implemented in [MCMCDiagnosticTools.jl](https://github.com/TuringLang/MCMCDiagnosticTools.jl).
 A larger ESS implies that the samples are less correlated, and thus more representative of the underlying distribution:
 
-```{julia}
+```@example 1
 using MCMCDiagnosticTools: ess
 
 rejection = first(mh(logp, 10000, x -> x > 0))
@@ -314,7 +315,7 @@ The next code block shows what happens if we don't include the Jacobian term.
 In this `logq_wrong`, we've un-transformed `y` to `x` and calculated the logpdf with respect to its original distribution.
 This is exactly the same mistake that we made at the start of this article with `naive_logpdf`.
 
-```{julia}
+```@example 1
 function logq_wrong(y)
     x = f_inv(y)
     return logpdf(d, x)  # no Jacobian term!

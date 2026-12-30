@@ -10,7 +10,7 @@ We will generate the dataset that we will be working on which describes the rela
 
 We start by importing the required libraries.
 
-```{julia}
+```@example 1
 #Import Turing, Distributions and DataFrames
 using Turing, Distributions, DataFrames, Distributed
 
@@ -20,6 +20,7 @@ using Plots, StatsPlots
 # Set a seed for reproducibility.
 using Random
 Random.seed!(12);
+nothing # hide
 ```
 
 # Generating data
@@ -28,7 +29,7 @@ We start off by creating a toy dataset. We take the case of a person who takes m
 
 5 random rows are printed from the generated data to get a gist of the data generated.
 
-```{julia}
+```@example 1
 theta_noalcohol_meds = 1    # no alcohol, took medicine
 theta_alcohol_meds = 3      # alcohol, took medicine
 theta_noalcohol_nomeds = 6  # no alcohol, no medicine
@@ -65,7 +66,7 @@ df[sample(1:nrow(df), 5; replace=false), :]
 
 We plot the distribution of the number of sneezes for the 4 different cases taken above. As expected, the person sneezes the most when he has taken alcohol and not taken his medicine. He sneezes the least when he doesn't consume alcohol and takes his medicine.
 
-```{julia}
+```@example 1
 # Data Plotting
 
 p1 = Plots.histogram(
@@ -89,7 +90,7 @@ plot(p1, p2, p3, p4; layout=(2, 2), legend=false)
 
 We must convert our `DataFrame` data into the `Matrix` form as the manipulations that we are about are designed to work with `Matrix` data. We also separate the features from the labels which will be later used by the Turing sampler to generate samples from the posterior.
 
-```{julia}
+```@example 1
 # Convert the DataFrame object to matrices.
 data = Matrix(df[:, [:alcohol_taken, :nomeds_taken, :product_alcohol_meds]])
 data_labels = df[:, :nsneeze]
@@ -98,7 +99,7 @@ data
 
 We must standardise our data (centring about 0 with unit variance) to help the Turing sampler initialise parameter estimates effectively. We do this by subtracting the mean and dividing by the standard deviation for each column:
 
-```{julia}
+```@example 1
 # Rescale our matrices.
 data = (data .- mean(data; dims=1)) ./ std(data; dims=1)
 ```
@@ -122,7 +123,7 @@ Intuitively, we can think of the coefficients as:
 
 The `for` block creates a variable `theta` which is the weighted combination of the input features. We have defined the priors on these weights above. We then observe the likelihood of calculating `theta` given the actual label, `y[i]`.
 
-```{julia}
+```@example 1
 # Bayesian poisson regression (LR)
 @model function poisson_regression(x, y, n, σ²)
     b0 ~ Normal(0, σ²)
@@ -134,14 +135,14 @@ The `for` block creates a variable `theta` which is the weighted combination of 
         y[i] ~ Poisson(exp(theta))
     end
 end;
+nothing # hide
 ```
 
 # Sampling from the posterior
 
 We use the `NUTS` sampler to sample values from the posterior. We run multiple chains using the `MCMCThreads()` function to nullify the effect of a problematic chain. We then use the Gelman, Rubin, and Brooks Diagnostic to check the convergence of these multiple chains.
 
-```{julia}
-#| output: false
+```@example 1
 # Retrieve the number of observations.
 n, _ = size(data)
 
@@ -150,11 +151,11 @@ n, _ = size(data)
 num_chains = 4
 m = poisson_regression(data, data_labels, n, 10)
 chain = sample(m, NUTS(), MCMCThreads(), 2_500, num_chains; discard_adapt=false, progress=false)
+nothing # hide
 ```
 
-```{julia}
-#| echo: false
-chain
+```@example 1
+chain # hide
 ```
 
 ::: {.callout-warning collapse="true"}
@@ -169,7 +170,7 @@ We use the Gelman, Rubin, and Brooks Diagnostic to check whether our chains have
 
 We expect the chains to have converged. This is because we have taken sufficient number of iterations (1500) for the NUTS sampler. However, in case the test fails, then we will have to take a larger number of iterations, resulting in longer computation time.
 
-```{julia}
+```@example 1
 using MCMCDiagnosticTools: gelmandiag
 
 gelmandiag(chain)
@@ -179,7 +180,7 @@ From the above diagnostic, we can conclude that the chains have converged becaus
 
 So, we have obtained the posterior distributions of the parameters. We transform the coefficients and recover theta values by taking the exponent of the meaned values of the coefficients `b0`, `b1`, `b2` and `b3`. We take the exponent of the means to get a better comparison of the relative values of the coefficients. We then compare this with the intuitive meaning that was described earlier.
 
-```{julia}
+```@example 1
 # Calculating the exponentiated means
 b0_exp = exp(mean(chain[@varname(b0), chain=1]))
 b1_exp = exp(mean(chain[@varname(b1), chain=1]))
@@ -196,7 +197,7 @@ print("The posterior distributions obtained after sampling can be visualised as 
 
 Visualising the posterior by plotting it:
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
@@ -211,14 +212,14 @@ The initial samples during the [warmup phase](https://en.wikipedia.org/wiki/Mark
 Thus, we remove these warmup samples and view the diagnostics again.
 We discard the first 200 samples, corresponding to the adaptation phase used by the NUTS sampler (which we explicitly chose not to discard earlier with the `discard_adapt=false` argument).
 
-```{julia}
+```@example 1
 import FlexiChains
 N = FlexiChains.niters(chain)
 
 chains_new = chain[iter=201:N]
 ```
 
-```{julia}
+```@example 1
 plot(chains_new)
 ```
 

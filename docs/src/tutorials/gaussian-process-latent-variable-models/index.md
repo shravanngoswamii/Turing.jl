@@ -12,7 +12,7 @@ Importantly, it provides the advantage that the linear mappings from the embedde
 
 Let's start by loading some dependencies.
 
-```{julia}
+```@example 1
 using Turing
 using AbstractGPs
 using FillArrays
@@ -27,6 +27,7 @@ using LinearAlgebra
 using Random
 
 Random.seed!(1789);
+nothing # hide
 ```
 
 We demonstrate the GPLVM with a very small dataset: [Fisher's Iris data set](https://en.wikipedia.org/wiki/Iris_flower_data_set).
@@ -36,7 +37,7 @@ although this is an active area of research.
 We will briefly touch on some ways to speed things up at the end of this tutorial.
 We transform the original data with non-linear operations in order to demonstrate the power of GPs to work on non-linear relationships, while keeping the problem reasonably small.
 
-```{julia}
+```@example 1
 data = dataset("datasets", "iris")
 species = data[!, "Species"]
 index = shuffle(1:150)
@@ -54,6 +55,7 @@ dat[:, 4] = 0.5 * log.(dat[:, 4]) .^ 2 + 0.01 * dat[:, 3] .^ 5
 # normalise data
 dt = fit(ZScoreTransform, dat; dims=1);
 StatsBase.transform!(dt, dat);
+nothing # hide
 ```
 
 We will start out by demonstrating the basic similarity between pPCA (see the tutorial on this topic) and the GPLVM model.
@@ -61,7 +63,7 @@ Indeed, pPCA is basically equivalent to running the GPLVM model with an automati
 
 First, we re-introduce the pPCA model (see the tutorial on pPCA for details)
 
-```{julia}
+```@example 1
 @model function pPCA(x)
     # Dimensionality of the problem.
     N, D = size(x)
@@ -75,21 +77,23 @@ First, we re-introduce the pPCA model (see the tutorial on pPCA for details)
     end
     return nothing
 end;
+nothing # hide
 ```
 
 We define two different kernels, a simple linear kernel with an Automatic Relevance Determination transform and a
 squared exponential kernel.
 
 
-```{julia}
+```@example 1
 linear_kernel(α) = LinearKernel() ∘ ARDTransform(α)
 sekernel(α, σ) = σ * SqExponentialKernel() ∘ ARDTransform(α);
+nothing # hide
 ```
 
 And here is the GPLVM model.
 We create separate models for the two types of kernel.
 
-```{julia}
+```@example 1
 @model function GPLVM_linear(Y, K)
     # Dimensionality of the problem.
     N, D = size(Y)
@@ -128,9 +132,10 @@ end;
 
     return nothing
 end;
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 # Standard GPs don't scale very well in n, so we use a small subsample for
 # the purpose of this tutorial.
 n_data = 40
@@ -140,14 +145,16 @@ n_features = 4
 
 # latent dimension for GP case
 ndim = 4;
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 ppca = pPCA(dat[1:n_data, 1:n_features])
 chain_ppca = sample(ppca, NUTS(; adtype=AutoMooncake()), 1000);
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 # we extract the posterior mean estimates of the parameters from the chain
 z_mean = mean(chain_ppca[@varname(z)])
 scatter(z_mean[1, :], z_mean[2, :]; group=labels[1:n_data], xlabel=L"z_1", ylabel=L"z_2")
@@ -158,13 +165,13 @@ This is due to the non-linearities that we introduced, as without them the group
 
 Let's try the same with our linear kernel GPLVM model.
 
-```{julia}
+```@example 1
 gplvm_linear = GPLVM_linear(dat[1:n_data, 1:n_features], ndim)
 chain_linear = sample(gplvm_linear, NUTS(; adtype=AutoMooncake()), 500);
+nothing # hide
 ```
 
-```{julia}
-#| eval: false
+```julia
 # we extract the posterior mean estimates of the parameters from the chain
 z_mean = mean(chain_linear[@varname(Z)])
 alpha_mean = mean(chain_linear[@varname(α)])
@@ -183,12 +190,13 @@ We can see that similar to the pPCA case, the linear kernel GPLVM fails to disti
 
 Finally, we demonstrate that by changing the kernel to a non-linear function, we are able to separate the data again.
 
-```{julia}
+```@example 1
 gplvm = GPLVM(dat[1:n_data, 1:n_features], ndim)
 chain_gplvm = sample(gplvm, NUTS(; adtype=AutoMooncake()), 500);
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 z_mean = mean(chain_gplvm[@varname(Z)])
 alpha_mean = mean(chain_gplvm[@varname(α)])
 
@@ -202,8 +210,7 @@ scatter(
 )
 ```
 
-```{julia}
-#| eval: false
+```julia
 let
     @assert abs(
         mean(z_mean[alpha1, labels[1:n_data] .== "setosa"]) -

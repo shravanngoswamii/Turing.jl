@@ -7,7 +7,7 @@ In this tutorial, we will use Bayesian inference to estimate the probability tha
 
 First, let us load some packages that we need to simulate a coin flip:
 
-```{julia}
+```@example 1
 using Distributions
 
 using Random
@@ -16,32 +16,35 @@ Random.seed!(12); # Set seed for reproducibility
 
 and to visualise our results.
 
-```{julia}
+```@example 1
 using StatsPlots
 ```
 
 Note that Turing is not loaded here — we do not use it in this example.
 Next, we configure the data generating model. Let us set the true probability that a coin flip turns up heads
 
-```{julia}
+```@example 1
 p_true = 0.5;
+nothing # hide
 ```
 
 and set the number of coin flips we will show our model.
 
-```{julia}
+```@example 1
 N = 100;
+nothing # hide
 ```
 
 We simulate `N` coin flips by drawing N random samples from the Bernoulli distribution with success probability `p_true`. The draws are collected in a variable called `data`:
 
-```{julia}
+```@example 1
 data = rand(Bernoulli(p_true), N);
+nothing # hide
 ```
 
 Here are the first five coin flips:
 
-```{julia}
+```@example 1
 data[1:5]
 ```
 
@@ -54,15 +57,16 @@ Assume that we are unsure about the probability of heads in a coin flip. To get 
 
 We begin by specifying a prior belief about the distribution of heads and tails in a coin toss. Here we choose a [Beta](https://en.wikipedia.org/wiki/Beta_distribution) distribution as prior distribution for the probability of heads. Before any coin flip is observed, we assume a uniform distribution $\operatorname{U}(0, 1) = \operatorname{Beta}(1, 1)$ of the probability of heads. I.e., every probability is equally likely initially.
 
-```{julia}
+```@example 1
 prior_belief = Beta(1, 1);
+nothing # hide
 ```
 
 With our priors set and our data at hand, we can perform Bayesian inference.
 
 This is a fairly simple process. We expose one additional coin flip to our model every iteration, such that the first run only sees the first coin flip, while the last iteration sees all the coin flips. In each iteration we update our belief to an updated version of the original Beta distribution that accounts for the new proportion of heads and tails. The update is particularly simple since our prior distribution is a [conjugate prior](https://en.wikipedia.org/wiki/Conjugate_prior), which allows for analytical posterior computation. Note that such closed-form expressions (as implemented in the `updated_belief` function below) are not available for most models, which is why we need sampling methods like MCMC.
 
-```{julia}
+```@example 1
 function updated_belief(prior_belief::Beta, data::AbstractArray{Bool})
     # Count the number of heads and tails.
     heads = sum(data)
@@ -117,19 +121,19 @@ We now move away from the closed-form expression above.
 We use **Turing** to specify the same model and to approximate the posterior distribution with samples.
 To do so, we first need to load `Turing`.
 
-```{julia}
+```@example 1
 using Turing
 ```
 
 Additionally, we load `FlexiChains`, a library for analysing and visualising the samples with which we approximate the posterior distribution.
 
-```{julia}
+```@example 1
 using FlexiChains
 ```
 
 First, we define the coin-flip model using Turing.
 
-```{julia}
+```@example 1
 # Unconditioned coinflip model with `N` observations.
 @model function coinflip(; N::Int)
     # Our prior belief about the probability of heads in a coin toss.
@@ -141,6 +145,7 @@ First, we define the coin-flip model using Turing.
 
     return y
 end;
+nothing # hide
 ```
 
 In the Turing model the prior distribution of the variable `p`, the probability of heads in a coin toss, and the distribution of the observations `y` are specified on the right-hand side of the `~` expressions.
@@ -148,7 +153,7 @@ The `@model` macro modifies the body of the Julia function `coinflip` and, e.g.,
 
 Here we defined a model that is not conditioned on any specific observations as this allows us to easily obtain samples of both `p` and `y` with
 
-```{julia}
+```@example 1
 rand(coinflip(; N))
 ```
 
@@ -156,42 +161,44 @@ The model can be conditioned on observations using the `|` operator, which fixes
 See the [documentation of the `condition` syntax](https://turinglang.org/DynamicPPL.jl/stable/api/#Condition-and-decondition) in `DynamicPPL.jl` for more details.
 In the conditioned model below, the observations `y` are fixed to `data`.
 
-```{julia}
+```@example 1
 coinflip(y::AbstractVector{<:Real}) = coinflip(; N=length(y)) | (; y)
 
 model = coinflip(data);
+nothing # hide
 ```
 
 After defining the model, we can approximate the posterior distribution by drawing samples from the distribution.
 In this example, we use a [Hamiltonian Monte Carlo](https://en.wikipedia.org/wiki/Hamiltonian_Monte_Carlo) sampler to draw these samples.
 Other tutorials give more information on the samplers available in Turing and discuss their use for different models.
 
-```{julia}
+```@example 1
 sampler = NUTS();
+nothing # hide
 ```
 
 We approximate the posterior distribution with 1000 samples:
 
-```{julia}
+```@example 1
 chain = sample(model, sampler, 2_000, progress=false);
+nothing # hide
 ```
 
 The `sample` function and common keyword arguments are explained more extensively in the documentation of [AbstractMCMC.jl](https://turinglang.org/AbstractMCMC.jl/dev/api/).
 
 After finishing the sampling process, we can visually compare the closed-form posterior distribution with the approximation obtained with Turing.
 
-```{julia}
+```@example 1
 histogram(chain)
 ```
 
 Now we can build our plot:
 
-```{julia}
-#| echo: false
+```@setup 1
 @assert isapprox(mean(chain[@varname(p)]), 0.5; atol=0.1) "Estimated mean of parameter p: $(mean(chain[@varname(p)])) - not in [0.4, 0.6]!"
 ```
 
-```{julia}
+```@example 1
 # Visualise a blue density plot of the approximate posterior distribution using HMC (see Chain 1 in the legend).
 density(chain; xlim=(0, 1), legend=:best, w=2, c=:blue)
 

@@ -2,7 +2,7 @@
 
 Traditionally, models in Turing are defined using the `@model` macro:
 
-```{julia}
+```@example 1
 using Turing
 
 @model function gdemo(x)
@@ -23,7 +23,7 @@ The `@model` macro accepts a function definition and rewrites it such that call 
 
 However, models can be constructed by hand without the use of a macro. Taking the `gdemo` model above as an example, the macro-based definition can be implemented as well (a bit less generally) with the macro-free version
 
-```{julia}
+```@example 1
 using DynamicPPL
 using DynamicPPL.VarNamedTuples: NoTemplate
 
@@ -61,7 +61,7 @@ model2 = gdemo2([1.5, 2.0])
 
 We can sample from this model in the same way:
 
-```{julia}
+```@example 1
 chain = sample(model2, MH(), 1000; progress=false)
 ```
 

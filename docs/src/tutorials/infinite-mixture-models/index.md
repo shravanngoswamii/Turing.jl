@@ -11,7 +11,7 @@ A natural approach for such applications is the use of [non-parametric models](h
 This tutorial demonstrates how to use the Dirichlet process in a mixture of infinitely many Gaussians using Turing.
 For further information on Bayesian nonparametrics and the Dirichlet process, see the [introduction by Zoubin Ghahramani](http://mlg.eng.cam.ac.uk/pub/pdf/Gha12.pdf) and the book "Fundamentals of Nonparametric Bayesian Inference" by Subhashis Ghosal and Aad van der Vaart.
 
-```{julia}
+```@example 1
 using Turing
 ```
 
@@ -40,7 +40,7 @@ where $\pi_1, \pi_2$ are the mixing weights of the mixture model, i.e. $\pi_1 + 
 
 We can implement this model in Turing for 1D data as follows:
 
-```{julia}
+```@example 1
 @model function two_model(x)
     # Hyper-parameters
     μ0 = 0.0
@@ -88,7 +88,7 @@ The question now arises, is there a generalization of a Dirichlet distribution f
 But first, to implement an infinite Gaussian mixture model in Turing, we need the random-measure distributions that Turing ships in its `TuringDistributionsExt` package extension.
 The extension loads together with Turing, and its module is reached through `Base.get_extension`.
 
-```{julia}
+```@example 1
 const RandomMeasures = Base.get_extension(Turing, :TuringDistributionsExt)
 using .RandomMeasures: DirichletProcess, ChineseRestaurantProcess
 ```
@@ -126,7 +126,7 @@ Those equations show that the conditional prior for component assignments is pro
 
 To get a better understanding of this property, we can plot the cluster chosen by for each new observation drawn from the conditional prior.
 
-```{julia}
+```@example 1
 # Concentration parameter.
 α = 10.0
 
@@ -149,7 +149,7 @@ for i in 1:Nmax
 end
 ```
 
-```{julia}
+```@example 1
 using Plots
 
 # Plot the cluster assignments over time
@@ -175,7 +175,7 @@ We can see from the equation that the concentration parameter $\alpha$ allows us
 
 In Turing we can implement an infinite Gaussian mixture model using the Chinese restaurant process construction of a Dirichlet process as follows:
 
-```{julia}
+```@example 1
 @model function infiniteGMM(x)
     # Hyper-parameters, i.e. concentration parameter and parameters of H.
     α = 1.0
@@ -219,7 +219,7 @@ end
 We can now use Turing to infer the assignments of some data points.
 First, we will create some random data that comes from three clusters, with means of 0, -5, and 10.
 
-```{julia}
+```@example 1
 using Plots, Random
 
 # Generate some test data.
@@ -227,26 +227,28 @@ Random.seed!(1)
 data = vcat(randn(10), randn(10) .- 5, randn(10) .+ 10)
 data .-= mean(data)
 data /= std(data);
+nothing # hide
 ```
 
 Next, we'll sample from our posterior using SMC.
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 # MCMC sampling
 Random.seed!(2)
 iterations = 1000
 model_fun = infiniteGMM(data);
 chain = sample(model_fun, SMC(), iterations);
+nothing # hide
 ```
 
 Finally, we can plot the number of clusters in each sample.
 
-```{julia}
+```@example 1
 # Extract the number of clusters for each sample of the Markov chain.
 k = map(
     t -> length(unique(chain[@varname(z), iter=t, stack=true])),
@@ -263,7 +265,7 @@ However, if conditioned on data the posterior will concentrate on a finite numbe
 It is, however, not given that the posterior of a Dirichlet process Gaussian mixture model converges to the true number of clusters, given that data comes from a finite mixture model.
 See Jeffrey Miller and Matthew Harrison: [A simple example of Dirichlet process mixture inconsistency for the number of components](https://arxiv.org/pdf/1301.2708.pdf) for details.
 
-```{julia}
+```@example 1
 histogram(k; xlabel="Number of clusters", legend=false)
 ```
 

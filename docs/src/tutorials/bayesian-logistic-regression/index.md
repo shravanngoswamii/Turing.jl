@@ -8,7 +8,7 @@ In our example, we'll be working to predict whether someone is likely to default
 
 To start, let's import all the libraries we'll need.
 
-```{julia}
+```@example 1
 using Turing
 using RDatasets
 using Plots, StatsPlots
@@ -19,6 +19,7 @@ using StatsBase: fit, transform!, ZScoreTransform
 # Set a seed for reproducibility.
 using Random
 Random.seed!(0);
+nothing # hide
 ```
 
 ## Data Cleaning & Set Up
@@ -26,7 +27,7 @@ Random.seed!(0);
 Now we're going to import our dataset.
 The first six rows of the dataset are shown below so you can get a good feel for what kind of data we have.
 
-```{julia}
+```@example 1
 # Import the "Default" dataset.
 data = RDatasets.dataset("ISLR", "Default");
 
@@ -38,7 +39,7 @@ Most machine learning processes require some effort to tidy up the data, and thi
 We need to convert the `Default` and `Student` columns, which say "Yes" or "No" into 1s and 0s.
 Afterwards, we'll get rid of the old words-based columns.
 
-```{julia}
+```@example 1
 # Convert "Default" and "Student" to numeric values.
 yesno = ["No", "Yes"]
 data[!, :DefaultNum] = indexin(data[!, :Default], yesno) .- 1
@@ -54,7 +55,7 @@ first(data, 6)
 Our predictor variables are `StudentNum`, `Balance`, and `Income`, and our target variable is `DefaultNum`; we separate those out into `X` and `Y` for ease of use later on.
 We'll also convert them to `Matrix` and `Vector` types, respectively, by wrapping them in `Array`.
 
-```{julia}
+```@example 1
 # `splitobs` later expects that `X` has observations in columns,
 # hence the transpose on `X`.
 X = Array(data[!, [:StudentNum, :Balance, :Income]])'
@@ -68,7 +69,7 @@ You can use a higher percentage of splitting (or a lower one) by modifying the `
 Here, we are training on only 5% of the data in order to highlight the power of Bayesian inference with small sample sizes.
 To do the splitting we will leverage `MLUtils`, which also lets us effortlessly shuffle our observations and perform a [stratified split](https://en.wikipedia.org/wiki/Stratified_sampling) to get a representative test set.
 
-```{julia}
+```@example 1
 (train_X, train_Y), (test_X, test_Y) = splitobs((X, Y); at=0.05, shuffle=true, stratified=Y)
 
 # Let's check that the labels are distributed
@@ -81,7 +82,7 @@ This rescaling ensures features are on comparable scales, which improves sampler
 
 Note here that we leave out the `StudentNum` variable (row 1) from the normalisation, since it is already binary and doesn't need to be rescaled.
 
-```{julia}
+```@example 1
 dt = fit(ZScoreTransform, view(train_X, 2:3, :); dims=2)
 transform!(dt, view(train_X, 2:3, :))
 transform!(dt, view(test_X, 2:3, :))
@@ -102,7 +103,7 @@ We want to find values of these four coefficients to predict any given `y`.
 
 The `for` block creates a variable `v` which is the logistic function. We then observe the likelihood of calculating `v` given the actual label, `y[i]`.
 
-```{julia}
+```@example 1
 @model function logistic_regression(x, y, σ)
     N = size(x, 2)
     @assert length(y) == N
@@ -117,6 +118,7 @@ The `for` block creates a variable `v` which is the logistic function. We then o
         y[i] ~ Bernoulli(v)
     end
 end;
+nothing # hide
 ```
 
 ## Sampling
@@ -124,12 +126,12 @@ end;
 Now we can run our sampler.
 Here we'll use [`NUTS`](https://turinglang.org/Turing.jl/stable/api/Inference/#Turing.Inference.NUTS) to sample from our posterior.
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 # Sample using NUTS.
 m = logistic_regression(train_X, train_Y, 1.0)
 chain = sample(m, NUTS(), MCMCThreads(), 1_500, 3)
@@ -142,8 +144,7 @@ If you do not, the multiple chains will run sequentially, and you may notice a w
 For more information, see [the Turing documentation on sampling multiple chains]({{<meta core-functionality>}}#sampling-multiple-chains).
 :::
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     mean_params = mean(chain)
     @assert mean_params[@varname(student)] < 0.1
@@ -153,12 +154,11 @@ end
 
 Since we ran multiple chains, we may as well do a spot check to make sure each chain converges around similar points.
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 using FlexiChains
 let
     mean_per_chain = mean(chain; dims=:iter)
@@ -173,7 +173,7 @@ Looks good!
 
 We can also use the `cornerplot` function from StatsPlots to show the distributions of the various parameters of our logistic regression.
 
-```{julia}
+```@example 1
 StatsPlots.cornerplot(chain, [@varname(student), @varname(balance), @varname(income)])
 ```
 
@@ -187,7 +187,7 @@ We need to build a prediction function that takes the `test` object we made earl
 The `prediction` function below takes a `Matrix` and a `Chain` object.
 It takes the mean of each parameter's sampled values and re-runs the logistic function using those mean values for every element in the test set.
 
-```{julia}
+```@example 1
 function prediction(x::AbstractMatrix, chain, threshold)
     # Pull the means from each parameter's sampled values in the chain.
     intercept = mean(chain[@varname(intercept)])
@@ -218,7 +218,7 @@ The `threshold` variable sets the decision boundary for classification.
 For example, a threshold of 0.07 will predict a default (value of 1) for any predicted probability greater than 0.07 and no default otherwise.
 Lower thresholds increase sensitivity but may increase false positives.
 
-```{julia}
+```@example 1
 # Set the prediction threshold.
 threshold = 0.07
 
@@ -232,7 +232,7 @@ loss = sum((predictions - test_Y) .^ 2) / length(test_Y)
 Perhaps more important is to see what percentage of defaults we correctly predicted.
 The code below simply counts defaults and predictions and presents the results.
 
-```{julia}
+```@example 1
 defaults = sum(test_Y)
 not_defaults = length(test_Y) - defaults
 
@@ -248,8 +248,7 @@ println("Not defaults: $not_defaults
     Percentage non-defaults correct $(predicted_not_defaults/not_defaults)")
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     percentage_correct = predicted_defaults / defaults
     @assert 0.6 < percentage_correct

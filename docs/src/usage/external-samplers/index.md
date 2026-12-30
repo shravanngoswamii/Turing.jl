@@ -10,7 +10,7 @@ Moreover, users might want to use samplers currently not wrapped within `Turing`
 For these reasons, `Turing` also makes running external samplers on Turing models easy without any necessary modifications or wrapping!
 Throughout, we will use a 10-dimensional Neal's funnel as a running example::
 
-```{julia}
+```@example 1
 # Import libraries.
 using Turing, Random, LinearAlgebra
 
@@ -24,9 +24,10 @@ end
 
 Now we sample the model to generate some observations, which we can then condition on.
 
-```{julia}
+```@example 1
 vnt = rand(funnel() | (θ=0,))
 model = funnel() | (; x=vnt[@varname(x)]);
+nothing # hide
 ```
 
 Users can use any sampler algorithm to sample this model if it follows the `AbstractMCMC` API.
@@ -38,21 +39,21 @@ An excellent point to start to show how this is done in practice is by looking a
 Let's say we want to use a random walk Metropolis-Hastings sampler without specifying the proposal distributions.
 The code below constructs an MH sampler using a multivariate Gaussian distribution with zero mean and unit variance in `d` dimensions as a random walk proposal.
 
-```{julia}
+```@example 1
 # Importing the sampling library
 using AdvancedMH
 rwmh = AdvancedMH.RWMH(d)
 ```
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
 Sampling is then as easy as:
 
 
-```{julia}
+```@example 1
 chain = sample(model, externalsampler(rwmh), 10_000)
 ```
 

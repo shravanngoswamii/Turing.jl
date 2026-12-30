@@ -10,7 +10,7 @@ In this setting Turing only needs to sample the model parameters; the likelihood
 The function below stands in for an external filtering algorithm — for instance one provided by [`SSMProblems.jl`](https://github.com/TuringLang/SSMProblems.jl) or [`GeneralisedFilters.jl`](https://github.com/TuringLang/GeneralisedFilters.jl).
 Here we simply compute the log-likelihood of a Gaussian with unit variance, which is sufficient to demonstrate the integration pattern.
 
-```{julia}
+```@example 1
 using Turing
 
 # Mock filter — computes the Gaussian log-likelihood (constant terms
@@ -27,7 +27,7 @@ end
 
 We can now sample from this model in the usual way:
 
-```{julia}
+```@example 1
 data = randn(100)
 model = external_likelihood_demo(data)
 chain = sample(model, NUTS(), 100)

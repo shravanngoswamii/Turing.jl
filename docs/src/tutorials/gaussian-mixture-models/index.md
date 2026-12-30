@@ -13,7 +13,7 @@ For simplicity, we use $K = 2$ clusters with
 
 More concretely, we use the Gaussian distributions $\mathcal{N}([\mu_k, \mu_k]^\mathsf{T}, I)$ with parameters $\mu_1 = -3.5$ and $\mu_2 = 0.5$.
 
-```{julia}
+```@example 1
 using Distributions
 using FillArrays
 using StatsPlots
@@ -32,11 +32,12 @@ mixturemodel = MixtureModel([MvNormal(Fill(μₖ, 2), 0.2 * I) for μₖ in μ],
 # We draw the data points.
 N = 30
 x = rand(mixturemodel, N);
+nothing # hide
 ```
 
 The following plot shows the dataset.
 
-```{julia}
+```@example 1
 scatter(x[1, :], x[2, :]; legend=false, title="Synthetic Dataset")
 ```
 
@@ -66,7 +67,7 @@ For more details on Gaussian mixture models, refer to Chapter 9 of Christopher M
 
 We specify the model in Turing:
 
-```{julia}
+```@example 1
 using Turing
 
 @model function gaussian_mixture_model(x)
@@ -97,25 +98,24 @@ using Turing
 end
 
 model = gaussian_mixture_model(x);
+nothing # hide
 ```
 
 We run a MCMC simulation to obtain an approximation of the posterior distribution of the parameters $\mu$ and $w$ and assignments $k$.
 We use a `Gibbs` sampler that combines a [particle Gibbs](https://www.stats.ox.ac.uk/%7Edoucet/andrieu_doucet_holenstein_PMCMC.pdf) sampler for the discrete parameters (assignments $k$) and a Hamiltonian Monte Carlo sampler for the continuous parameters ($\mu$ and $w$).
 We generate multiple chains in parallel using multi-threading.
 
-```{julia}
-#| output: false
-#| echo: false
+```@setup 1
 setprogress!(false)
 ```
 
-```{julia}
-#| output: false
+```@example 1
 sampler = Gibbs(:k => PG(100), (:μ, :w) => HMC(0.05, 10))
 nsamples = 150
 nchains = 4
 burn = 10
 chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+nothing # hide
 ```
 
 ::: {.callout-warning}
@@ -125,8 +125,7 @@ If you do not, the multiple chains will run sequentially, and you may notice a w
 For more information, see [the Turing documentation on sampling multiple chains.]({{<meta core-functionality>}}#sampling-multiple-chains)
 :::
 
-```{julia}
-#| echo: false
+```@setup 1
 using FlexiChains
 let
     # Verify that the output of the chain is as expected.
@@ -143,7 +142,7 @@ After sampling we can visualise the trace and density of the parameters of inter
 
 We consider the samples of the location parameters $\mu_1$ and $\mu_2$ for the two clusters.
 
-```{julia}
+```@example 1
 plot(chains[[@varname(μ[1]), @varname(μ[2])]]; legend=true)
 ```
 
@@ -156,7 +155,7 @@ Having $\mu_1$ and $\mu_2$ swap can complicate the interpretation of the results
 One solution here is to enforce an ordering on our $\mu$ vector, requiring $\mu_k \geq \mu_{k-1}$ for all $k$.
 `Bijectors.jl` [provides](https://turinglang.org/Bijectors.jl/stable/transforms/#Bijectors.OrderedBijector) a convenient function, `ordered()`, which can be applied to a (continuous multivariate) distribution to enforce this:
 
-```{julia}
+```@example 1
 using Bijectors: ordered
 
 @model function gaussian_mixture_model_ordered(x)
@@ -182,17 +181,17 @@ using Bijectors: ordered
 end
 
 model = gaussian_mixture_model_ordered(x);
+nothing # hide
 ```
 
 Now, re-running our model, we can see that the assigned means are consistent between chains:
 
-```{julia}
-#| output: false
+```@example 1
 chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+nothing # hide
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     # Verify that the output of the chain is as expected
     for i in FlexiChains.chain_indices(chains)
@@ -202,19 +201,19 @@ let
 end
 ```
 
-```{julia}
+```@example 1
 plot(chains[[@varname(μ[1]), @varname(μ[2])]]; legend=true)
 ```
 
 We also inspect the samples of the mixture weights $w$.
 
-```{julia}
+```@example 1
 plot(chains[[@varname(w[1]), @varname(w[2])]]; legend=true)
 ```
 
 As the distributions of the samples for the parameters $\mu_1$, $\mu_2$, $w_1$, and $w_2$ are unimodal, we can safely visualise the density region of our model using the average values.
 
-```{julia}
+```@example 1
 # Model with mean of samples as parameters.
 μ_mean = [mean(chains[@varname(μ[i])]) for i in 1:2]
 w_mean = [mean(chains[@varname(w[i])]) for i in 1:2]
@@ -233,7 +232,7 @@ scatter!(x[1, :], x[2, :]; legend=false, title="Synthetic Dataset")
 Finally, we can inspect the assignments of the data points inferred using Turing.
 As we can see, the dataset is partitioned into two distinct groups.
 
-```{julia}
+```@example 1
 assignments = [mean(chains[@varname(k[i])]) for i in 1:N]
 scatter(
     x[1, :],
@@ -267,8 +266,7 @@ $$\log \left( p(y \mid w, \mu) \right) = \text{logsumexp} \left[\log (w_k) + \lo
 Where we sum the components with `logsumexp` from the [`LogExpFunctions.jl` package](https://juliastats.org/LogExpFunctions.jl/stable/).
 The manually incremented likelihood can be added to the log-probability with `@addlogprob!`, giving us the following model:
 
-```{julia}
-#| output: false
+```@example 1
 using LogExpFunctions
 
 @model function gmm_marginalized(x)
@@ -285,6 +283,7 @@ using LogExpFunctions
         @addlogprob! logsumexp(lvec)
     end
 end
+nothing # hide
 ```
 
 ::: {.callout-warning}
@@ -307,8 +306,7 @@ For example, when mixtures distributions are of the same type, one can write: `~
 
 The `logpdf` implementation for a `MixtureModel` distribution is exactly the marginalization defined above, and so our model can be simplified to:
 
-```{julia}
-#| output: false
+```@example 1
 @model function gmm_marginalized(x)
     K = 2
     D, _ = size(x)
@@ -317,6 +315,7 @@ The `logpdf` implementation for a `MixtureModel` distribution is exactly the mar
     x ~ MixtureModel([MvNormal(Fill(μₖ, D), I) for μₖ in μ], w)
 end
 model = gmm_marginalized(x);
+nothing # hide
 ```
 
 As we have summed out the discrete components, we can perform inference using `NUTS()` alone.
@@ -328,16 +327,15 @@ In this example we are using Mooncake.jl as the automatic differentiation backen
 If you want to replicate this Turing's default ForwardDiff backend, you will need to [enable NaN-safe mode](https://juliadiff.org/ForwardDiff.jl/stable/user/advanced/#Fixing-NaN/Inf-Issues), or else the `gmm_recover` model can run into issues with NaN values.
 :::
 
-```{julia}
-#| output: false
+```@example 1
 import Mooncake
 
 sampler = NUTS(; adtype=AutoMooncake())
 chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial = burn);
+nothing # hide
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     # Verify for marginalized model that the output of the chain is as expected
     for i in FlexiChains.chain_indices(chains)
@@ -349,7 +347,7 @@ end
 
 `NUTS()` significantly outperforms our compositional Gibbs sampler, in large part because our model is now Rao-Blackwellized thanks to the marginalization of our assignment parameter.
 
-```{julia}
+```@example 1
 plot(chains[[@varname(μ[1]), @varname(μ[2])]], legend=true)
 ```
 
@@ -363,8 +361,7 @@ $$p(z_i \mid y_i) = \frac{p(y_i \mid z_i) p(z_i)}{\sum_{k = 1}^K \left(p(y_i \mi
 This quantity can be computed for every $p(z = z_i \mid y_i)$, resulting in a probability vector, which is then used to sample posterior predictive assignments from a categorial distribution.
 For details on the mathematics here, see [the Stan documentation on latent discrete parameters](https://mc-stan.org/docs/stan-users-guide/latent-discrete.html).
 
-```{julia}
-#| output: false
+```@example 1
 function sample_class(xi, dists, w)
     lvec = [(logpdf(d, xi) + log(w[i])) for (i, d) in enumerate(dists)]
     rand(Categorical(softmax(lvec)))
@@ -380,23 +377,25 @@ end
     # Return assignment draws for each datapoint.
     return [sample_class(x[:, i], dists, w) for i in 1:N]
 end
+nothing # hide
 ```
 
 We sample from this model as before:
 
-```{julia}
-#| output: false
+```@example 1
 model = gmm_recover(x)
 chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+nothing # hide
 ```
 
 Given a sample from the marginalized posterior, these assignments can be recovered with:
 
-```{julia}
+```@example 1
 assignments = mean(returned(gmm_recover(x), chains));
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 scatter(
     x[1, :],
     x[2, :];

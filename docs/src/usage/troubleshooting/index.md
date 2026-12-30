@@ -4,7 +4,7 @@ This page collects a number of common error messages observed when using Turing,
 
 If the suggestions here do not resolve your problem, please do feel free to [open an issue](https://github.com/TuringLang/Turing.jl/issues).
 
-```{julia}
+```@example 1
 using Turing
 Turing.setprogress!(false)
 ```
@@ -18,14 +18,13 @@ In particular, the presence of `NaN` values in gradients can cause various funct
 
 For example:
 
-```{julia}
+```@example 1
 # This works when not using Dual numbers
 sigma = 0.0
 Normal(1.0, sigma)
 ```
 
-```{julia}
-#| error: true
+```@repl 1
 using ForwardDiff: Dual
 
 # This fails when using Dual numbers that contain NaNs
@@ -61,7 +60,7 @@ One of the most common causes of this error is having a `NaN` gradient.
 To find out whether this is happening, you can evaluate the gradient manually.
 Here is an example with a model that is known to be problematic:
 
-```{julia}
+```@example 1
 using Turing
 using DynamicPPL.TestUtils.AD: run_ad
 
@@ -82,7 +81,7 @@ In this case, the `NaN` gradient is caused by the `Inf` argument to `truncated`.
 (See, e.g., [this issue on Distributions.jl](https://github.com/JuliaStats/Distributions.jl/issues/1910).)
 Here, the upper bound of `Inf` is not needed, so it can be removed:
 
-```{julia}
+```@example 1
 @model function initial_good()
     a ~ Normal()
     x ~ truncated(Normal(a); lower=0)
@@ -100,7 +99,7 @@ More generally, you could try using a different AD backend; if you don't know wh
 Another cause of this error is having models with very extreme parameters.
 This example is taken from [this Turing.jl issue](https://github.com/TuringLang/Turing.jl/issues/2476):
 
-```{julia}
+```@example 1
 @model function initial_bad2()
     x ~ Exponential(100)
     y ~ Uniform(0, x)
@@ -115,22 +114,22 @@ Thus, HMC attempts to find initial values of `log(x)` in the region of `[-2, 2]`
 However, all of these values of `x` will give rise to a zero probability density for `y` because the value of `y = 50.0` is outside the support of `Uniform(0, x)`.
 Thus, the log density of the model is `-Inf`, as can be seen with `logjoint`:
 
-```{julia}
+```@example 1
 logjoint(model, (x = exp(-2),))
 ```
 
-```{julia}
+```@example 1
 logjoint(model, (x = exp(2),))
 ```
 
 You can fix this by overriding the default initialisation strategy (discussed in more detail in [the sampling options page]({{< meta usage-sampling-options >}}#specifying-initial-parameters)).
 
-```{julia}
+```@example 1
 # Use initial parameters drawn from the model's prior.
 sample(model, NUTS(), 1000; initial_params=InitFromPrior())
 ```
 
-```{julia}
+```@example 1
 # Use manually specified initial parameters (always in untransformed space).
 sample(model, NUTS(), 1000; initial_params=InitFromParams((x = 60.0,)))
 ```
@@ -143,8 +142,7 @@ More generally, you may also consider reparameterising the model to avoid such i
 
 A common error with ForwardDiff looks like this:
 
-```{julia}
-#| error: true
+```@repl 1
 @model function forwarddiff_fail()
     x = Float64[0.0, 1.0]
     a ~ Normal()
@@ -168,7 +166,7 @@ There are two ways around this.
 
 Firstly, you could broaden the type of the container:
 
-```{julia}
+```@example 1
 @model function forwarddiff_working1()
     x = Real[0.0, 1.0]
     a ~ Normal()
@@ -184,7 +182,7 @@ Furthermore, the compiler cannot infer the type of `x[1]`, which can lead to typ
 
 A better solution is to pass a type as a parameter to the model:
 
-```{julia}
+```@example 1
 @model function forwarddiff_working2(::Type{T}=Float64) where T
     x = T[0.0, 1.0]
     a ~ Normal()
@@ -206,7 +204,7 @@ Generally, this warning is likely to occur when you have provided initial parame
 To fix this, it is recommended that you supply a `VarNamedTuple` with template information.
 That is, instead of 
 
-```{julia}
+```@example 1
 using DynamicPPL
 
 Dict(@varname(x[1]) => 1.0, @varname(x[2]) => 2.0)
@@ -214,7 +212,7 @@ Dict(@varname(x[1]) => 1.0, @varname(x[2]) => 2.0)
 
 or
 
-```{julia}
+```@example 1
 @vnt begin
     x[1] := 1.0
     x[2] := 2.0
@@ -223,7 +221,7 @@ end
 
 you should use
 
-```{julia}
+```@example 1
 @vnt begin
     @template x = Vector{Float64}(undef, 2)
     x[1] := 1.0
@@ -233,7 +231,7 @@ end
 
 where the template `Vector{Float64}(undef, 2)` informs DynamicPPL of the type and size of `x` that will be used inside the model; i.e., your model looks something like
 
-```{julia}
+```@example 1
 @model function mymodel()
     x = Vector{Float64}(undef, 2)
     x[1] ~ Normal()

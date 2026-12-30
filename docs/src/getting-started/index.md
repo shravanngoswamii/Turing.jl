@@ -8,9 +8,7 @@ You will need to install Julia 1.10.8 or greater, which you can get from [the of
 
 Turing is officially registered in the [Julia General package registry](https://github.com/JuliaRegistries/General), which means that you can install a stable version of Turing by running the following in the Julia REPL:
 
-```{julia}
-#| eval: false
-#| output: false
+```julia
 using Pkg
 Pkg.add("Turing")
 ```
@@ -29,7 +27,7 @@ If we are able to help, we will try to fix it, but we cannot guarantee support f
 First, we load the Turing and StatsPlots modules.
 The latter is required for visualising the results.
 
-```{julia}
+```@example 1
 using Turing
 using StatsPlots
 ```
@@ -40,7 +38,7 @@ Each statement inside closely resembles how the model would be defined with math
 Here, both `x` and `y` are observed values, and are therefore passed as function parameters.
 `m` and `s²` are the parameters to be inferred.
 
-```{julia}
+```@example 1
 @model function gdemo(x, y)
     s² ~ InverseGamma(2, 3)
     m ~ Normal(0, sqrt(s²))
@@ -53,19 +51,19 @@ Suppose we observe `x = 1.5` and `y = 2`, and want to infer the mean and varianc
 We can pass these data as arguments to the `gdemo` function, and run a sampler to collect the results.
 Here, we collect 1000 samples using the No U-Turn Sampler (NUTS) algorithm.
 
-```{julia}
+```@example 1
 chain = sample(gdemo(1.5, 2), NUTS(), 1000, progress=false)
 ```
 
 We can plot the results:
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
 and obtain summary statistics by indexing the chain:
 
-```{julia}
+```@example 1
 mean(chain[@varname(m)]), mean(chain[@varname(s²)])
 ```
 

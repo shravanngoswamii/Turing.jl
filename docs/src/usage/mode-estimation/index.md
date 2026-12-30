@@ -7,7 +7,7 @@ Turing provides support for two mode estimation techniques, [maximum likelihood 
 
 We begin by defining a simple model to work with:
 
-```{julia}
+```@example 1
 using Turing
 
 @model function normal_model(y)
@@ -19,18 +19,18 @@ end
 
 Once the model is defined, we can construct a model instance as we normally would:
 
-```{julia}
+```@example 1
 model = normal_model(2.0)
 ```
 
 In its simplest form, finding the maximum a posteriori or maximum likelihood parameters is just a function call:
 
-```{julia}
+```@example 1
 # Generate a MLE estimate.
 mle_estimate = maximum_likelihood(model)
 ```
 
-```{julia}
+```@example 1
 # Generate a MAP estimate.
 map_estimate = maximum_a_posteriori(model)
 ```
@@ -41,20 +41,20 @@ For more information, please see the docstring of `ModeResult`.
 
 You can access individual parameter values by indexing into the `params` field with `VarName`s:
 
-```{julia}
+```@example 1
 map_estimate.params[@varname(x)]
 ```
 
 If you need a vectorised form of the parameters, you can use `vector_names_and_params`, which return a tuple of two vectors: one of `VarName`s and one of the corresponding parameter values.
 (Note that these values are *always* returned in untransformed space.)
 
-```{julia}
+```@example 1
 vector_names_and_params(map_estimate)
 ```
 
 The `optim_result` field (which is not printed by default) contains the original result from the underlying optimisation solver, which is useful for diagnosing convergence issues and accessing solver-specific information:
 
-```{julia}
+```@example 1
 map_estimate.optim_result
 ```
 
@@ -65,7 +65,7 @@ map_estimate.optim_result
 Under the hood, `maximum_likelihood` and `maximum_a_posteriori` use the [Optimization.jl](https://github.com/SciML/Optimization.jl) package, which provides a unified interface to many other optimisation packages.
 By default Turing uses the [LBFGS](https://en.wikipedia.org/wiki/Limited-memory_BFGS) method from [Optim.jl](https://docs.sciml.ai/Optimization/stable/optimization_packages/optim/) to find the mode estimate, but we can change that to any other solver by passing it as the second argument:
 
-```{julia}
+```@example 1
 using OptimizationOptimJL: NelderMead
 
 maximum_likelihood(model, NelderMead())
@@ -78,7 +78,7 @@ Optimization.jl supports [many more solvers](https://docs.sciml.ai/Optimization/
 We can help the optimisation by giving it a starting point we know is close to the final solution.
 Initial parameters are specified using `InitFromParams`, and must be provided in model space (i.e. untransformed):
 
-```{julia}
+```@example 1
 params = VarNamedTuple(; x=0.5)
 maximum_likelihood(model; initial_params=InitFromParams(params))
 ```
@@ -89,7 +89,7 @@ The default initialisation strategy is `InitFromPrior()`, which draws initial va
 
 You can also specify an automatic differentiation method using the `adtype` keyword argument:
 
-```{julia}
+```@example 1
 import Mooncake
 
 maximum_likelihood(model; adtype=AutoMooncake())
@@ -119,7 +119,7 @@ For example, if we specify `lb=0.0` and `ub=0.2` for the same parameter, then th
 
 If you want to optimise in the original parameter space instead, set `link=false`.
 
-```{julia}
+```@example 1
 maximum_a_posteriori(model; link=false)
 ```
 
@@ -130,7 +130,7 @@ This is usually only useful under very specific circumstances, namely when your 
 You can provide lower and upper bounds on parameters using the `lb` and `ub` keywords respectively.
 Bounds are specified as a `VarNamedTuple` and, just like initial values, must be provided in model space (i.e. untransformed):
 
-```{julia}
+```@example 1
 lb = VarNamedTuple(; x=0.0)
 ub = VarNamedTuple(; x=0.2)
 maximum_likelihood(model; lb=lb, ub=ub)
@@ -158,7 +158,7 @@ For these, please use `LogDensityFunction` and Optimization.jl directly.
 Any extra keyword arguments are passed through to `Optimization.solve`.
 Some commonly useful ones are `maxiters`, `abstol`, and `reltol`:
 
-```{julia}
+```@example 1
 params = VarNamedTuple(; x=-4.0)
 badly_converged_mle = maximum_likelihood(
     model, NelderMead(); initial_params=InitFromParams(params), maxiters=10, reltol=1e-9
@@ -169,7 +169,7 @@ badly_converged_mle = maximum_likelihood(
 
 To get reproducible results, pass an `rng` as the first argument:
 
-```{julia}
+```@example 1
 using Random: Xoshiro
 maximum_a_posteriori(Xoshiro(468), model)
 ```
@@ -185,7 +185,7 @@ Methods implemented include `vcov`, `informationmatrix`, `coeftable`, `coef`, an
 
 For example, let's examine our MLE estimate from above using `coeftable`:
 
-```{julia}
+```@example 1
 using StatsBase: coeftable
 coeftable(mle_estimate)
 ```
@@ -197,7 +197,7 @@ The Hessian is computed using automatic differentiation.
 By default, `ForwardDiff` is used, but if you are feeling brave you can specify a different backend via the `adtype` keyword argument to `informationmatrix`.
 (Note that AD backend support for second-order derivatives is more limited than for first-order derivatives, so not all backends will work here.)
 
-```{julia}
+```@example 1
 using StatsBase: informationmatrix
 import ReverseDiff
 
@@ -209,7 +209,7 @@ informationmatrix(mle_estimate; adtype=AutoReverseDiff())
 You can begin sampling your chain from an MLE/MAP estimate by wrapping it in `InitFromParams` and providing it to the `sample` function with the keyword `initial_params`.
 For example, here is how to sample from the full posterior using the MAP estimate as the starting point:
 
-```{julia}
+```@example 1
 map_estimate = maximum_a_posteriori(model)
 chain = sample(model, NUTS(), 1_000; initial_params=InitFromParams(map_estimate))
 ```

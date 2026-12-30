@@ -4,7 +4,7 @@ The easiest way to manipulate and query Turing models is via the DynamicPPL prob
 
 Let's use a simple model of normally-distributed data as an example.
 
-```{julia}
+```@example 1
 using Turing
 using DynamicPPL
 using Random
@@ -17,7 +17,7 @@ end
 
 We generate some data using `μ = 0`:
 
-```{julia}
+```@example 1
 Random.seed!(1776)
 dataset = randn(100)
 dataset[1:5]
@@ -29,7 +29,7 @@ Bayesian models can be transformed with two main operations, conditioning and de
 Conditioning takes a variable and fixes its value as known.
 We do this by passing a model and a collection of conditioned variables to `|`, or its alias, `condition`:
 
-```{julia}
+```@example 1
 # (equivalently)
 # conditioned_model = condition(gdemo(length(dataset)), (x=dataset, μ=0))
 conditioned_model = gdemo(length(dataset)) | (x=dataset, μ=0)
@@ -37,19 +37,19 @@ conditioned_model = gdemo(length(dataset)) | (x=dataset, μ=0)
 
 This operation can be reversed by applying `decondition`:
 
-```{julia}
+```@example 1
 original_model = decondition(conditioned_model)
 ```
 
 We can also decondition only some of the variables:
 
-```{julia}
+```@example 1
 partially_conditioned = decondition(conditioned_model, :μ)
 ```
 
 We can see which of the variables in a model have been conditioned with `DynamicPPL.conditioned`:
 
-```{julia}
+```@example 1
 DynamicPPL.conditioned(partially_conditioned)
 ```
 
@@ -72,7 +72,7 @@ DynamicPPL provides convenient functions for this.
 To begin, let's define a model `gdemo`, condition it on a dataset, and draw a sample.
 The returned sample only contains `μ`, since the value of `x` has already been fixed:
 
-```{julia}
+```@example 1
 model = gdemo(length(dataset)) | (x=dataset,)
 
 Random.seed!(124)
@@ -81,14 +81,14 @@ sample = rand(model)
 
 We can then calculate the joint probability of a set of samples (here drawn from the prior) with `logjoint`.
 
-```{julia}
+```@example 1
 logjoint(model, sample)
 ```
 
 The prior probability and the likelihood of a set of samples can be calculated with the functions `logprior` and `loglikelihood` respectively.
 The log joint probability is the sum of these two quantities:
 
-```{julia}
+```@example 1
 logjoint(model, sample) ≈ loglikelihood(model, sample) + logprior(model, sample)
 ```
 
@@ -101,7 +101,7 @@ Here, we measure fit using the cross entropy (Bayes loss).[^1]
 (For the sake of simplicity, in the following code, we enforce that `nfolds` must divide the number of data points.
 For a more competent implementation, see [MLUtils.jl](https://juliaml.github.io/MLUtils.jl/dev/api/#MLUtils.kfolds).)
 
-```{julia}
+```@example 1
 # Calculate the train/validation splits across `nfolds` partitions, assume `length(dataset)` divides `nfolds`
 function kfolds(dataset::AbstractArray{<:Real}, nfolds::Int)
     fold_size, remaining = divrem(length(dataset), nfolds)

@@ -24,7 +24,7 @@ Two common components are *trends*, which represent the overall change of the ti
 and *cyclic effects*, which contribute periodic oscillations around the trend.
 Let us simulate some data with an additive linear trend and oscillating effects.
 
-```{julia}
+```@example 1
 using Turing
 using FillArrays
 using StatsPlots
@@ -63,7 +63,7 @@ In this time series, cyclic effects are just added on top of the trend.
 If we instead multiply the components the cyclic effects cause the series to oscillate
 between larger and larger values, since they get scaled by the trend.
 
-```{julia}
+```@example 1
 g(t) = f₁(t) * f₂(t) * f₃(t)
 
 plot(g, tt; label="f(t)", title="Observed time series", legend=:topleft, linewidth=3)
@@ -82,7 +82,7 @@ Having discussed time series decomposition, let us fit a model to the time serie
 Before building our model, we standardise the time axis to $[0, 1]$ and subtract the max of the time series.
 This helps convergence while maintaining interpretability and the correct scales for the cyclic components.
 
-```{julia}
+```@example 1
 σ_true = 0.35
 t = collect(tt[begin:3:end])
 t_min, t_max = extrema(t)
@@ -103,7 +103,7 @@ How long a period should be is problem dependent, but as an example let us say i
 If we then find evidence for a cyclic effect with a frequency of 2, that would mean a biannual effect. A frequency of 4 would mean quarterly etc.
 Since we are using synthetic data, we are simply going to let the period be 1, which is the entire length of the time series.
 
-```{julia}
+```@example 1
 freqs = 1:10
 num_freqs = length(freqs)
 period = 1
@@ -129,7 +129,7 @@ And just because it is so easy, we parameterise our model with the operation wit
 This lets us use the exact same code for both additive and multiplicative models.
 Finally, we plot prior predictive samples to make sure our priors make sense.
 
-```{julia}
+```@example 1
 @model function decomp_model(t, c, op)
     α ~ Normal(0, 10)
     βt ~ Normal(0, 2)
@@ -152,7 +152,7 @@ scatter!(t, yf; color=2, label="Data")
 
 With the model specified and with a reasonable prior we can now let Turing decompose the time series for us!
 
-```{julia}
+```@example 1
 function mean_ribbon(chn)
     subsetted_chn = chn[[@varname(y)]]
     low = Array(quantile(subsetted_chn, 0.025))
@@ -221,8 +221,7 @@ decomposed_plt = plot_fit(t, yf, decomp, yf_max)
 plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     using MCMCDiagnosticTools: ess
 
@@ -240,7 +239,7 @@ we get a better estimate of the true overall trend than if we would have just fi
 But what frequency content did the model identify?
 Let's start by wrangling the data into a nice format for plotting:
 
-```{julia}
+```@example 1
 import DimensionalData as DD
 
 function get_cyclic_coefficients(chain)
@@ -253,7 +252,7 @@ end
 βc = get_cyclic_coefficients(chain)
 ```
 
-```{julia}
+```@example 1
 function plot_cyclic_features(βsin, βcos)
     labels = permutedims(["$i" for i in freqs])
     colors = collect(freqs)'
@@ -294,7 +293,7 @@ Plotting the posterior over the cyclic features reveals that the model managed t
 
 Since we wrote our model to accept a combining operator, we can easily run the same analysis for a multiplicative model.
 
-```{julia}
+```@example 1
 yg = g.(t) .+ σ_true .* randn(size(t))
 
 y_prior_samples = mapreduce(hcat, 1:100) do _
@@ -304,7 +303,7 @@ plot(t, y_prior_samples; linewidth=1, alpha=0.5, color=1, label="", title="Prior
 scatter!(t, yf; color=2, label="Data")
 ```
 
-```{julia}
+```@example 1
 model = decomp_model(x, cyclic_features, .*) | (; y = yg)
 chain = sample(model, NUTS(), 2000, progress=false)
 yg_samples = predict(decondition(model), chain)
@@ -325,8 +324,7 @@ decomposed_plt = plot_fit(t, yg, decomp, 0)
 plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     @assert mean(Array(ess(chain))) > 500 "Mean ESS: $(mean(Array(ess(chain)))) - not > 500"
     lower_quantile = m .- conf[1] # 2.5% quantile
@@ -338,7 +336,7 @@ end
 The model fits!
 What about the inferred cyclic components?
 
-```{julia}
+```@example 1
 βc = get_cyclic_coefficients(chain)
 plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])
 ```

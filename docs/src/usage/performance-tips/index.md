@@ -9,7 +9,7 @@ Before changing your model for performance reasons, it is worth measuring where 
 When sampling with a gradient-based method such as NUTS, almost all of the time is spent evaluating the log density of the model and its gradient.
 You can time both with `DynamicPPL.TestUtils.AD.run_ad`:
 
-```{julia}
+```@example 1
 using Turing
 using ADTypes: AutoReverseDiff
 using DynamicPPL.TestUtils.AD: run_ad
@@ -31,8 +31,7 @@ If the log density itself is slow, the model is the thing to change, and the rem
 
 To find out where the time goes within a single evaluation, you can use [Julia's built-in profiler](https://docs.julialang.org/en/v1/manual/profile/) on the model's log density:
 
-```{julia}
-#| eval: false
+```julia
 using DynamicPPL, LogDensityProblems, Profile
 
 model = bmodel(randn(100))
@@ -55,7 +54,7 @@ It is generally preferable to use multivariate distributions if possible.
 
 The following example:
 
-```{julia}
+```@example 1
 using Turing
 @model function gmodel(x)
     m ~ Normal()
@@ -67,7 +66,7 @@ end
 
 can be directly expressed more efficiently with a simple transformation:
 
-```{julia}
+```@example 1
 using FillArrays
 
 @model function gmodel(x)
@@ -105,7 +104,7 @@ For efficient gradient-based inference, e.g. using HMC, NUTS or ADVI, it is impo
 
 The following example with abstract types
 
-```{julia}
+```@example 1
 @model function tmodel(x, y)
     p, n = size(x)
     params = Vector{Real}(undef, n)
@@ -120,7 +119,7 @@ end
 
 can be transformed into the following representation with concrete types:
 
-```{julia}
+```@example 1
 @model function tmodel(x, y, ::Type{T}=Float64) where {T}
     p, n = size(x)
     params = Vector{T}(undef, n)
@@ -135,7 +134,7 @@ end
 
 Alternatively, you could use `filldist` in this example:
 
-```{julia}
+```@example 1
 @model function tmodel(x, y)
     params ~ filldist(truncated(Normal(); lower=0), size(x, 2))
     a = x * params
@@ -148,7 +147,7 @@ These will be marked in red in the Julia REPL (much like when using the `@code_w
 
 For example, consider the following model:
 
-```{julia}
+```@example 1
 @model function tmodel(x)
     p = Vector{Real}(undef, 1)
     p[1] ~ Normal()
@@ -160,8 +159,7 @@ end
 Because the element type of `p` is an abstract type (`Real`), the compiler cannot infer a concrete type for `p[1]`.
 To detect this, we can use
 
-```{julia}
-#| eval: false
+```julia
 model = tmodel(1.0)
 
 using DynamicPPL

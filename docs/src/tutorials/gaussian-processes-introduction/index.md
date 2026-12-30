@@ -10,7 +10,7 @@ The goal of inference is to estimate the probability of any given shot being suc
 
 ### Let's download the data and take a look at it:
 
-```{julia}
+```@example 1
 using CSV, DataFrames
 
 df = CSV.read("golf.dat", DataFrame; delim=' ', ignorerepeated=true)
@@ -36,7 +36,7 @@ $$
 
 To do this, let's define our Turing.jl model:
 
-```{julia}
+```@example 1
 using AbstractGPs, LogExpFunctions, Turing
 
 @model function putting_model(d, n; jitter=1e-4)
@@ -59,14 +59,14 @@ The remaining lines comprise standard Turing.jl code that is encountered in othe
 Before performing inference, we might want to inspect the prior that our model places over the data, to see whether there is anything obviously wrong.
 These kinds of prior predictive checks are straightforward to perform using Turing.jl, since it is possible to sample from the prior easily by just calling the model:
 
-```{julia}
+```@example 1
 m = putting_model(Float64.(df.distance), df.n)
 m().y
 ```
 
 We make use of this to see what kinds of datasets we simulate from the prior:
 
-```{julia}
+```@example 1
 using Plots
 
 function plot_data(d, n, y, xticks, yticks)
@@ -96,7 +96,7 @@ Moving on, we generate samples from the posterior using the default `NUTS` sampl
 We'll make use of [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl), as it has better performance than [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl/) on this example.
 See the [automatic differentiation docs]({{< meta usage-automatic-differentiation >}}) for more info.
 
-```{julia}
+```@example 1
 using Random
 using Mooncake: Mooncake
 
@@ -111,7 +111,7 @@ chn = sample(Xoshiro(123456), m_post, NUTS(; adtype=AutoMooncake()), 1_000, prog
 
 We can use these samples and the `posterior` function from `AbstractGPs` to sample from the posterior probability of success at any distance we choose:
 
-```{julia}
+```@example 1
 d_pred = 1:0.2:21
 samples = map(returned(m_post, chn)[1:10:end]) do x
     return logistic.(rand(posterior(x.fx, x.f_latent)(d_pred, 1e-4)))

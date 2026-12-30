@@ -8,7 +8,7 @@ For each sampler, we will use the same code to plot sampler paths. The block bel
 
 The Turing model definition used here is not especially practical, but it is designed in such a way as to produce visually interesting posterior surfaces to show how different samplers move along the distribution.
 
-```{julia}
+```@example 1
 ENV["GKS_ENCODING"] = "utf-8" # Allows the use of unicode characters in Plots.jl
 using Plots
 using StatsPlots
@@ -85,11 +85,12 @@ function plot_sampler(chain; label="")
 
     return p
 end;
+nothing # hide
 ```
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
 ## Samplers
@@ -99,7 +100,7 @@ setprogress!(false)
 Gibbs sampling tends to exhibit a "jittery" trajectory.
 The example below combines HMC and PG sampling to traverse the posterior.
 
-```{julia}
+```@example 1
 c1 = sample(Xoshiro(468), model, Gibbs(:s² => HMC(0.01, 5), :m => PG(20)), 1000)
 plot_sampler(c1)
 ```
@@ -110,7 +111,7 @@ Hamiltonian Monte Carlo (HMC) sampling is a typical sampler to use, as it tends 
 It can often be tricky to set the correct parameters for this sampler however, and the NUTS sampler is often easier to run if you don't want to spend too much time fiddling with step size and the number of steps to take.
 Note however that HMC does not explore the positive values μ very well, likely due to the leapfrog and step size parameter settings.
 
-```{julia}
+```@example 1
 c2 = sample(Xoshiro(468), model, HMC(0.01, 10), 1000)
 plot_sampler(c2)
 ```
@@ -119,7 +120,7 @@ plot_sampler(c2)
 
 The HMCDA sampler is an implementation of the Hamiltonian Monte Carlo with Dual Averaging algorithm found in the paper ["The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo"](https://arxiv.org/abs/1111.4246) by Hoffman and Gelman (2011).
 
-```{julia}
+```@example 1
 c3 = sample(Xoshiro(468), model, HMCDA(200, 0.65, 0.3), 1000)
 plot_sampler(c3)
 ```
@@ -132,7 +133,7 @@ Typically a much longer chain is required to converge to an appropriate paramete
 
 The plot below only uses 1,000 iterations of Metropolis-Hastings.
 
-```{julia}
+```@example 1
 c4 = sample(Xoshiro(468), model, MH(), 1000)
 plot_sampler(c4)
 ```
@@ -147,7 +148,7 @@ The No U-Turn Sampler (NUTS) is an implementation of the algorithm found in the 
 NUTS tends to be very good at traversing complex posteriors quickly.
 
 
-```{julia}
+```@example 1
 c5 = sample(Xoshiro(468), model, NUTS(0.65), 1000)
 plot_sampler(c5)
 ```
@@ -158,14 +159,14 @@ In the Hoffman and Gelman paper, they note that a target acceptance rate of 0.65
 Here is a plot showing a very high acceptance rate.
 Note that it appears to "stick" to a mode and is not particularly good at exploring the posterior as compared to the 0.65 target acceptance ratio case.
 
-```{julia}
+```@example 1
 c6 = sample(Xoshiro(468), model, NUTS(0.95), 1000)
 plot_sampler(c6)
 ```
 
 An exceptionally low acceptance rate will show very few moves on the posterior:
 
-```{julia}
+```@example 1
 c7 = sample(Xoshiro(468), model, NUTS(0.2), 1000)
 plot_sampler(c7)
 ```
@@ -176,14 +177,14 @@ The Particle Gibbs (PG) sampler is an implementation of an algorithm from the pa
 
 The first argument of `PG` is the number of particles, and an optional second argument selects the resampling scheme.
 
-```{julia}
+```@example 1
 c8 = sample(Xoshiro(468), model, PG(20), 1000)
 plot_sampler(c8)
 ```
 
 We'll also try using 50 particles:
 
-```{julia}
+```@example 1
 c9 = sample(Xoshiro(468), model, PG(50), 1000)
 plot_sampler(c9)
 ```

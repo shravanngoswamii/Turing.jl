@@ -12,7 +12,7 @@ For example, `x`, `x[1]`, and `x.a` are all valid `VarName`s.
 
 `VarName`s can be constructed using the `@varname` macro:
 
-```{julia}
+```@example 1
 using AbstractPPL # Reexported by DynamicPPL and Turing too
 
 @varname(x), @varname(x[1]), @varname(x.a)
@@ -28,7 +28,7 @@ Currently, `VarNamedTuple` is defined in DynamicPPL.jl; it may be moved to Abstr
 Very often, `VarNamedTuple`s are constructed automatically inside Turing.jl models, and you do not need to create them yourself.
 Here is a simple example of a `VarNamedTuple` created automatically by Turing.jl when running mode estimation:
 
-```{julia}
+```@example 1
 using Turing
 
 @model function demo_model()
@@ -48,14 +48,14 @@ res.params
 As far as using `VarNamedTuple`s goes, they behave very similarly to `Dict{VarName}`s.
 You can access the stored values using `getindex`:
 
-```{julia}
+```@example 1
 res.params[@varname(x[1])]
 ```
 
 The nice thing about `VarNamedTuple`s is that they contain knowledge about the structure of the variables inside them (which is stored during the model evaluation).
 For example, this particular `VarNamedTuple` knows that `x` is a length-2 vector, so you can access
 
-```{julia}
+```@example 1
 res.params[@varname(x)]
 ```
 
@@ -65,13 +65,13 @@ This is not possible with a `Dict{VarName}`.
 For a whole variable, a `Symbol` is accepted as shorthand for the identity `VarName`, so `res.params[:x]` is the same as `res.params[@varname(x)]`.
 Indexed or nested variables still need a `VarName`.
 
-```{julia}
+```@example 1
 res.params[:x]
 ```
 
 You can even do things like:
 
-```{julia}
+```@example 1
 res.params[@varname(x[end])]
 ```
 
@@ -99,14 +99,14 @@ We strongly recommend reading [the DynamicPPL docs](https://turinglang.org/Dynam
 
 To create a `VarNamedTuple`, you _can_ use the `VarNamedTuple` constructor directly:
 
-```{julia}
+```@example 1
 VarNamedTuple(x = 1, y = "a", z = [1, 2, 3])
 ```
 
 However, this direct constructor only works for variables that are top-level symbols.
 If you have `VarName`s that contain indexing or field access, we recommend using the `@vnt` macro, which is exported from DynamicPPL and Turing.
 
-```{julia}
+```@example 1
 using Turing
 
 vnt = @vnt begin
@@ -142,7 +142,7 @@ A template is an array that has the same type and shape as the variable that wil
 
 For example, if your model looks like this:
 
-```{julia}
+```@example 1
 @model function demo_template()
     # ...
     z = zeros(2, 2, 2)
@@ -158,7 +158,7 @@ To specify a template, you can use the `@template` macro inside the `@vnt` block
 The following example, for example, says that `z` inside the model will be a 3-dimensional `Base.Array` of size `(2, 2, 2)`.
 The fact that it contains zeros is irrelevant, so you can provide any template that is structurally the same.
 
-```{julia}
+```@example 1
 vnt = @vnt begin
     @template z = zeros(2, 2, 2)
     z[1] := 1.0
@@ -168,7 +168,7 @@ end
 Notice now that the created VarNamedTuple knows that `z` is a 3-dimensional array, so no warnings are issued.
 Furthermore, you can now index into it as if it were a 3D array:
 
-```{julia}
+```@example 1
 vnt[@varname(z[1, 1, 1])]
 ```
 
@@ -179,7 +179,7 @@ Any expressions in templates are only evaluated once.
 
 You can also omit the right-hand side, in which case the template will be assumed to be the variable with that name:
 
-```{julia}
+```@example 1
 # Declare this variable outside.
 z = zeros(2, 2, 2)
 
@@ -196,7 +196,7 @@ Multiple templates can also be set on the same line, using space-separated assig
 
 If you have nested structs or arrays, you need to provide templates for the *top-level symbol*.
 
-```{julia}
+```@example 1
 vnt = @vnt begin
     @template y = (a = zeros(2), b = zeros(3))
     y.a[1] := 1.0

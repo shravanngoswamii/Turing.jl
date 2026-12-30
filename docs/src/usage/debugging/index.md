@@ -3,7 +3,7 @@
 This page describes the tools available for checking that a Turing model is defined correctly.
 It complements the [Troubleshooting]({{<meta usage-troubleshooting>}}) page, which explains specific error messages: the tools here help you find problems before (or without) hitting an error.
 
-```{julia}
+```@example 1
 using Turing
 ```
 
@@ -27,7 +27,7 @@ Type instability and incorrect gradients are separate concerns, covered by the c
 
 For example, this model observes a `NaN` value, which usually indicates a bug in the data preparation:
 
-```{julia}
+```@example 1
 using DynamicPPL: check_model
 
 @model function gaussian(y)
@@ -40,13 +40,13 @@ check_model(gaussian(NaN))
 
 whereas the same model with valid data passes:
 
-```{julia}
+```@example 1
 check_model(gaussian(1.5))
 ```
 
 The overwrite check catches a different kind of mistake, where a value derived from the data is given a prior instead of being observed:
 
-```{julia}
+```@example 1
 @model function overwritten(y)
     z = 2y
     z ~ Normal()
@@ -77,7 +77,7 @@ There is also `DynamicPPL.DebugUtils.model_typed`, which returns the typed repre
 If a model samples poorly with a gradient-based sampler such as NUTS, it is worth checking whether the AD backend computes correct gradients for it.
 `DynamicPPL.TestUtils.AD.run_ad` evaluates the gradient of a model with a given backend and, by default, tests it against a reference backend:
 
-```{julia}
+```@example 1
 using ADTypes: AutoReverseDiff
 using DynamicPPL.TestUtils.AD: run_ad
 using ReverseDiff

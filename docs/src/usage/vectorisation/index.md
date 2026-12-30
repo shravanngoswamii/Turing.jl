@@ -3,7 +3,7 @@
 The 'native' data structure for a Turing model is [`VarNamedTuple`]({{< meta usage-varnamedtuple >}}), which is a mapping from `VarName`s to values.
 For example, `rand(model)` returns a `VarNamedTuple`:
 
-```{julia}
+```@example 1
 using Turing
 Turing.setprogress!(false)
 
@@ -18,8 +18,9 @@ vnt = rand(model)
 
 and you can likewise use a `VarNamedTuple` to specify initial parameters to Turing's inference algorithms:
 
-```{julia}
+```@example 1
 sample(model, MH(), 100; initial_params=InitFromParams(vnt));
+nothing # hide
 ```
 
 Now, `VarNamedTuple` is a _rich_ data structure which faithfully retains names and types according to the structure of the model, which is why it is our default data structure.
@@ -46,7 +47,7 @@ For example, conceptually, the `VarNamedTuple` above with `x` and `y` can be fla
 Turing has built-in functionality for this, which we'll cover in a moment.
 This is just to illustrate the principle behind it.)
 
-```{julia}
+```@example 1
 struct TransformPlusRange{F}
     transform::F
     range::UnitRange{Int}
@@ -63,7 +64,7 @@ end
 
 To flatten the parameters, we can then do the following:
 
-```{julia}
+```@example 1
 # Begin by allocating a vector of the appropriate length.
 params = Vector{Float64}(undef, 2)
 
@@ -94,18 +95,19 @@ There are many more details of working with `LogDensityFunction` that can be use
 
 To construct a `LogDensityFunction`, you can simply pass a model:
 
-```{julia}
+```@example 1
 @model f() = x ~ Dirichlet(ones(3))
 model = f()
 
 ldf = LogDensityFunction(model);
+nothing # hide
 ```
 
 With this single-argument constructor, the vectorised representation of `x` will simply be itself (since `Dirichlet` is a multivariate distribution).
 Now, `x` also has the property that its elements must be non-negative and sum to 1.
 We can see this in action if we draw a randomised set of vectorised parameters:
 
-```{julia}
+```@example 1
 rand(ldf)
 ```
 
@@ -113,10 +115,11 @@ By default, `LogDensityFunction` does not apply any extra transformations to the
 However, such constraints can cause problems for some algorithms which expect to work in unconstrained space.
 To address this, you can instantiate a `LogDensityFunction` as follows:
 
-```{julia}
+```@example 1
 using DynamicPPL
 
 ldf_linked = LogDensityFunction(model, getlogjoint_internal, LinkAll());
+nothing # hide
 ```
 
 Here:
@@ -127,7 +130,7 @@ Here:
 When we sample from this `LogDensityFunction`, we can see that the output is now unconstrained.
 In fact, the output is now a vector of length 2: since `x` must sum to 1, the third element of `x` is not needed since it can be recalculated from the first two elements.
 
-```{julia}
+```@example 1
 rand(ldf_linked)
 ```
 
@@ -138,17 +141,17 @@ rand(ldf_linked)
 In particular, the `LogDensityFunction` struct is designed to obey [the LogDensityProblems.jl interface](https://www.tamaspapp.eu/LogDensityProblems.jl/stable/).
 In particular, you can use the following functions:
 
-```{julia}
+```@example 1
 using LogDensityProblems
 
 LogDensityProblems.capabilities(ldf_linked)
 ```
 
-```{julia}
+```@example 1
 N = LogDensityProblems.dimension(ldf_linked)
 ```
 
-```{julia}
+```@example 1
 LogDensityProblems.logdensity(ldf_linked, randn(N))
 ```
 
@@ -160,8 +163,9 @@ A vector of the wrong length throws an `ArgumentError` naming both lengths, rath
 The `LogDensityFunction` that we created above does not yet know how to compute gradients of the parameters on its own.
 To enable integration with automatic differentiation (AD) packages, you can specify the `adtype` keyword argument:
 
-```{julia}
+```@example 1
 ldf_ad = LogDensityFunction(model, getlogjoint_internal, LinkAll(); adtype=AutoForwardDiff());
+nothing # hide
 ```
 
 :::{.callout-note}
@@ -173,12 +177,12 @@ This means that subsequent gradient calculations will be much faster, but also m
 
 This allows you to compute not only `logdensity`, but also `logdensity_and_gradient`:
 
-```{julia}
+```@example 1
 # We now have first-order AD capabilities
 LogDensityProblems.capabilities(ldf_ad)
 ```
 
-```{julia}
+```@example 1
 LogDensityProblems.logdensity_and_gradient(ldf_ad, randn(N))
 ```
 
@@ -216,7 +220,7 @@ The model must have exactly one conditioned observation, and it must be the last
 For example, placing an independent prior after that observation causes an error.
 Additional likelihood contributions through `@addlogprob!` are not supported.
 
-```{julia}
+```@example 1
 @model function location_model()
     μ ~ Normal()
     x ~ independent_distribution(Normal(μ))
@@ -228,14 +232,14 @@ full_model = location_model() | (x = data,)
 `subsample(model, indices, dataset_size)` fixes the minibatch to the given indices, and `subsample(model, batch_size, dataset_size)` draws `batch_size` indices uniformly without replacement.
 The likelihood of the selected observations is multiplied by `dataset_size / batch_size`, while the prior enters once.
 
-```{julia}
+```@example 1
 ldf_batch = subsample(full_model, [1, 3], length(data))
 LogDensityProblems.logdensity(ldf_batch, [0.2])
 ```
 
 which is the prior plus the scaled likelihood of observations 1 and 3:
 
-```{julia}
+```@example 1
 logpdf(Normal(), 0.2) + (3 / 2) * (logpdf(Normal(0.2), data[1]) + logpdf(Normal(0.2), data[3]))
 ```
 
@@ -251,18 +255,18 @@ Finally, we will cover the functions that allow you to convert between `VarNamed
 
 We already saw that we can draw random samples from a `LogDensityFunction` in vector format:
 
-```{julia}
+```@example 1
 rand(ldf_ad)
 ```
 
 By default, this draws from the prior of the model, using `InitFromPrior` (see [Sampling options]({{< meta usage-sampling-options >}}#specifying-initial-parameters) for more information on this).
 If you want vectorised samples for a _specific_ set of parameters, you can provide an initialisation strategy that uses those parameters:
 
-```{julia}
+```@example 1
 vnt = rand(model)
 ```
 
-```{julia}
+```@example 1
 rand(ldf_ad, InitFromParams(vnt))
 ```
 
@@ -272,14 +276,14 @@ rand(ldf_ad, InitFromParams(vnt))
 
 Now suppose that you have run an inference algorithm using a `LogDensityFunction` and it has given you back a set of 'best' parameters (as a vector, of course):
 
-```{julia}
+```@example 1
 best_params = randn(LogDensityProblems.dimension(ldf_ad))
 ```
 
 To convert this back into a `VarNamedTuple`, you have to reevaluate the model.
 The easiest way to do so is to use `DynamicPPL.ParamsWithStats`:
 
-```{julia}
+```@example 1
 pws = ParamsWithStats(best_params, ldf_ad)
 ```
 
@@ -287,7 +291,7 @@ This also helpfully computes the log-probabilities associated with this set of p
 You can then access `pws.params` to get the `VarNamedTuple` of parameters.
 For example, to retrieve the original value of `x`:
 
-```{julia}
+```@example 1
 pws.params[@varname(x)]
 ```
 

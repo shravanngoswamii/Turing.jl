@@ -6,7 +6,7 @@ The Julia manual [has a section on multithreading](https://docs.julialang.org/en
 We assume that the reader is familiar with some threading constructs in Julia, and the general concept of data races.
 This page specificaly discusses Turing's support for threadsafe model evaluation.
 
-```{julia}
+```@example 1
 println("This notebook is being run with $(Threads.nthreads()) threads.")
 ```
 
@@ -17,7 +17,7 @@ To a first approximation, Turing completely supports multithreaded code inside m
 For example, you can use `Threads.@threads` to parallelise 'ordinary' Julia code inside a model.
 Here is an example of parallelising some expensive computation inside a model:
 
-```{julia}
+```@example 1
 using Turing
 Turing.setprogress!(false)
 
@@ -37,7 +37,7 @@ An example like the above, where the parallelisation is separate from the modell
 Specifically, if you do this, you *must* mark the model as requiring threadsafe evaluation, using `setthreadsafe`.
 For example:
 
-```{julia}
+```@example 1
 @model function threaded(N)
     x = Vector{Float64}(undef, N)
     y = Vector{Float64}(undef, N)
@@ -71,31 +71,31 @@ The state follows the task rather than the thread, so a task that yields or migr
 
 Once the model has been marked as threadsafe, Turing guarantees to provide the correct result in functions such as:
 
-```{julia}
+```@example 1
 x = zeros(N)
 logjoint(threadsafe_model, (; x = x))
 ```
 
 (we can compare with the true value)
 
-```{julia}
+```@example 1
 sum(logpdf.(Normal(), x)) + sum(logpdf.(Normal.(x), y))
 ```
 
 Note that if you do not use `setthreadsafe`, the above code may give wrong results, or even error:
 
-```{julia}
+```@example 1
 logjoint(threadunsafe_model, (; x = x))
 ```
 
 You can sample from this model and safely use functions such as `predict` or `returned`, as long as the model is always marked as threadsafe:
 
-```{julia}
+```@example 1
 model = setthreadsafe(threaded(N) | (; y = y), true)
 chn = sample(model, NUTS(), 100)
 ```
 
-```{julia}
+```@example 1
 pmodel = setthreadsafe(threaded(N), true)  # don't condition on data
 predict(pmodel, chn)
 ```
@@ -119,7 +119,7 @@ In contrast, the `y[i]`'s are data, not a random variable.
 
 This means if your model contains parallelised random variables, you are not guaranteed to get the same results every time, even if you set the random seed:
 
-```{julia}
+```@example 1
 using Random: Xoshiro
 
 chn = sample(Xoshiro(468), threadsafe_model, NUTS(), 100; verbose=false)
@@ -127,22 +127,24 @@ chn = sample(Xoshiro(468), threadsafe_model, NUTS(), 100; verbose=false)
 
 chn = sample(Xoshiro(468), threadsafe_model, NUTS(), 100; verbose=false)
 @show mean(chn[@varname(x[1])]);
+nothing # hide
 ```
 
 Some samplers do indeed yield the same results (but NUTS is not one of them, and we cannot make any concrete guarantees at this point in time):
 
-```{julia}
+```@example 1
 chn = sample(Xoshiro(468), threadsafe_model, MH(), 100)
 @show mean(chn[@varname(x[1])])
 
 chn = sample(Xoshiro(468), threadsafe_model, MH(), 100)
 @show mean(chn[@varname(x[1])]);
+nothing # hide
 ```
 
 Now consider a different situation where you only have parallelised data, and not random variables.
 In this case we _do_ guarantee that sampling is fully deterministic:
 
-```{julia}
+```@example 1
 @model function threaded_data(N)
     x ~ Normal()
     y = Vector{Float64}(undef, N)
@@ -157,6 +159,7 @@ chn = sample(Xoshiro(468), threadsafe_model_data_only, NUTS(), 100; verbose=fals
 
 chn = sample(Xoshiro(468), threadsafe_model_data_only, NUTS(), 100; verbose=false)
 @show mean(chn[@varname(x)]);
+nothing # hide
 ```
 
 ## When is threadsafe evaluation really needed?
@@ -198,7 +201,7 @@ As described above, one of the major considerations behind the introduction of `
 
 Consider a simple model that does not use threading:
 
-```{julia}
+```@example 1
 @model function gdemo()
     s ~ InverseGamma(2, 3)
     m ~ Normal(0, sqrt(s))
@@ -211,7 +214,7 @@ model_threadsafe = setthreadsafe(gdemo(), true)
 
 One can see that evaluation of the threadsafe model is substantially slower:
 
-```{julia}
+```@example 1
 using Chairmarks, DynamicPPL
 
 display(median(@be rand($model_no_threadsafe)))

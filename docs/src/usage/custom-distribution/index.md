@@ -4,7 +4,7 @@
 
 This page shows a workflow of how to define a customised distribution, using our own implementation of a simple `Uniform` distribution as a simple example.
 
-```{julia}
+```@example 1
 using Distributions, Turing, Random
 ```
 
@@ -12,7 +12,7 @@ using Distributions, Turing, Random
 
 First, define a type of the distribution, as a subtype of a corresponding distribution type in the Distributions.jl package.
 
-```{julia}
+```@example 1
 struct CustomUniform <: ContinuousUnivariateDistribution end
 ```
 
@@ -20,7 +20,7 @@ struct CustomUniform <: ContinuousUnivariateDistribution end
 
 Second, implement the `rand` and `logpdf` functions for your new distribution, which will be used to run the model.
 
-```{julia}
+```@example 1
 # sample in [0, 1]
 Base.rand(rng::AbstractRNG, ::CustomUniform) = rand(rng)
 
@@ -32,7 +32,7 @@ Distributions.logpdf(::CustomUniform, x::Real) = zero(x)
 
 Once you have defined the above, you should be able to use your distribution in a Turing model and sample with `Prior()`.
 
-```{julia}
+```@example 1
 @model function demo()
     x ~ CustomUniform()
 end
@@ -63,7 +63,7 @@ If you are not familiar with Jacobians, this is explained in more detail at [Var
 This API is most easily explained by example.
 The forward transform (`to_linked_vec`) can be accomplished with a logit:
 
-```{julia}
+```@example 1
 import Bijectors
 using StatsFuns: logit, logistic, log1pexp
 
@@ -82,7 +82,7 @@ end
 Often it can be easier to create and dispatch on a callable struct; we'll demonstrate that
 for the inverse transform.
 
-```{julia}
+```@example 1
 import Bijectors
 
 struct OnlyLogistic end
@@ -100,7 +100,7 @@ end
 
 Once you have defined these, you should be able to sample with HMC and NUTS as well:
 
-```{julia}
+```@example 1
 sample(demo(), NUTS(), 100)
 ```
 

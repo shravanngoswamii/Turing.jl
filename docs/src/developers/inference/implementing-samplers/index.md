@@ -68,7 +68,7 @@ Luckily for us, there is a package called [LogDensityProblems.jl](https://github
 
 To demonstrate how one can implement the "[LogDensityProblems.jl](https://github.com/tpapp/LogDensityProblems.jl) interface"[^1] we will use a simple Gaussian model as an example:
 
-```{julia}
+```@example 1
 using LogDensityProblems: LogDensityProblems
 
 # Let's define some type that represents the model.
@@ -92,7 +92,7 @@ There are two ways to "implement" this method: 1) we implement it by hand, which
 
 To implement it by hand we can simply do
 
-```{julia}
+```@example 1
 # Tell LogDensityProblems.jl that first-order, i.e. gradient information, is available.
 LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel}) = LogDensityProblems.LogDensityOrder{1}()
 
@@ -106,7 +106,7 @@ end
 
 Let's just try it out:
 
-```{julia}
+```@example 1
 # Instantiate the problem.
 model = IsotropicNormalModel([-5., 0., 5.])
 # Create some example input that we can test on.
@@ -117,7 +117,7 @@ LogDensityProblems.logdensity(model, x_example)
 
 To defer it to an automatic differentiation backend, we can do
 
-```{julia}
+```@example 1
 # Tell LogDensityProblems.jl we only have access to 0-th order information.
 LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel}) = LogDensityProblems.LogDensityOrder{0}()
 
@@ -146,7 +146,7 @@ Moreover, [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl) provi
 
 First, we'll define our `MALA` type
 
-```{julia}
+```@example 1
 using AbstractMCMC
 
 struct MALA{T,A} <: AbstractMCMC.AbstractSampler
@@ -167,7 +167,7 @@ The sampler state should at the very least contain all the necessary information
 
 We will use the following sampler state for our `MALA` sampler:
 
-```{julia}
+```@example 1
 struct MALAState{A<:AbstractVector{<:Real}}
     "current position"
     x::A
@@ -182,7 +182,7 @@ Moreover, we also want a _sample_ type, which is a type meant for "public consum
 This is generally going to contain a subset of the information present in the state.
 But in such a simple scenario as this, we similarly only have a `AbstractVector{<:Real}`:
 
-```{julia}
+```@example 1
 struct MALASample{A<:AbstractVector{<:Real}}
     "current position"
     x::A
@@ -247,7 +247,7 @@ Let's remind ourselves what we're going to do:
 
 All in all, this results in the following:
 
-```{julia}
+```@example 1
 using Random: Random
 using Distributions  # so we get the `MvNormal`
 
@@ -290,7 +290,7 @@ Fairly straight-forward.
 
 Of course, we haven't defined the `leapfrog_step` method yet, so let's do that:
 
-```{julia}
+```@example 1
 function leapfrog_step(model, x, p, ϵ, M)
     # Update momentum `p` using "position" `x`.
     ∇logγ_x = last(LogDensityProblems.logdensity_and_gradient(model, x))
@@ -308,7 +308,7 @@ end
 
 With all of this, we're technically ready to sample!
 
-```{julia}
+```@example 1
 using Random, LinearAlgebra
 
 rng = Random.default_rng()
@@ -327,21 +327,21 @@ Great, it works!
 
 And I promised we would get quite some functionality for free if we implemented `AbstractMCMC.step`, and so we can now simply call `sample` to perform standard MCMC sampling:
 
-```{julia}
+```@example 1
 # Perform 1000 iterations with our `MALA` sampler.
 samples = sample(model_with_grad, sampler, 10_000; initial_state=state, progress=false)
 # Concatenate into a matrix.
 samples_matrix = stack(sample -> sample.x, samples)
 ```
 
-```{julia}
+```@example 1
 # Compute the marginal means and standard deviations.
 hcat(mean(samples_matrix; dims=2), std(samples_matrix; dims=2))
 ```
 
 Let's visualise the samples
 
-```{julia}
+```@example 1
 using StatsPlots
 plot(transpose(samples_matrix[:, 1:10:end]), alpha=0.5, legend=false)
 ```
@@ -350,7 +350,7 @@ Look at that! Things are working; amazin'.
 
 We can also exploit [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl)'s parallel sampling capabilities:
 
-```{julia}
+```@example 1
 # Run separate 4 chains for 10 000 iterations using threads to parallelize.
 num_chains = 4
 samples = sample(
@@ -368,7 +368,7 @@ samples_array = stack(map(Base.Fix1(stack, sample -> sample.x), samples))
 
 But the fact that we have to provide the `AbstractMCMC.sample` call, etc. with an `initial_state` to get started is a bit annoying. We can avoid this by also defining a `AbstractMCMC.step` *without* the `state` argument:
 
-```{julia}
+```@example 1
 function AbstractMCMC.step(
     rng::Random.AbstractRNG,
     model_wrapper::AbstractMCMC.LogDensityModel,
@@ -386,7 +386,7 @@ end
 
 Equipped with this, we no longer need to provide the `initial_state` everywhere:
 
-```{julia}
+```@example 1
 samples = sample(model_with_grad, sampler, 10_000; progress=false)
 samples_matrix = stack(sample -> sample.x, samples)
 hcat(mean(samples_matrix; dims=2), std(samples_matrix; dims=2))
@@ -399,7 +399,7 @@ As we promised, all of this hassle of implementing our `MALA` sampler in a way t
 It also enables use with Turing.jl through the `externalsampler`, but we need to do one final thing first: we need to tell Turing.jl how to extract a vector of parameters from the state returned in our implementation of `AbstractMCMC.step`.
 In our case, the state is a `MALAState`, so we just need the following line:
 
-```{julia}
+```@example 1
 # Overload the `getparams` method for our "state" type.
 AbstractMCMC.getparams(state::MALAState) = state.x
 ```
@@ -407,7 +407,7 @@ AbstractMCMC.getparams(state::MALAState) = state.x
 Optionally, we can also implement `AbstractMCMC.getstats` which instead returns a NamedTuple of statistics about the current state.
 When sampling with Turing, these statistics will be included in the output chain.
 
-```{julia}
+```@example 1
 AbstractMCMC.getstats(state::MALAState) = (accepted=state.accepted,)
 ```
 
@@ -417,7 +417,7 @@ And with that, we're good to go!
 Up until Turing.jl v0.41, you would have needed to define `Turing.Inference.getparams(::MALASample)`. This has been changed in favour of the AbstractMCMC interface, which means that you no longer need to depend on Turing.jl to implement an external sampler.
 :::
 
-```{julia}
+```@example 1
 using Turing
 
 # Our previous model defined as a Turing.jl model.
@@ -437,7 +437,7 @@ Pretty neat, eh?
 One thing we've sort of glossed over in all of the above is that MALA, at least how we've implemented it, requires $x$ to live in $\mathbb{R}^d$ for some $d > 0$.
 If some of the parameters were in fact constrained, e.g. we were working with a `Beta` distribution which has support on the interval $(0, 1)$, *not* on $\mathbb{R}^d$, we could easily end up outside of the valid range $(0, 1)$.
 
-```{julia}
+```@example 1
 @model beta_model() = x ~ Beta(3, 3)
 turing_model = beta_model()
 chain = sample(turing_model, externalsampler(sampler), 10_000; progress=false)
@@ -446,33 +446,32 @@ chain = sample(turing_model, externalsampler(sampler), 10_000; progress=false)
 By default, Turing.jl avoids such a situation from occurring by transforming the constrained parameters to an unconstrained space before passing them to the `externalsampler`.
 If this is undesirable, you can pass the `unconstrained` keyword argument to `externalsampler`:
 
-```{julia}
+```@example 1
 chain_constrained = sample(turing_model, externalsampler(sampler; unconstrained=false), 10_000; progress=false)
 ```
 
 It turns out that this still sort of works because `logpdf` doesn't error when evaluating outside of the support of the distribution, but instead returns `-Inf`:
 
-```{julia}
+```@example 1
 logpdf(Beta(3, 3), 10.0)
 ```
 
 and so the samples that fall outside of the range are always rejected.
 But do notice how much worse all the diagnostics are, e.g. `ess_tail` is very poor compared to when we use `unconstrained=true`:
 
-```{julia}
+```@example 1
 using MCMCDiagnosticTools: ess
 
 ess(chain)
 ```
 
-```{julia}
+```@example 1
 ess(chain_constrained)
 ```
 
 Moreover, in more complex cases this won't just result in a "nice" `-Inf` log-density value, but instead will error:
 
-```{julia}
-#| error: true
+```@repl 1
 @model function demo()
     σ² ~ truncated(Normal(), lower=0)
     # If we end up with negative values for `σ²`, the `Normal` will error.
@@ -484,7 +483,7 @@ sample(demo(), externalsampler(sampler; unconstrained=false), 10_000; progress=f
 As expected, we run into a `DomainError` at some point.
 This would not have happened  while if we set `unconstrained=true`, letting Turing.jl transform the model to an unconstrained form behind the scenes, everything works as expected:
 
-```{julia}
+```@example 1
 sample(demo(), externalsampler(sampler; unconstrained=true), 10_000; progress=false)
 ```
 
@@ -498,7 +497,7 @@ AbstractMCMC.requires_unconstrained_space(::MALA) = false
 Similarly, which automatic differentiation backend one should use can be specified through the `adtype` keyword argument too.
 For example, if we want to use [ReverseDiff.jl](https://github.com/JuliaDiff/ReverseDiff.jl) instead of the default [ForwardDiff.jl](https://github.com/JuliaDiff/ForwardDiff.jl):
 
-```{julia}
+```@example 1
 import ReverseDiff
 # Specify that we want to use `AutoReverseDiff`.
 sample(

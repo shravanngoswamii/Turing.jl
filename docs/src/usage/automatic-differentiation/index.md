@@ -10,7 +10,7 @@ The Julia ecosystem has a number of AD libraries.
 You can switch between these using the unified [ADTypes.jl](https://github.com/SciML/ADTypes.jl/) interface, which for a given AD backend, provides types such as `AutoBackend` (see [the documentation](https://docs.sciml.ai/ADTypes/stable/) for more details).
 For example, to use the [Mooncake.jl](https://github.com/chalk-lab/Mooncake.jl) package for AD, you can run the following:
 
-```{julia}
+```@example 1
 # Turing re-exports AutoEnzyme, AutoForwardDiff, AutoReverseDiff, and AutoMooncake.
 # Other ADTypes must be explicitly imported from ADTypes.jl or
 # DifferentiationInterface.jl.
@@ -64,7 +64,7 @@ On the other hand, for models with a large number of parameters, reverse-mode AD
 
 The most exact way to ensure you are using the fastest AD that works for your problem is to benchmark them using the functionality in DynamicPPL (see [the API documentation](https://turinglang.org/DynamicPPL.jl/stable/api/#AD-testing-and-benchmarking-utilities)):
 
-```{julia}
+```@example 1
 using ADTypes
 using DynamicPPL.TestUtils.AD: run_ad, ADResult
 using ForwardDiff, ReverseDiff
@@ -99,7 +99,7 @@ Pre-recorded tapes should only be used if you are absolutely certain that the se
 When using Gibbs sampling, Turing also supports mixed automatic differentiation methods for different variable spaces.
 The following snippet shows how one can use `ForwardDiff` to sample the mean (`m`) parameter, and `ReverseDiff` for the variance (`s`) parameter:
 
-```{julia}
+```@example 1
 using Turing
 using ReverseDiff
 

@@ -7,7 +7,7 @@ This tutorial covers how to implement a linear regression model in Turing.
 
 We begin by importing all the necessary libraries.
 
-```{julia}
+```@example 1
 # Import Turing.
 using Turing
 
@@ -33,9 +33,9 @@ using LinearAlgebra
 using StableRNGs: StableRNG
 ```
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
 We will use the `mtcars` dataset from the [RDatasets](https://github.com/JuliaStats/RDatasets.jl) package.
@@ -44,7 +44,7 @@ We will use the `mtcars` dataset from the [RDatasets](https://github.com/JuliaSt
 We want to know if we can construct a Bayesian linear regression model to predict the miles per gallon of a car, given the other statistics it has.
 Let us take a look at the data we have.
 
-```{julia}
+```@example 1
 # Load the dataset.
 data = RDatasets.dataset("datasets", "mtcars")
 
@@ -52,13 +52,13 @@ data = RDatasets.dataset("datasets", "mtcars")
 first(data, 6)
 ```
 
-```{julia}
+```@example 1
 size(data)
 ```
 
 The next step is to get our data ready for testing. We'll split the `mtcars` dataset into two subsets, one for training our model and one for evaluating our model. Then, we separate the targets we want to learn (`MPG`, in this case) and standardise the datasets by subtracting each column's mean and dividing by the standard deviation of that column. This [standardisation](https://en.wikipedia.org/wiki/Feature_scaling) ensures all features have similar scales (mean 0, standard deviation 1), which helps the sampler explore the parameter space more efficiently.
 
-```{julia}
+```@example 1
 # Remove the model column.
 select!(data, Not(:Model))
 
@@ -81,6 +81,7 @@ StatsBase.transform!(dt_features, test)
 dt_targets = fit(ZScoreTransform, train_target)
 StatsBase.transform!(dt_targets, train_target)
 StatsBase.transform!(dt_targets, test_target);
+nothing # hide
 ```
 
 ## Model Specification
@@ -107,7 +108,7 @@ Each coefficient is assumed to be normally distributed with a mean of zero and a
 We do not know that our coefficients are different from zero, and we do not know which ones are likely to be the most important, so the variance term is quite high.
 Lastly, each observation $y_i$ is distributed according to the calculated `mu` term given by $\alpha + \boldsymbol{\beta}^\mathsf{T}\boldsymbol{X_i}$.
 
-```{julia}
+```@example 1
 # Bayesian linear regression.
 @model function linear_regression(x, y)
     # Set variance prior.
@@ -128,21 +129,20 @@ end
 
 With our model specified, we can call the sampler. We will use the No U-Turn Sampler ([NUTS](https://turinglang.org/Turing.jl/stable/api/Inference/#Turing.Inference.NUTS)) here.
 
-```{julia}
+```@example 1
 model = linear_regression(train, train_target)
 chain = sample(StableRNG(468), model, NUTS(), 20_000)
 ```
 
 We can also check the densities and traces of the parameters visually using the `plot` functionality.
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
 It looks like all parameters have converged.
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     using MCMCDiagnosticTools: ess
     ess_arr = Array(ess(chain))
@@ -156,7 +156,7 @@ end
 
 A satisfactory test of our model is to evaluate how well it predicts. Importantly, we want to compare our model to existing tools like OLS. The code below uses the [GLM.jl](https://juliastats.org/GLM.jl/stable/) package to generate a traditional OLS multiple regression model on the same data as our probabilistic model.
 
-```{julia}
+```@example 1
 # Import the GLM package.
 using GLM
 
@@ -172,11 +172,12 @@ StatsBase.reconstruct!(dt_targets, train_prediction_ols)
 test_with_intercept = hcat(ones(size(test, 1)), test)
 test_prediction_ols = GLM.predict(ols, test_with_intercept)
 StatsBase.reconstruct!(dt_targets, test_prediction_ols);
+nothing # hide
 ```
 
 The function below accepts a chain and an input matrix and calculates predictions. We use the samples starting from sample 200 onwards, discarding the initial samples as [burn-in](https://en.wikipedia.org/wiki/Markov_chain_Monte_Carlo) to allow the sampler to reach the typical set.
 
-```{julia}
+```@example 1
 # Make a prediction given an input vector.
 import FlexiChains
 
@@ -191,7 +192,7 @@ end
 
 When we make predictions, we unstandardise them so they are more understandable.
 
-```{julia}
+```@example 1
 # Calculate the predictions for the training and testing sets and unstandardise them.
 train_prediction_bayes = prediction(chain, train)
 StatsBase.reconstruct!(dt_targets, train_prediction_bayes)
@@ -208,7 +209,7 @@ $$
 $$
 where $y_i$ is the actual value (true MPG) and $\hat{y_i}$ is the predicted value using either OLS or Bayesian linear regression. A lower MSE indicates a closer fit to the data.
 
-```{julia}
+```@example 1
 println(
     "Training set:",
     "\n\tBayes loss: ",
@@ -226,8 +227,7 @@ println(
 )
 ```
 
-```{julia}
-#| echo: false
+```@setup 1
 let
     bayes_train_loss = msd(train_prediction_bayes, trainset[!, target])
     bayes_test_loss = msd(test_prediction_bayes, testset[!, target])

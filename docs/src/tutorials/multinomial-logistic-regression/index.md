@@ -10,7 +10,7 @@ There are three possible species: *Iris setosa*, *Iris versicolor*, and *Iris vi
 
 To start, let's import all the libraries we'll need.
 
-```{julia}
+```@example 1
 using Turing
 using StatsPlots
 # Functionality for splitting and normalising the data.
@@ -24,6 +24,7 @@ using FillArrays
 # Set a seed for reproducibility.
 using Random
 Random.seed!(0);
+nothing # hide
 ```
 
 ## Data Cleaning and Set Up
@@ -31,7 +32,7 @@ Random.seed!(0);
 Now we're going to import our dataset.
 Twenty rows of the dataset are shown below so you can get a good feel for what kind of data we have.
 
-```{julia}
+```@example 1
 # Import the "iris" dataset.
 X, Y = load_iris()
 nobs = size(X, 2)
@@ -43,7 +44,7 @@ Y[rand(1:nobs, 10)]
 In this data set, the outcome `Species` is currently coded as a string.
 We convert it to a numerical value by using indices 1, 2, and 3 to indicate species setosa, versicolor, and virginica, respectively.
 
-```{julia}
+```@example 1
 species = ["setosa", "versicolor", "virginica"]
 Y = Vector{Int64}(indexin(Y, species))
 Y[rand(1:nobs, 10)]
@@ -53,7 +54,7 @@ After we've done that tidying, it's time to split our dataset into training and 
 Additionally, we must rescale our feature variables so that they are centred around zero by subtracting each column by the mean and dividing it by the standard deviation.
 This standardisation improves sampler efficiency by ensuring all features are on comparable scales.
 
-```{julia}
+```@example 1
 # Split our dataset 50%/50% into training/test sets.
 (train_features, train_target), (test_features, test_target) = splitobs(shuffleobs((X, Y)); at=0.5)
 
@@ -79,7 +80,7 @@ This gives us a total of 10 parameters to estimate.
 We assume a normal distribution with mean zero and standard deviation `σ` as prior for each scalar parameter.
 We want to find the posterior distribution of these parameters to be able to predict the species for any given set of features.
 
-```{julia}
+```@example 1
 # Bayesian multinomial logistic regression
 @model function logistic_regression(x, y, σ)
     n = size(x, 2)
@@ -101,6 +102,7 @@ We want to find the posterior distribution of these parameters to be able to pre
         y[i] ~ Categorical(v)
     end
 end;
+nothing # hide
 ```
 
 ## Sampling
@@ -108,12 +110,12 @@ end;
 Now we can run our sampler.
 Here we'll use [`NUTS`](https://turinglang.org/Turing.jl/stable/api/Inference/#Turing.Inference.NUTS) to sample from our posterior.
 
-```{julia}
-#| output: false
+```@example 1
 setprogress!(false)
+nothing # hide
 ```
 
-```{julia}
+```@example 1
 m = logistic_regression(train_features, train_target, 1)
 chain = sample(m, NUTS(), MCMCThreads(), 1_500, 3)
 ```
@@ -127,7 +129,7 @@ For more information, see [the Turing documentation on sampling multiple chains.
 
 Since we ran multiple chains, we may as well do a spot check to make sure each chain converges around similar points.
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
@@ -136,7 +138,7 @@ Looks good!
 We can also use the `cornerplot` function from StatsPlots to show the distributions of the various parameters of our multinomial logistic regression.
 `StatsPlots.cornerplot(chain)` will show the distributions of all parameters, but here we will only show the versicolor coefficients to avoid cluttering the plot.
 
-```{julia}
+```@example 1
 StatsPlots.cornerplot(chain, [@varname(coefficients_versicolor)]; size=(900, 900))
 ```
 
@@ -151,7 +153,7 @@ The `prediction` function below takes a matrix and a `Chains` object.
 It computes the mean of the sampled parameters and calculates the species with the highest probability for each observation.
 Note that we do not have to evaluate the `softmax` function since it does not affect the order of its inputs.
 
-```{julia}
+```@example 1
 import FlexiChains
 function prediction(x::AbstractMatrix{<:Real}, chain::FlexiChains.VNChain)
     # Pull the means from each parameter's sampled values in the chain.
@@ -169,12 +171,13 @@ function prediction(x::AbstractMatrix{<:Real}, chain::FlexiChains.VNChain)
 
     return species_indices
 end;
+nothing # hide
 ```
 
 Let's see how we did!
 We run the test matrix through the prediction function, and compute the accuracy for our prediction.
 
-```{julia}
+```@example 1
 # Make the predictions.
 predictions = prediction(test_features, chain)
 
@@ -184,7 +187,7 @@ mean(predictions .== test_target)
 
 Perhaps more important is to see the accuracy per class.
 
-```{julia}
+```@example 1
 for s in 1:3
     rows = test_target .== s
     println("Number of `", species[s], "`: ", count(rows))

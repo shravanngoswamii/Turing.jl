@@ -11,7 +11,7 @@ Its functionality is completely interoperable with Turing.jl, which means that w
 DifferentialEquations.jl itself is an extremely large package.
 To avoid loading parts that we don't need, for now we'll only load a sub-component of it, OrdinaryDiffEq.jl.
 
-```{julia}
+```@example 1
 using Turing
 using OrdinaryDiffEq
 # Load StatsPlots for visualizations and diagnostics.
@@ -21,6 +21,7 @@ using Distributions
 # Set a seed for reproducibility.
 using Random
 Random.seed!(14);
+nothing # hide
 ```
 
 ## The Lotka–Volterra Model
@@ -43,7 +44,7 @@ Finally, predators are removed by natural mortality at rate $\gamma$ (time^-1^).
 
 We implement the Lotka–Volterra model and simulate it with parameters $\alpha = 1.5$, $\beta = 1$, $\gamma = 3$, and $\delta = 1$ and initial conditions $x(0) = y(0) = 1$.
 
-```{julia}
+```@example 1
 # Define Lotka–Volterra model.
 function lotka_volterra(du, u, p, t)
     # Model parameters.
@@ -76,7 +77,7 @@ Poisson-distributed data are common in ecology (for instance, counts of animals 
 We assume the Poisson rate parameter $\lambda$ is proportional to the underlying animal densities, with proportionality constant $q = 1.7$ (representing observation efficiency).
 
 
-```{julia}
+```@example 1
 sol = solve(prob, Tsit5(); saveat=0.1)
 q = 1.7
 odedata = rand.(Poisson.(q * Array(sol)))
@@ -106,7 +107,7 @@ At the same time, it is so small compared to the data that it should have a negl
 If this approach doesn't work, there are some more ideas to try [here](https://docs.sciml.ai/DiffEqDocs/stable/basics/faq/#My-ODE-goes-negative-but-should-stay-positive,-what-tools-can-help?).
 In the case of continuous observations (e.g. data derived from modelling chemical reactions), it is sufficient to use a normal distribution with the mean as the data point and an appropriately chosen variance (which can itself also be a parameter with a prior distribution).
 
-```{julia}
+```@example 1
 @model function fitlv(data, prob)
     # Prior distributions.
     α ~ truncated(Normal(1.5, 0.2); lower=0.5, upper=2.5)
@@ -136,7 +137,7 @@ chain = sample(model, NUTS(), MCMCSerial(), 1000, 3; progress=false)
 
 The estimated parameters are close to the parameter values the observations were generated with. We can also check visually that the chains have converged.
 
-```{julia}
+```@example 1
 plot(chain)
 ```
 
@@ -145,7 +146,7 @@ plot(chain)
 In Bayesian analysis it is often useful to retrodict the data, i.e. generate simulated data using samples from the posterior distribution, and compare to the original data (see for instance section 3.3.2 - model checking of McElreath's book "Statistical Rethinking").
 Here, we solve the ODE for 300 randomly picked posterior samples in the `chain`.
 
-```{julia}
+```@example 1
 using FlexiChains: VNChain, DimArray
 
 function draw_posterior_samples(chain::VNChain, N::Int)
@@ -165,7 +166,7 @@ posterior_samples = draw_posterior_samples(chain, 300)
 We plot the ensemble of solutions to check if the solution resembles the data.
 The 300 retrodicted time courses from the posterior are plotted in gray, the noisy observations are shown as blue and red dots, and the green and purple lines are the ODE solution that was used to generate the data.
 
-```{julia}
+```@example 1
 plot(; legend=false)
 for p in eachrow(Array(posterior_samples))
     sol_p = solve(prob, Tsit5(); p=p, saveat=0.1)
@@ -185,7 +186,7 @@ One can also perform parameter inference for a Lotka–Volterra model with incom
 For instance, let us suppose we have only observations of the predators but not of the prey.
 We can fit the model only to the $y$ variable of the system without providing any data for $x$:
 
-```{julia}
+```@example 1
 @model function fitlv2(data::AbstractVector, prob)
     # Prior distributions.
     α ~ truncated(Normal(1.5, 0.2); lower=0.5, upper=2.5)
@@ -213,7 +214,7 @@ chain2 = sample(model2, NUTS(0.45), MCMCSerial(), 5000, 3; progress=false)
 
 Again we inspect the trajectories of 300 randomly selected posterior samples.
 
-```{julia}
+```@example 1
 posterior_samples = draw_posterior_samples(chain2, 300)
 
 plot(; legend=false)
@@ -254,7 +255,7 @@ As described in the [DDE example](https://diffeq.sciml.ai/stable/tutorials/dde_e
 Again we use parameters $\alpha = 1.5$, $\beta = 1$, $\gamma = 3$, and $\delta = 1$ and initial conditions $x(0) = y(0) = 1$.
 Moreover, we assume $x(t) = 1$ for $t < 0$.
 
-```{julia}
+```@example 1
 using DelayDiffEq
 
 function delay_lotka_volterra(du, u, h, p, t)
@@ -276,11 +277,12 @@ u0 = [1.0; 1.0]
 tspan = (0.0, 10.0)
 h(p, t; idxs::Int) = 1.0
 prob_dde = DDEProblem(delay_lotka_volterra, u0, h, tspan, p);
+nothing # hide
 ```
 
 We generate observations by sampling from the corresponding Poisson distributions derived from the simulation results:
 
-```{julia}
+```@example 1
 sol_dde = solve(prob_dde; saveat=0.1)
 ddedata = rand.(Poisson.(q .* Array(sol_dde)))
 
@@ -291,7 +293,7 @@ scatter!(sol_dde.t, ddedata'; color=[1 2], label="")
 
 Now we define the Turing model for the Lotka–Volterra model with a delay, and sample 3 independent chains.
 
-```{julia}
+```@example 1
 @model function fitlv_dde(data, prob)
     # Prior distributions.
     α ~ truncated(Normal(1.5, 0.2); lower=0.5, upper=2.5)
@@ -316,14 +318,14 @@ model_dde = fitlv_dde(ddedata, prob_dde)
 chain_dde = sample(model_dde, NUTS(), MCMCSerial(), 300, 3; progress=false)
 ```
 
-```{julia}
+```@example 1
 plot(chain_dde)
 ```
 
 Finally, we plot trajectories of 300 randomly selected samples from the posterior.
 Again, the dots indicate our observations, the coloured lines are the "true" simulations without noise, and the gray lines are trajectories from the posterior samples.
 
-```{julia}
+```@example 1
 posterior_samples = draw_posterior_samples(chain_dde, 300)
 
 plot(; legend=false)
@@ -351,7 +353,7 @@ More details on the mathematical theory that underpins these methods can be foun
 Once SciMLSensitivity has been loaded, you can use one of the AD backends which are compatible with SciMLSensitivity.jl.
 For example, if we wanted to use [Mooncake.jl](https://chalk-lab.github.io/Mooncake.jl/stable/), we could run:
 
-```{julia}
+```@example 1
 import Mooncake
 import SciMLSensitivity
 

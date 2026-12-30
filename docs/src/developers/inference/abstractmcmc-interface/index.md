@@ -39,7 +39,7 @@ A full implementation with several proposal types lives in [AdvancedMH.jl](https
 
 ### Imports
 
-```{julia}
+```@example 1
 using AbstractMCMC: AbstractMCMC
 using Distributions
 using LinearAlgebra: I
@@ -56,7 +56,7 @@ Turing models are turned into such objects for you, so a sampler written this wa
 
 For this guide the target is the posterior of the mean and standard deviation of a Normal distribution given 30 observations, with a flat prior.
 
-```{julia}
+```@example 1
 struct NormalDensity{T}
     data::T
 end
@@ -78,7 +78,7 @@ model = AbstractMCMC.LogDensityModel(NormalDensity(data))
 
 The sampler holds the proposal distribution and nothing else.
 
-```{julia}
+```@example 1
 struct MetropolisHastings{D} <: AbstractMCMC.AbstractSampler
     proposal::D
 end
@@ -89,7 +89,7 @@ end
 The state holds the current position and its log density.
 Caching the log density means each iteration evaluates the model once, for the proposal, rather than twice.
 
-```{julia}
+```@example 1
 struct MHState{T,L}
     θ::T
     lp::L
@@ -111,7 +111,7 @@ A symmetric random-walk proposal has ``q(\theta \mid \theta') = q(\theta' \mid \
 Supply a starting point with finite log density through `initial_params`.
 `sample` passes that keyword argument through to the first `step`, which refuses to start without it or outside the support, because the acceptance test below cannot move a chain whose current log density is `-Inf`.
 
-```{julia}
+```@example 1
 function AbstractMCMC.step(
     rng::Random.AbstractRNG,
     model::AbstractMCMC.LogDensityModel,
@@ -130,7 +130,7 @@ end
 Every later `step` proposes a move from the current state and accepts or rejects it.
 On rejection it returns the current position again, together with the unchanged state.
 
-```{julia}
+```@example 1
 function AbstractMCMC.step(
     rng::Random.AbstractRNG,
     model::AbstractMCMC.LogDensityModel,
@@ -154,7 +154,7 @@ That is the whole sampler.
 `sample` runs the two methods, throws away the first 2000 draws, and then collects the 20000 requested transitions and returns them as a vector.
 `discard_initial` adds steps in front of the requested number, it does not take them out of it.
 
-```{julia}
+```@example 1
 sampler = MetropolisHastings(MvNormal(zeros(2), 0.25 * I))
 draws = AbstractMCMC.sample(
     Xoshiro(2), model, sampler, 20_000; initial_params=[0.0, 1.0], discard_initial=2_000
@@ -165,14 +165,14 @@ mean(θs; dims=2)
 
 The posterior means sit close to the sample mean and standard deviation of the data, as they should under a flat prior.
 
-```{julia}
+```@example 1
 mean(data), std(data)
 ```
 
 Several chains, in parallel, need no extra code.
 With `MCMCThreads()`, `initial_params` takes one starting point per chain.
 
-```{julia}
+```@example 1
 chains = AbstractMCMC.sample(
     Xoshiro(3),
     model,

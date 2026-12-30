@@ -13,7 +13,7 @@ This page will detail these options.
 
 To begin, let's create a simple model:
 
-```{julia}
+```@example 1
 using Turing
 
 @model function demo_model()
@@ -39,7 +39,7 @@ For multi-chain sampling, `progress` can take the following values:
 
 If you want to globally enable or disable the progress bar, you can use:
 
-```{julia}
+```@example 1
 Turing.setprogress!(false);   # or true
 ```
 
@@ -51,7 +51,7 @@ For NUTS in particular, you can also specify `verbose=false` to disable the "Fou
 
 Like many other Julia functions, a `Random.AbstractRNG` object can be passed as the first argument to `sample()` to ensure reproducibility of results.
 
-```{julia}
+```@example 1
 using Random
 chn1 = sample(Xoshiro(468), demo_model(), MH(), 5);
 chn2 = sample(Xoshiro(468), demo_model(), MH(), 5);
@@ -60,7 +60,7 @@ chn2 = sample(Xoshiro(468), demo_model(), MH(), 5);
 
 Alternatively, you can set the global RNG using `Random.seed!()`, although we recommend this less as it modifies global state.
 
-```{julia}
+```@example 1
 Random.seed!(468)
 chn3 = sample(demo_model(), MH(), 5);
 Random.seed!(468)
@@ -77,7 +77,7 @@ If you require absolute reproducibility, you should use [the StableRNGs.jl packa
 
 By default, the results of MCMC sampling are bundled up in an `FlexiChains.VNChain` object.
 
-```{julia}
+```@example 1
 chn = sample(demo_model(), HMC(0.1, 20), 5)
 typeof(chn)
 ```
@@ -89,7 +89,7 @@ Another situation where specifying `chain_type` can be useful is when you want t
 This can be used for profiling or debugging purposes (often, chain construction can take a surprising amount of time compared to sampling, especially for very simple models).
 To do so, you can use `chain_type=Any` (i.e., do not convert the output to any specific chain format):
 
-```{julia}
+```@example 1
 transitions = sample(demo_model(), MH(), 5; chain_type=Any)
 typeof(transitions)
 ```
@@ -116,7 +116,7 @@ Please see the docstrings for `InitFromParams` for more details (use `?InitFromP
 
 If `initial_params` is unspecified, each sampler will use its own default initialisation strategy: for most samplers this is `InitFromPrior` but for Hamiltonian samplers it is `InitFromUniform(-2, 2)` (which mimics the behaviour of Stan).
 
-```{julia}
+```@example 1
 chn = sample(demo_model(), MH(), 5; initial_params=InitFromParams((x = 1.0, y = -5.0)))
 chn[@varname(x), iter=1, chain=1], chn[@varname(y), iter=1, chain=1]
 ```
@@ -128,13 +128,14 @@ Note that a number of samplers use warm-up steps by default (see the [Thinning a
 
 This approach scales for parameters with more complex types.
 
-```{julia}
+```@example 1
 @model function demo_complex()
     x ~ LKJCholesky(3, 0.5)
     y ~ MvNormal(zeros(3), I)
 end
 init_x, init_y = rand(LKJCholesky(3, 0.5)), rand(MvNormal(zeros(3), I))
 chn = sample(demo_complex(), MH(), 5; initial_params=InitFromParams((x=init_x, y=init_y)));
+nothing # hide
 ```
 
 For **multiple-chain sampling**, the `initial_params` keyword argument should be a vector with length equal to the number of chains being sampled.
@@ -142,7 +143,7 @@ Each element of this vector should be the initial parameters for the correspondi
 Thus, for example, you can supply a vector of `AbstractInitStrategy` objects.
 If you want to use the same initial parameters for all chains, you can use `fill`:
 
-```{julia}
+```@example 1
 initial_params = fill(InitFromParams((x=1.0, y=-5.0)), 3)
 chn = sample(demo_model(), MH(), MCMCThreads(), 5, 3; initial_params=initial_params)
 chn[@varname(x), iter=1], chn[@varname(y), iter=1]
@@ -158,16 +159,17 @@ This is useful to, for example, perform sampling in batches, or to inspect inter
 
 Firstly, the previous chain _must_ have been run using the `save_state=true` argument.
 
-```{julia}
+```@example 1
 rng = Xoshiro(468)
 
 chn1 = sample(rng, demo_model(), MH(), 5; save_state=true);
+nothing # hide
 ```
 
 For `FlexiChains.VNChain`, this results in the final sampler state being stored inside the chain metadata.
 You can access it using `Turing.loadstate`:
 
-```{julia}
+```@example 1
 saved_state = Turing.loadstate(chn1)
 typeof(saved_state)
 ```
@@ -179,7 +181,7 @@ You can also directly access the saved sampler state with `FlexiChains.last_samp
 Sampling can then be resumed from this state by providing it as the `initial_state` keyword argument.
 Note that `loadstate` always returns a vector of states, even for single-chain sampling, so before passing it to `sample` you should extract the single state inside it:
 
-```{julia}
+```@example 1
 chn2 = sample(demo_model(), MH(), 5; initial_state=only(saved_state))
 ```
 
@@ -193,7 +195,7 @@ In v0.41, `loadstate` is also exported from Turing rather than DynamicPPL.
 For multiple-chain sampling, `sample()` expects a vector of states, one per chain.
 This means that, for example, after sampling a single chain, you could sample three chains that branch off from that final state:
 
-```{julia}
+```@example 1
 initial_states = fill(only(saved_state), 3)
 chn3 = sample(demo_model(), MH(), MCMCThreads(), 5, 3; initial_state=initial_states)
 ```
@@ -204,7 +206,7 @@ chn3 = sample(demo_model(), MH(), MCMCThreads(), 5, 3; initial_state=initial_sta
 The `initial_state` and `initial_params` keyword arguments are mutually exclusive.
 If both are provided, `initial_params` will be silently ignored.
 
-```{julia}
+```@example 1
 chn2 = sample(rng, demo_model(), MH(), 5;
     initial_state=only(saved_state), initial_params=InitFromParams((x=0.0, y=0.0))
 )
@@ -217,7 +219,7 @@ For example, the MH state contains a cached log-density of the current parameter
 
 Finally, note that the first sample in the resumed chain will not be the same as the last sample in the previous chain; it will be the sample immediately after that.
 
-```{julia}
+```@example 1
 # In general these will not be the same (although it _could_ be if the MH step
 # was rejected -- that is why we seed the sampling in this section).
 
@@ -287,7 +289,7 @@ By default, these transforms are determined dynamically each time the model is r
 The reason for this is because the transforms depend on the support of the distributions used, and this can in turn depend on the values of the parameters.
 For example, `y` here has a transform that depends on `x`:
 
-```{julia}
+```@example 1
 @model function demo_transform()
     x ~ Exponential()
     y ~ Uniform(0, x)
@@ -308,9 +310,10 @@ Finally, please note that for samplers which use automatic differentiation (e.g.
 
 In other words, this is correct:
 
-```{julia}
+```@example 1
 spl = NUTS(; adtype=AutoForwardDiff())
 chn = sample(demo_model(), spl, 10);
+nothing # hide
 ```
 
 and not this:

@@ -5,7 +5,7 @@ Often, there are quantities in models that we might be interested in viewing the
 As a motivating example, the most natural parameterisation for a model might not be the most computationally feasible.
 Consider the following (efficiently reparametrized) implementation of Neal's funnel [(Neal, 2003)](https://arxiv.org/abs/physics/0009028):
 
-```{julia}
+```@example 1
 using Turing
 setprogress!(false)
 
@@ -30,7 +30,7 @@ There are two ways to track these extra quantities in Turing.jl.
 The first way is to use the `:=` operator, which behaves exactly like `=` except that the values of the variables on its left-hand side are automatically added to the chain returned by the sampler.
 For example:
 
-```{julia}
+```@example 1
 @model function Neal_coloneq()
     # Raw draws
     y_raw ~ Normal(0, 1)
@@ -48,7 +48,7 @@ sample(Neal_coloneq(), NUTS(), 1000)
 
 Alternatively, one can specify the extra quantities as part of the model function's return statement:
 
-```{julia}
+```@example 1
 @model function Neal_return()
     # Raw draws
     y_raw ~ Normal(0, 1)
@@ -66,13 +66,13 @@ chain = sample(Neal_return(), NUTS(), 1000)
 The sampled chain does not contain `x` and `y`, but we can extract the values using the `returned` function.
 Calling this function outputs an array:
 
-```{julia}
+```@example 1
 nts = returned(Neal_return(), chain)
 ```
 
 where each element of which is a NamedTuple, as specified in the return statement of the model.
 
-```{julia}
+```@example 1
 nts[1]
 ```
 
@@ -87,7 +87,7 @@ So, if the extra quantities are expensive to compute, this can be a problem.
 To avoid this, you will essentially have to create two different models, one for inference and one for post-inference.
 The simplest way of doing this is to add a parameter to the model argument:
 
-```{julia}
+```@example 1
 @model function Neal_coloneq_optional(track::Bool)
     # Raw draws
     y_raw ~ Normal(0, 1)
@@ -107,13 +107,13 @@ chain = sample(Neal_coloneq_optional(false), NUTS(), 1000)
 
 The above ensures that `x` and `y` are not calculated during inference, but allows us to still use `returned` to extract them:
 
-```{julia}
+```@example 1
 returned(Neal_coloneq_optional(true), chain)
 ```
 
 Another equivalent option is to use a submodel:
 
-```{julia}
+```@example 1
 @model function Neal()
     y_raw ~ Normal(0, 1)
     x_raw ~ arraydist([Normal(0, 1) for i in 1:9])

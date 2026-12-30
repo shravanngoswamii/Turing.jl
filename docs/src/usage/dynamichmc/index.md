@@ -8,7 +8,7 @@ Here is a brief example:
 
 ### How to apply `DynamicNUTS`:
 
-```{julia}
+```@example 1
 # Import Turing and DynamicHMC.
 using DynamicHMC, Turing
 

@@ -9,19 +9,20 @@ This assumption reduces the number of parameters to be estimated in the emission
 
 Let's load the libraries we'll need, and set a random seed for reproducibility.
 
-```{julia}
+```@example 1
 # Load libraries.
 using Turing, StatsPlots, Random, Bijectors
 
 # Set a random seed
 Random.seed!(12345678);
+nothing # hide
 ```
 
 ## Simple State Detection
 
 In this example, we'll use something where the states and emission parameters are straightforward.
 
-```{julia}
+```@example 1
 # Define the emission parameter.
 y = [fill(1.0, 6)..., fill(2.0, 6)..., fill(3.0, 7)...,
   fill(2.0, 4)..., fill(1.0, 7)...]
@@ -59,7 +60,7 @@ The priors on our transition matrix are noninformative, using `T[i] ~ Dirichlet(
 The Dirichlet prior used in this way assumes that the state is likely to change to any other state with equal probability.
 As we'll see, this transition matrix prior will be overwritten as we observe data.
 
-```{julia}
+```@example 1
 # Turing model definition.
 @model function BayesHmm(y, K)
     # Get observation length.
@@ -91,6 +92,7 @@ As we'll see, this transition matrix prior will be overwritten as we observe dat
         y[i] ~ Normal(m[s[i]], 0.1)
     end
 end;
+nothing # hide
 ```
 
 We will use a combination of two samplers (HMC and Particle Gibbs) by passing them to the [Gibbs sampler](https://en.wikipedia.org/wiki/Gibbs_sampling).
@@ -108,13 +110,11 @@ If you are a particularly advanced user interested in higher performance, you ma
 
 Time to run our sampler.
 
-```{julia}
-#| output: false
-#| echo: false
+```@setup 1
 setprogress!(false)
 ```
 
-```{julia}
+```@example 1
 g = Gibbs((:m, :T) => HMC(0.01, 50), :s => PG(120))
 chn = sample(BayesHmm(y, 3), g, 1000)
 ```
@@ -125,7 +125,7 @@ It's a bit easier to show how our model performed graphically.
 
 The code below generates an animation showing the graph of the data above, and the data our model generates in each sample.
 
-```{julia}
+```@example 1
 # Extract our m and s parameters from the chain.
 m_set = chn[@varname(m), chain=1, stack=true]
 s_set = chn[@varname(s), chain=1, stack=true]
@@ -134,7 +134,7 @@ s_set = chn[@varname(s), chain=1, stack=true]
 Notice that `m_set` and `s_set` are both 2D arrays, where the first dimension is the iteration dimension, and the second dimension the parameter dimension.
 (Without the `stack=true` option, we would get a vector of vectors.)
 
-```{julia}
+```@example 1
 # Iterate through the MCMC samples and make an animation.
 Niters = size(m_set, 1)
 
@@ -160,7 +160,7 @@ end every 3
 
 Looks like our model did a pretty good job, but we should also check to make sure our chain converges. A quick check is to examine whether the diagonal (representing the probability of remaining in the current state) of the transition matrix appears to be stationary. The code below extracts the diagonal and shows a traceplot of each persistence probability.
 
-```{julia}
+```@example 1
 # Index the chain with the persistence probabilities.
 subchain = chn[[@varname(T[1][1]), @varname(T[2][2]), @varname(T[3][3])]]
 
@@ -179,7 +179,7 @@ Not only does this allow more efficient inference via Rao–Blackwellization, bu
 
 Thankfully, [HiddenMarkovModels.jl](https://github.com/gdalle/HiddenMarkovModels.jl) provides an extremely efficient implementation of many algorithms related to hidden Markov models. This allows us to rewrite our model as:
 
-```{julia}
+```@example 1
 using HiddenMarkovModels
 using FillArrays
 using LinearAlgebra
@@ -199,10 +199,7 @@ chn2 = sample(BayesHmm2(y, 3), NUTS(), 1000)
 
 
 We can compare the chains of these two models, confirming the posterior estimate is similar (modulo label switching concerns with the Gibbs model):
-```{julia}
-#| code-fold: true
-#| code-summary: "Plotting Chains"
-
+```@example 1
 plot(chn[@varname(m[1])], label = "m[1], Model 1, Gibbs", color = :lightblue)
 plot!(chn2[@varname(m[1])], label = "m[1], Model 2, NUTS", color = :blue)
 plot!(chn[@varname(m[2])], label = "m[2], Model 1, Gibbs", color = :pink)
@@ -215,7 +212,7 @@ plot!(chn2[@varname(m[3])], label = "m[3], Model 2, NUTS", color = :orange)
 ### Recovering Marginalized Trajectories
 
 We can use the `viterbi()` algorithm, also from the `HiddenMarkovModels` package, to recover the most probable state for each parameter set in our posterior sample:
-```{julia}
+```@example 1
 @model function BayesHmmRecover(y, K, IncludeGenerated = false)
     m ~ Bijectors.ordered(MvNormal([1.0, 2.0, 3.0], 0.5I))
     T ~ filldist(Dirichlet(fill(1/K, K)), K)
@@ -235,7 +232,7 @@ chn_recover = sample(BayesHmmRecover(y, 3, true), NUTS(), 1000)
 
 Plotting the estimated states, we can see that the results align well with our expectations:
 
-```{julia}
+```@example 1
 import FlexiChains
 
 Niters = FlexiChains.niters(chn_recover)
