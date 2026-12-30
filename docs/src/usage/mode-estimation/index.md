@@ -108,14 +108,11 @@ There are two reasons why one might want to do this:
 
 Note that the parameter values returned are always in the original (untransformed) space, regardless of the `link` setting.
 
-::: {.callout-note}
-## What does 'unconstrained' really mean?
-
-Note that the transformation to unconstrained space refers to the support of the *original* distribution prior to any optimisation constraints being applied.
-For example, a parameter `x ~ Beta(2, 2)` will be transformed from the original space of `(0, 1)` to the unconstrained space of `(-Inf, Inf)` (via the logit transform).
-However, it is possible that the optimisation still proceeds in a constrained space, if constraints on the parameter are specified via `lb` or `ub`.
-For example, if we specify `lb=0.0` and `ub=0.2` for the same parameter, then the optimisation will proceed in the constrained space of `(-Inf, logit(0.2))`.
-:::
+!!! note "What does 'unconstrained' really mean?"
+    Note that the transformation to unconstrained space refers to the support of the *original* distribution prior to any optimisation constraints being applied.
+    For example, a parameter `x ~ Beta(2, 2)` will be transformed from the original space of `(0, 1)` to the unconstrained space of `(-Inf, Inf)` (via the logit transform).
+    However, it is possible that the optimisation still proceeds in a constrained space, if constraints on the parameter are specified via `lb` or `ub`.
+    For example, if we specify `lb=0.0` and `ub=0.2` for the same parameter, then the optimisation will proceed in the constrained space of `(-Inf, logit(0.2))`.
 
 If you want to optimise in the original parameter space instead, set `link=false`.
 
@@ -147,11 +144,9 @@ Note that for some distributions (e.g. `Dirichlet`, `LKJCholesky`), the mapping 
 In these cases, Turing will raise an error.
 If you need constrained optimisation for such variables, either set `link=false` or use `LogDensityFunction` with Optimization.jl directly.
 
-::: {.callout-note}
-## Generic constraints
-Generic (non-box) constraints are not supported by Turing's optimisation interface.
-For these, please use `LogDensityFunction` and Optimization.jl directly.
-:::
+!!! note "Generic constraints"
+    Generic (non-box) constraints are not supported by Turing's optimisation interface.
+    For these, please use `LogDensityFunction` and Optimization.jl directly.
 
 ### Solver options
 

@@ -54,11 +54,8 @@ Specifically, `to_linked_vec` maps from samples (i.e. floats in `[0, 1]`) to a v
 *Note that both these functions take the distribution as the argument, and return the transformation function!*
 Then `with_logabsdet_jacobian` takes that function and *its* argument, and returns a tuple of the transformed value and the log-absolute-determinant of the Jacobian of the transformation.
 
-:::{.callout-note}
-## Jacobians
-
-If you are not familiar with Jacobians, this is explained in more detail at [Variable Transformations]({{< meta dev-transforms-distributions >}}).
-:::
+!!! note "Jacobians"
+    If you are not familiar with Jacobians, this is explained in more detail at [Variable Transformations]({{< meta dev-transforms-distributions >}}).
 
 This API is most easily explained by example.
 The forward transform (`to_linked_vec`) can be accomplished with a logit:

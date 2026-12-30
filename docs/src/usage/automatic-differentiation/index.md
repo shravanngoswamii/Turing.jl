@@ -46,12 +46,9 @@ Note, however, that not all AD libraries in there are thoroughly tested on Turin
 Thus, it is possible that some of them will either error (because they don't know how to differentiate through Turing's code), or maybe even silently give incorrect results (if you are very unlucky).
 Turing is most extensively tested with **ForwardDiff.jl** (the default), **Enzyme.jl**, **Mooncake.jl**, and **ReverseDiff.jl**.
 
-::: {.callout-note}
-## Gradient preparation
-
-AbstractPPL's interface provides a `prepare` step that performs a one-time setup to make subsequent gradient computations faster (this wraps the equivalent preparation step of the underlying AD backend).
-Turing will automatically perform this preparation for you when calling functions such as `sample` or `vi`, so you do not need to worry about this step.
-:::
+!!! note "Gradient preparation"
+    AbstractPPL's interface provides a `prepare` step that performs a one-time setup to make subsequent gradient computations faster (this wraps the equivalent preparation step of the underlying AD backend).
+    Turing will automatically perform this preparation for you when calling functions such as `sample` or `vi`, so you do not need to worry about this step.
 
 ### The Best AD Backend for Your Model
 
@@ -85,14 +82,11 @@ end
 
 In this specific instance, ForwardDiff is clearly faster (due to the small size of the model).
 
-::: {.callout-note}
-## A note about ReverseDiff's `compile` argument
-
-The additional keyword argument `compile=true` for `AutoReverseDiff` specifies whether to pre-record the tape only once and reuse it later.
-By default, this is set to `false`, which means no pre-recording.
-Setting `compile=true` can substantially improve performance, but risks silently incorrect results if not used with care.
-Pre-recorded tapes should only be used if you are absolutely certain that the sequence of operations performed in your code does not change between different executions of your model.
-:::
+!!! note "A note about ReverseDiff's compile argument"
+    The additional keyword argument `compile=true` for `AutoReverseDiff` specifies whether to pre-record the tape only once and reuse it later.
+    By default, this is set to `false`, which means no pre-recording.
+    Setting `compile=true` can substantially improve performance, but risks silently incorrect results if not used with care.
+    Pre-recorded tapes should only be used if you are absolutely certain that the sequence of operations performed in your code does not change between different executions of your model.
 
 ## Compositional Sampling with Differing AD Modes
 

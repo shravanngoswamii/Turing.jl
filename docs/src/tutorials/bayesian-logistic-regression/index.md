@@ -137,12 +137,10 @@ m = logistic_regression(train_X, train_Y, 1.0)
 chain = sample(m, NUTS(), MCMCThreads(), 1_500, 3)
 ```
 
-::: {.callout-warning}
-## Sampling With Multiple Threads
-The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance.
-If you do not, the multiple chains will run sequentially, and you may notice a warning.
-For more information, see [the Turing documentation on sampling multiple chains]({{<meta core-functionality>}}#sampling-multiple-chains).
-:::
+!!! warning "Sampling With Multiple Threads"
+    The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance.
+    If you do not, the multiple chains will run sequentially, and you may notice a warning.
+    For more information, see [the Turing documentation on sampling multiple chains]({{<meta core-functionality>}}#sampling-multiple-chains).
 
 ```@setup 1
 let

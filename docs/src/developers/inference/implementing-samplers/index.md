@@ -413,9 +413,8 @@ AbstractMCMC.getstats(state::MALAState) = (accepted=state.accepted,)
 
 And with that, we're good to go!
 
-::: {.callout-note}
-Up until Turing.jl v0.41, you would have needed to define `Turing.Inference.getparams(::MALASample)`. This has been changed in favour of the AbstractMCMC interface, which means that you no longer need to depend on Turing.jl to implement an external sampler.
-:::
+!!! note
+    Up until Turing.jl v0.41, you would have needed to define `Turing.Inference.getparams(::MALASample)`. This has been changed in favour of the AbstractMCMC interface, which means that you no longer need to depend on Turing.jl to implement an external sampler.
 
 ```@example 1
 using Turing

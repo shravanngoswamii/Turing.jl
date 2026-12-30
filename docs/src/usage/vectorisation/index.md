@@ -84,14 +84,11 @@ params
 
 Turing abstracts all of this away for you by providing a struct, `LogDensityFunction`, which wraps a model plus all of the necessary information above for vectorisation.
 
-:::{.callout-note}
-## More details
+!!! note "More details"
+    In this page we will only cover a fairly high-level overview of the interface that `LogDensityFunction` exposes.
+    In particular, we assume that you simply want to construct one of them, pass it to some package, and retrieve the results back in a `VarNamedTuple` format.
 
-In this page we will only cover a fairly high-level overview of the interface that `LogDensityFunction` exposes.
-In particular, we assume that you simply want to construct one of them, pass it to some package, and retrieve the results back in a `VarNamedTuple` format.
-
-There are many more details of working with `LogDensityFunction` that can be useful if you are, for example, developing your own inference algorithms to work with Turing. We refer the interested reader to [the DynamicPPL documentation](https://turinglang.org/DynamicPPL.jl/stable/ldf/overview/) for more information on this.
-:::
+    There are many more details of working with `LogDensityFunction` that can be useful if you are, for example, developing your own inference algorithms to work with Turing. We refer the interested reader to [the DynamicPPL documentation](https://turinglang.org/DynamicPPL.jl/stable/ldf/overview/) for more information on this.
 
 To construct a `LogDensityFunction`, you can simply pass a model:
 
@@ -168,12 +165,9 @@ ldf_ad = LogDensityFunction(model, getlogjoint_internal, LinkAll(); adtype=AutoF
 nothing # hide
 ```
 
-:::{.callout-note}
-## Gradient preparation
-
-When constructing a `LogDensityFunction` with an `adtype`, gradient preparation (through AbstractPPL's `prepare` interface) will be performed automatically.
-This means that subsequent gradient calculations will be much faster, but also means that depending on the backend used, the construction of the `LogDensityFunction` may take a long time.
-:::
+!!! note "Gradient preparation"
+    When constructing a `LogDensityFunction` with an `adtype`, gradient preparation (through AbstractPPL's `prepare` interface) will be performed automatically.
+    This means that subsequent gradient calculations will be much faster, but also means that depending on the backend used, the construction of the `LogDensityFunction` may take a long time.
 
 This allows you to compute not only `logdensity`, but also `logdensity_and_gradient`:
 

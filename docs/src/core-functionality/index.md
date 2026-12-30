@@ -44,18 +44,17 @@ This can happen in one of two ways:
 - The variable is passed as one of the arguments to the model function; or
 - The value of the variable in the model is explicitly conditioned or fixed.
 
-::: {.callout-caution}
-Note that it is not enough for the variable to be defined in the current scope. For example, in
+!!! warning
+    Note that it is not enough for the variable to be defined in the current scope. For example, in
 
-```julia
-@model function mymodel(x)
-    y = x + 1
-    y ~ Normal(0, 1)
-end
-```
+    ```julia
+    @model function mymodel(x)
+        y = x + 1
+        y ~ Normal(0, 1)
+    end
+    ```
 
-`y` is not treated as an observed value.
-:::
+    `y` is not treated as an observed value.
 
 In such a case, `x` is considered to be an observed value, assumed to have been drawn from the distribution `distr`.
 The likelihood (if needed) is computed using `loglikelihood(distr, x)`.

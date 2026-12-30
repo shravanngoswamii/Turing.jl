@@ -123,10 +123,9 @@ end
 rand(Xoshiro(468), outer_with_retval())
 ```
 
-:::{.callout-note}
-If you are using a submodel that is defined by another package, and the submodel does not include the latent variables in its return value, it will not be possible to access the latent variables.
-This will be remedied with new syntax in Turing in the near future; keep an eye out!
-:::
+!!! note
+    If you are using a submodel that is defined by another package, and the submodel does not include the latent variables in its return value, it will not be possible to access the latent variables.
+    This will be remedied with new syntax in Turing in the near future; keep an eye out!
 
 ## Example: linear models
 
@@ -171,9 +170,8 @@ end
 # and so on...
 ```
 
-::: {.callout-note}
-You could use `arraydist` to avoid the loops: for example, in `logpoisson`, one could write `y ~ arraydist(Poisson.(exp.(mu)))`, but for simplicity in this tutorial we spell it out fully.
-:::
+!!! note
+    You could use `arraydist` to avoid the loops: for example, in `logpoisson`, one could write `y ~ arraydist(Poisson.(exp.(mu)))`, but for simplicity in this tutorial we spell it out fully.
 
 We would then fit all of our models and use some criterion to test which model is most suitable (see e.g. [Wikipedia](https://en.wikipedia.org/wiki/Model_selection), or section 3.4 of Bishop's *Pattern Recognition and Machine Learning*).
 

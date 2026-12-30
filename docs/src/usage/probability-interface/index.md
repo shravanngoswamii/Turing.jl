@@ -53,16 +53,15 @@ We can see which of the variables in a model have been conditioned with `Dynamic
 DynamicPPL.conditioned(partially_conditioned)
 ```
 
-::: {.callout-note}
-Sometimes it is helpful to define convenience functions for conditioning on some variable(s).
-For instance, in this example we might want to define a version of `gdemo` that conditions on some observations of `x`:
+!!! note
+    Sometimes it is helpful to define convenience functions for conditioning on some variable(s).
+    For instance, in this example we might want to define a version of `gdemo` that conditions on some observations of `x`:
 
-```julia
-gdemo(x::AbstractVector{<:Real}) = gdemo(length(x)) | (; x)
-```
+    ```julia
+    gdemo(x::AbstractVector{<:Real}) = gdemo(length(x)) | (; x)
+    ```
 
-For illustrative purposes, however, we do not use this function in the examples below.
-:::
+    For illustrative purposes, however, we do not use this function in the examples below.
 
 ## Probabilities and Densities
 

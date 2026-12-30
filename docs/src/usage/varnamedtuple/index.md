@@ -4,13 +4,11 @@ In many places Turing.jl uses a custom data structure, `VarNamedTuple`, to repre
 
 This completely replaces the usage of `NamedTuple`s or `OrderedDict{VarName}` in previous versions.
 
-::: {.callout-note}
-## A refresher on `VarName`s
+!!! note "A refresher on VarNames"
+    A `VarName` is an object that represents an expression on the left-hand side of a tilde-statement.
+    For example, `x`, `x[1]`, and `x.a` are all valid `VarName`s.
 
-A `VarName` is an object that represents an expression on the left-hand side of a tilde-statement.
-For example, `x`, `x[1]`, and `x.a` are all valid `VarName`s.
-
-`VarName`s can be constructed using the `@varname` macro:
+    `VarName`s can be constructed using the `@varname` macro:
 
 ```@example 1
 using AbstractPPL # Reexported by DynamicPPL and Turing too
@@ -19,7 +17,6 @@ using AbstractPPL # Reexported by DynamicPPL and Turing too
 ```
 
 For a more detailed explanation of `VarName`s, see the [AbstractPPL documentation](https://turinglang.org/AbstractPPL.jl/stable/varname/).
-:::
 
 Currently, `VarNamedTuple` is defined in DynamicPPL.jl; it may be moved to AbstractPPL.jl in the future once its functionality has stabilised.
 
@@ -89,13 +86,10 @@ Some cases where Turing users may need to construct a `VarNamedTuple`s include t
 - Providing initial parameters for MCMC sampling or optimisation;
 - Providing parameters to condition models on, or to fix.
 
-::: {.callout-note}
-## A deeper dive into `VarNamedTuple`s
-
-If you are developing against Turing or DynamicPPL (e.g. if you are writing custom inference algorithms), you will also probably need to create `VarNamedTuple`s.
-In this case you will likely have to understand their lower-level APIs.
-We strongly recommend reading [the DynamicPPL docs](https://turinglang.org/DynamicPPL.jl/stable/vnt/motivation/), where we explain the design and implementation of `VarNamedTuple`s in *much* more detail.
-:::
+!!! note "A deeper dive into VarNamedTuples"
+    If you are developing against Turing or DynamicPPL (e.g. if you are writing custom inference algorithms), you will also probably need to create `VarNamedTuple`s.
+    In this case you will likely have to understand their lower-level APIs.
+    We strongly recommend reading [the DynamicPPL docs](https://turinglang.org/DynamicPPL.jl/stable/vnt/motivation/), where we explain the design and implementation of `VarNamedTuple`s in *much* more detail.
 
 To create a `VarNamedTuple`, you _can_ use the `VarNamedTuple` constructor directly:
 

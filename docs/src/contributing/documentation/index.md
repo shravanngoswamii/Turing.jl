@@ -57,9 +57,8 @@ Each PR to the `docs` repository will trigger two GitHub Actions workflows:
 
 1. The workflow that builds the documentation. If this workflow fails, it's usually due to an error in the code, or some environment resolution issues.
 
-   :::{.callout-tip}
-   If you specifically want to demonstrate the *presence* of an error, you can add `#| error: true` to the top of the code block in question.
-   :::
+   !!! tip
+       If you specifically want to demonstrate the *presence* of an error, you can add `#| error: true` to the top of the code block in question.
 
 2. The workflow that checks that the version of Turing is the newest possible version.
    If this workflow fails, it's because the Manifest file contains an older version of Turing.

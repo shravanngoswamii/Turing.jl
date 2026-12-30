@@ -23,9 +23,8 @@ Run this command from the root of the repository before committing your changes.
 
 # Faster Formatting
 
-:::{.callout-note}
-This section is optional, but highly recommended if you are comfortable with Julia and are working on Turing codebases regularly.
-:::
+!!! note
+    This section is optional, but highly recommended if you are comfortable with Julia and are working on Turing codebases regularly.
 
 Running `julia -e ...`, especially on v1 of JuliaFormatter, can be very slow due to Julia's TTFX.
 To get around this, you can use [PackageCompiler.jl](https://julialang.github.io/PackageCompiler.jl/) to create a custom sysimage, which already includes cached compiled versions of JuliaFormatter's functions.
@@ -49,10 +48,9 @@ repos:
   - id: "julia-formatter"
 ```
 
-:::{.callout-note}
-If you are intending to format on every commit, you will likely find that the basic `julia -e ...` method is intolerably slow!
-We therefore recommend using the PackageCompiler-enabled method for the pre-commit hook.
-:::
+!!! note
+    If you are intending to format on every commit, you will likely find that the basic `julia -e ...` method is intolerably slow!
+    We therefore recommend using the PackageCompiler-enabled method for the pre-commit hook.
 
 If you are using the faster PackageCompiler-enabled method, use the following instead (adapt as necessary if you made any changes to the function):
 

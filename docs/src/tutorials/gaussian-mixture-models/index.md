@@ -118,12 +118,10 @@ chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initia
 nothing # hide
 ```
 
-::: {.callout-warning}
-## Sampling With Multiple Threads
-The `sample()` call above assumes that you have at least two threads available in your Julia instance.
-If you do not, the multiple chains will run sequentially, and you may notice a warning.
-For more information, see [the Turing documentation on sampling multiple chains.]({{<meta core-functionality>}}#sampling-multiple-chains)
-:::
+!!! warning "Sampling With Multiple Threads"
+    The `sample()` call above assumes that you have at least two threads available in your Julia instance.
+    If you do not, the multiple chains will run sequentially, and you may notice a warning.
+    For more information, see [the Turing documentation on sampling multiple chains.]({{<meta core-functionality>}}#sampling-multiple-chains)
 
 ```@setup 1
 using FlexiChains
@@ -286,14 +284,11 @@ end
 nothing # hide
 ```
 
-::: {.callout-warning}
-## Manually Incrementing Probablity
+!!! warning "Manually Incrementing Probablity"
+    When possible, use of `@addlogprob!` should be avoided, as it exists outside the usual structure of a Turing model.
+    In most cases, a custom distribution should be used instead.
 
-When possible, use of `@addlogprob!` should be avoided, as it exists outside the usual structure of a Turing model.
-In most cases, a custom distribution should be used instead.
-
-The next section demonstrates the preferred method: using the `MixtureModel` distribution we have seen already to perform the marginalization automatically.
-:::
+    The next section demonstrates the preferred method: using the `MixtureModel` distribution we have seen already to perform the marginalization automatically.
 
 ### Marginalizing For Free With Distribution.jl's `MixtureModel` Implementation
 
@@ -320,12 +315,9 @@ nothing # hide
 
 As we have summed out the discrete components, we can perform inference using `NUTS()` alone.
 
-:::{.callout-warning}
-# ForwardDiff
-
-In this example we are using Mooncake.jl as the automatic differentiation backend for `NUTS()`.
-If you want to replicate this Turing's default ForwardDiff backend, you will need to [enable NaN-safe mode](https://juliadiff.org/ForwardDiff.jl/stable/user/advanced/#Fixing-NaN/Inf-Issues), or else the `gmm_recover` model can run into issues with NaN values.
-:::
+!!! warning "ForwardDiff"
+    In this example we are using Mooncake.jl as the automatic differentiation backend for `NUTS()`.
+    If you want to replicate this Turing's default ForwardDiff backend, you will need to [enable NaN-safe mode](https://juliadiff.org/ForwardDiff.jl/stable/user/advanced/#Fixing-NaN/Inf-Issues), or else the `gmm_recover` model can run into issues with NaN values.
 
 ```@example 1
 import Mooncake

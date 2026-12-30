@@ -32,10 +32,9 @@ vi = VarInfo(g())
 keys(vi)
 ```
 
-::: {.callout-note}
-In this case, where `to_submodel` is called without any other arguments, the prefix to be used is automatically inferred from the name of the variable on the left-hand side of the tilde.
-We will return to the 'manual prefixing' case later.
-:::
+!!! note
+    In this case, where `to_submodel` is called without any other arguments, the prefix to be used is automatically inferred from the name of the variable on the left-hand side of the tilde.
+    We will return to the 'manual prefixing' case later.
 
 The phrase 'becoming' a different variable is a little underspecified: it is useful to pinpoint the exact location where the prefixing occurs, which is `tilde_assume`.
 The method responsible for it is `tilde_assume(::PrefixContext, right, vn, vi)`: this attaches the prefix in the context to the `VarName` argument, before recursively calling `tilde_assume` with the new prefixed `VarName`.
@@ -78,9 +77,8 @@ These functions are in turn used by the function `DynamicPPL.contextual_isassump
 DynamicPPL.contextual_isassumption(cond_ctx, @varname(x))
 ```
 
-::: {.callout-note}
-Notice that (neglecting `missing` values) the return value of `contextual_isassumption` is the _opposite_ of `hasconditioned_nested`, i.e. for a variable that _is_ conditioned on, `contextual_isassumption` returns `false`.
-:::
+!!! note
+    Notice that (neglecting `missing` values) the return value of `contextual_isassumption` is the _opposite_ of `hasconditioned_nested`, i.e. for a variable that _is_ conditioned on, `contextual_isassumption` returns `false`.
 
 If a variable `x` is conditioned on, then the effect of this is to set the value of `x` to the given value (while still including its contribution to the log probability density).
 Since `x` is no longer a random variable, if we were to evaluate the model, we would find only one key:
@@ -91,10 +89,9 @@ rand(cond_model)
 
 ## Joint behaviour: desiderata at the model level
 
-:::{.callout-note}
-The same points apply to both conditioning and fixing, so we will discuss it generically in terms of `CondFixContext`.
-The code examples will use conditioning to demonstrate this.
-:::
+!!! note
+    The same points apply to both conditioning and fixing, so we will discuss it generically in terms of `CondFixContext`.
+    The code examples will use conditioning to demonstrate this.
 
 When paired together, these two contexts have the potential to cause substantial confusion: `PrefixContext` modifies the variable names that are seen, which may cause them to be out of sync with the values contained inside the `CondFixContext`.
 
@@ -136,11 +133,10 @@ We want that:
 This is an incredibly salient point because it means that submodels can be treated as individual, opaque objects, and we can condition them without needing to know what it will be prefixed with, or the context in which that submodel is being used.
 For example, this means we can reuse `inner_cond` in another model with a different prefix, and it will _still_ have its inner `x` value be conditioned, despite the prefix differing.
 
-::: {.callout-note}
-In the current version of DynamicPPL, these criteria are all fulfilled.
-However, this was not the case in the past: in particular, point (3) was not fulfilled, and users had to condition the internal submodel with the prefixes that were used outside.
-(See [this GitHub issue](https://github.com/TuringLang/DynamicPPL.jl/issues/857) for more information; this issue was the direct motivation for this documentation page.)
-:::
+!!! note
+    In the current version of DynamicPPL, these criteria are all fulfilled.
+    However, this was not the case in the past: in particular, point (3) was not fulfilled, and users had to condition the internal submodel with the prefixes that were used outside.
+    (See [this GitHub issue](https://github.com/TuringLang/DynamicPPL.jl/issues/857) for more information; this issue was the direct motivation for this documentation page.)
 
 ## Desiderata at the context level
 
@@ -310,9 +306,8 @@ This is a much better result!
 The implementation of related functions such as `hasconditioned_nested` and `getconditioned_nested`, under the hood, use a similar recursion scheme, so you will find that this is a common pattern when reading the source code of various prefixing-related functions.
 When editing this code, it is worth being mindful of this as a potential source of incorrectness.
 
-::: {.callout-note}
-If you have encountered left and right folds, the above discussion illustrates the difference between them: the wrong implementation of `myprefix` uses a left fold (which collects prefixes in the opposite order from which they are encountered), while the correct implementation uses a right fold.
-:::
+!!! note
+    If you have encountered left and right folds, the above discussion illustrates the difference between them: the wrong implementation of `myprefix` uses a left fold (which collects prefixes in the opposite order from which they are encountered), while the correct implementation uses a right fold.
 
 ## Loose end: Manual prefixing
 

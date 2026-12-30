@@ -68,10 +68,9 @@ chn4 = sample(demo_model(), MH(), 5);
 (chn3[:x] == chn4[:x], chn3[:y] == chn4[:y])
 ```
 
-::: {.callout-note}
-The outputs of pseudorandom number generators in the standard `Random` library are not guaranteed to be the same across different Julia versions or platforms.
-If you require absolute reproducibility, you should use [the StableRNGs.jl package](https://github.com/JuliaRandom/StableRNGs.jl).
-:::
+!!! note
+    The outputs of pseudorandom number generators in the standard `Random` library are not guaranteed to be the same across different Julia versions or platforms.
+    If you require absolute reproducibility, you should use [the StableRNGs.jl package](https://github.com/JuliaRandom/StableRNGs.jl).
 
 ## Switching the output type
 
@@ -98,11 +97,8 @@ typeof(transitions)
 
 In Turing.jl, initial parameters for MCMC sampling can be specified using the `initial_params` keyword argument.
 
-::: {.callout-important}
-## New `initial_params` in Turing v0.41
-
-In Turing v0.41, the permitted values for `initial_params` are different. In particular, `Vector`s are no longer permitted, because they are semantically ambiguous (the way in which indices correspond to parameters relies on DynamicPPL internals). This page describes the new behaviour.
-:::
+!!! warning "New initial_params in Turing v0.41"
+    In Turing v0.41, the permitted values for `initial_params` are different. In particular, `Vector`s are no longer permitted, because they are semantically ambiguous (the way in which indices correspond to parameters relies on DynamicPPL internals). This page describes the new behaviour.
 
 For **single-chain sampling** with Turing, the `initial_params` keyword argument should be a `DynamicPPL.AbstractInitStrategy`.
 There are several options; all the `InitFrom...` structs are re-exported by Turing.
@@ -121,10 +117,9 @@ chn = sample(demo_model(), MH(), 5; initial_params=InitFromParams((x = 1.0, y = 
 chn[@varname(x), iter=1, chain=1], chn[@varname(y), iter=1, chain=1]
 ```
 
-::: {.callout-note}
-Note that a number of samplers use warm-up steps by default (see the [Thinning and Warmup section below](#thinning-and-warmup)), so `chn[@varname(param), iter=1, chain=1]` may not correspond to the exact initial parameters you provided.
-`MH()` does not do this, which is why we use it here.
-:::
+!!! note
+    Note that a number of samplers use warm-up steps by default (see the [Thinning and Warmup section below](#thinning-and-warmup)), so `chn[@varname(param), iter=1, chain=1]` may not correspond to the exact initial parameters you provided.
+    `MH()` does not do this, which is why we use it here.
 
 This approach scales for parameters with more complex types.
 
@@ -174,9 +169,8 @@ saved_state = Turing.loadstate(chn1)
 typeof(saved_state)
 ```
 
-::: {.callout-note}
-You can also directly access the saved sampler state with `FlexiChains.last_sampler_state(chn1)`, which is equivalent.
-:::
+!!! note
+    You can also directly access the saved sampler state with `FlexiChains.last_sampler_state(chn1)`, which is equivalent.
 
 Sampling can then be resumed from this state by providing it as the `initial_state` keyword argument.
 Note that `loadstate` always returns a vector of states, even for single-chain sampling, so before passing it to `sample` you should extract the single state inside it:
@@ -185,12 +179,9 @@ Note that `loadstate` always returns a vector of states, even for single-chain s
 chn2 = sample(demo_model(), MH(), 5; initial_state=only(saved_state))
 ```
 
-::: {.callout-warning}
-## `resume_from`
-
-The `resume_from` argument has been removed in Turing v0.41; please extract the states with `loadstate(chn)` and pass a state or states as the `initial_state` keyword argument instead, as described here.
-In v0.41, `loadstate` is also exported from Turing rather than DynamicPPL.
-:::
+!!! warning "resume_from"
+    The `resume_from` argument has been removed in Turing v0.41; please extract the states with `loadstate(chn)` and pass a state or states as the `initial_state` keyword argument instead, as described here.
+    In v0.41, `loadstate` is also exported from Turing rather than DynamicPPL.
 
 For multiple-chain sampling, `sample()` expects a vector of states, one per chain.
 This means that, for example, after sampling a single chain, you could sample three chains that branch off from that final state:
@@ -200,11 +191,9 @@ initial_states = fill(only(saved_state), 3)
 chn3 = sample(demo_model(), MH(), MCMCThreads(), 5, 3; initial_state=initial_states)
 ```
 
-::: {.callout-note}
-## Initial states versus initial parameters
-
-The `initial_state` and `initial_params` keyword arguments are mutually exclusive.
-If both are provided, `initial_params` will be silently ignored.
+!!! note "Initial states versus initial parameters"
+    The `initial_state` and `initial_params` keyword arguments are mutually exclusive.
+    If both are provided, `initial_params` will be silently ignored.
 
 ```@example 1
 chn2 = sample(rng, demo_model(), MH(), 5;
@@ -225,7 +214,6 @@ Finally, note that the first sample in the resumed chain will not be the same as
 
 chn1[@varname(x)][end], chn2[@varname(x)][1]
 ```
-:::
 
 ## Thinning and warmup
 

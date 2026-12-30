@@ -94,13 +94,11 @@ All packages used in this tutorial are listed here.
 You can install them via `using Pkg; Pkg.add("package_name")`.
 
 
-::: {.callout-caution}
-## Package usages:
-We use `DataFrames` for instantiating matrices, `LinearAlgebra` and `FillArrays` to perform matrix operations;
-`Turing` for model specification and MCMC sampling, `Mooncake` for automatic differentiation when sampling.
-`StatsPlots` for visualising the results. `, Measures` for setting plot margin units.
-As all examples involve sampling, for reproducibility we set a fixed seed using the `Random` standard library.
-:::
+!!! warning "Package usages:"
+    We use `DataFrames` for instantiating matrices, `LinearAlgebra` and `FillArrays` to perform matrix operations;
+    `Turing` for model specification and MCMC sampling, `Mooncake` for automatic differentiation when sampling.
+    `StatsPlots` for visualising the results. `, Measures` for setting plot margin units.
+    As all examples involve sampling, for reproducibility we set a fixed seed using the `Random` standard library.
 
 #### Step 2: Data generation
 

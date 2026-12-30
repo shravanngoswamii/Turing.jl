@@ -23,27 +23,25 @@ The input set (the domain) is $(-\infty, \infty)$, and the output set (the codom
 Since bijections are a one-to-one mapping between elements, we can also reverse the direction of this mapping to create an inverse function. 
 In the case of $y = \exp(x)$, the inverse function is $x = \log(y)$.
 
-::: {.callout-note}
-Technically, the bijections in Bijectors.jl are functions $f: X \to Y$ for which:
+!!! note
+    Technically, the bijections in Bijectors.jl are functions $f: X \to Y$ for which:
 
- - $f$ is continuously differentiable, i.e. the derivative $\mathrm{d}f(x)/\mathrm{d}x$ exists and is continuous (over the domain of interest $X$);
-- If $f^{-1}: Y \to X$ is the inverse of $f$, then that is also continuously differentiable (over _its_ own domain, i.e. $Y$).
+    - $f$ is continuously differentiable, i.e. the derivative $\mathrm{d}f(x)/\mathrm{d}x$ exists and is continuous (over the domain of interest $X$);
+    - If $f^{-1}: Y \to X$ is the inverse of $f$, then that is also continuously differentiable (over _its_ own domain, i.e. $Y$).
 
-The technical mathematical term for this is a diffeomorphism ([Wikipedia](https://en.wikipedia.org/wiki/Diffeomorphism)), but we call them 'bijectors'.
+    The technical mathematical term for this is a diffeomorphism ([Wikipedia](https://en.wikipedia.org/wiki/Diffeomorphism)), but we call them 'bijectors'.
 
-When thinking about continuous differentiability, it's important to be conscious of the domains or codomains that we care about.
-For example, taking the inverse function $\log(y)$ from above, its derivative is $1/y$, which is not continuous at $y = 0$.
-However, we specified that the bijection $y = \exp(x)$ maps values of $x \in (-\infty, \infty)$ to $y \in (0, \infty)$, so the point $y = 0$ is not within the domain of the inverse function.
-:::
+    When thinking about continuous differentiability, it's important to be conscious of the domains or codomains that we care about.
+    For example, taking the inverse function $\log(y)$ from above, its derivative is $1/y$, which is not continuous at $y = 0$.
+    However, we specified that the bijection $y = \exp(x)$ maps values of $x \in (-\infty, \infty)$ to $y \in (0, \infty)$, so the point $y = 0$ is not within the domain of the inverse function.
 
 Specifically, one of the primary purposes of Bijectors.jl is to construct _bijections which map constrained distributions to unconstrained ones_.
 For example, the log-normal distribution which we saw in [the previous page]({{< meta dev-transforms-distributions >}}) is constrained: its _support_, i.e. the range over which $p(x) > 0$, is $(0, \infty)$.
 However, we can transform that to an unconstrained distribution (the normal distribution) using the transformation $y = \log(x)$.
 
-::: {.callout-note}
-Bijectors.jl, as well as DynamicPPL (which we'll come to later), can work with a much broader class of bijective transformations of variables, not just ones that go to the entire real line.
-But for the purposes of MCMC, unconstraining is the most common transformation, so we'll stick with that terminology.
-:::
+!!! note
+    Bijectors.jl, as well as DynamicPPL (which we'll come to later), can work with a much broader class of bijective transformations of variables, not just ones that go to the entire real line.
+    But for the purposes of MCMC, unconstraining is the most common transformation, so we'll stick with that terminology.
 
 
 The `bijector` function, when applied to a distribution, returns a bijection $f$ that can be used to map the constrained distribution to an unconstrained one.
@@ -174,10 +172,9 @@ function mh(logp, n_samples, in_bounds; x0=1.0)
 end
 ```
 
-::: {.callout-note}
-In the MH algorithm, we technically do not need to explicitly check the proposal, because for any $x \leq 0$, we have that $p(x) = 0$; thus, the acceptance probability will be zero.
-However, doing so here allows us to track how often this happens, and also illustrates the general principle of handling constraints by rejection.
-:::
+!!! note
+    In the MH algorithm, we technically do not need to explicitly check the proposal, because for any $x \leq 0$, we have that $p(x) = 0$; thus, the acceptance probability will be zero.
+    However, doing so here allows us to track how often this happens, and also illustrates the general principle of handling constraints by rejection.
 
 Now to actually perform the sampling:
 
@@ -291,10 +288,10 @@ mean(means_with_transformation), var(means_with_transformation)
 
 We can see from this small study that although both methods give us the correct mean (on average), the method with the transformation is more reliable, in that the variance is much lower!
 
-::: {.callout-note}
-Alternatively, we could also try to directly measure how correlated the samples are.
-One way to do this is to calculate the _effective sample size_ (ESS), which is described in [the Stan documentation](https://mc-stan.org/docs/reference-manual/analysis.html#effective-sample-size.section), and implemented in [MCMCDiagnosticTools.jl](https://github.com/TuringLang/MCMCDiagnosticTools.jl).
-A larger ESS implies that the samples are less correlated, and thus more representative of the underlying distribution:
+!!! note
+    Alternatively, we could also try to directly measure how correlated the samples are.
+    One way to do this is to calculate the _effective sample size_ (ESS), which is described in [the Stan documentation](https://mc-stan.org/docs/reference-manual/analysis.html#effective-sample-size.section), and implemented in [MCMCDiagnosticTools.jl](https://github.com/TuringLang/MCMCDiagnosticTools.jl).
+    A larger ESS implies that the samples are less correlated, and thus more representative of the underlying distribution:
 
 ```@example 1
 using MCMCDiagnosticTools: ess
@@ -304,7 +301,6 @@ transformation = f_inv(first(mh(logq, 10000, x -> true)))
 
 ess(rejection), ess(transformation)
 ```
-:::
 
 ### What happens without the Jacobian?
 

@@ -53,21 +53,19 @@ threadunsafe_model = threaded(N) | (; y = y)
 threadsafe_model = setthreadsafe(threadunsafe_model, true)
 ```
 
-::: {.callout-note}
-## Why are tilde-statements special?
-Tilde-statements are expanded by the `@model` macro into something that modifies the internal `AbstractVarInfo` object used during model evaluation.
-Essentially, `x ~ dist` expands to something like
+!!! note "Why are tilde-statements special?"
+    Tilde-statements are expanded by the `@model` macro into something that modifies the internal `AbstractVarInfo` object used during model evaluation.
+    Essentially, `x ~ dist` expands to something like
 
-```julia
-x, __abstractvarinfo__ = DynamicPPL.tilde_assume!!(..., __abstractvarinfo__)
-```
+    ```julia
+    x, __abstractvarinfo__ = DynamicPPL.tilde_assume!!(..., __abstractvarinfo__)
+    ```
 
-and writing into `__abstractvarinfo__` is, _in general_, not threadsafe.
-Thus, parallelising tilde-statements can lead to data races [as described in the Julia manual](https://docs.julialang.org/en/v1/manual/multi-threading/#Using-@threads-without-data-races).
+    and writing into `__abstractvarinfo__` is, _in general_, not threadsafe.
+    Thus, parallelising tilde-statements can lead to data races [as described in the Julia manual](https://docs.julialang.org/en/v1/manual/multi-threading/#Using-@threads-without-data-races).
 
-Turing's threadsafe flag works by giving each task its own accumulator state, and then combining the results at the end of model evaluation.
-The state follows the task rather than the thread, so a task that yields or migrates between threads keeps its own updates.
-:::
+    Turing's threadsafe flag works by giving each task its own accumulator state, and then combining the results at the end of model evaluation.
+    The state follows the task rather than the thread, so a task that yields or migrates between threads keeps its own updates.
 
 Once the model has been marked as threadsafe, Turing guarantees to provide the correct result in functions such as:
 
@@ -100,15 +98,12 @@ pmodel = setthreadsafe(threaded(N), true)  # don't condition on data
 predict(pmodel, chn)
 ```
 
-::: {.callout-warning}
-## Previous versions
+!!! warning "Previous versions"
+    Up until Turing v0.41, you did not need to use `setthreadsafe` to enable threadsafe evaluation, and it was automatically enabled whenever Julia was launched with more than one thread.
 
-Up until Turing v0.41, you did not need to use `setthreadsafe` to enable threadsafe evaluation, and it was automatically enabled whenever Julia was launched with more than one thread.
+    There were several reasons for changing this: one major one is because threadsafe evaluation comes with a performance cost, which can sometimes be substantial (see below).
 
-There were several reasons for changing this: one major one is because threadsafe evaluation comes with a performance cost, which can sometimes be substantial (see below).
-
-Furthermore, the number of threads is not an appropriate way to determine whether threadsafe evaluation is needed!
-:::
+    Furthermore, the number of threads is not an appropriate way to determine whether threadsafe evaluation is needed!
 
 ## A note on reproducibility
 
@@ -235,9 +230,8 @@ Mooncake [currently does not support multithreading at all](https://github.com/c
 
 ## Under the hood
 
-:::{.callout-note}
-This part will likely only be of interest to DynamicPPL developers and the very curious user.
-:::
+!!! note
+    This part will likely only be of interest to DynamicPPL developers and the very curious user.
 
 Code in DynamicPPL that uses `VarInfo` is _not_ threadsafe in general.
 For any code that uses `VarInfo`, observe statements are threadsafe, but assume statements are not.
