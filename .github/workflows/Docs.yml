@@ -23,7 +23,18 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    env:
+      # Several pages sample their chains with MCMCThreads.
+      JULIA_NUM_THREADS: 4
 
     steps:
       - name: Build and deploy Documenter.jl docs
         uses: TuringLang/actions/DocsDocumenter@main
+
+      - name: Upload the built site
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-build
+          path: docs/build
+          if-no-files-found: ignore
