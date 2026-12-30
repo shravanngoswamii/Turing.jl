@@ -77,7 +77,8 @@ makedocs(;
             "contributing/core-developers/index.md",
         ],
         "Developers" => [
-            "DynamicPPL Contexts" => ["developers/contexts/submodel-condition/index.md"],
+            "DynamicPPL Contexts" =>
+                ["developers/contexts/submodel-condition/index.md"],
             "Variable Transformations" => [
                 "developers/transforms/distributions/index.md",
                 "developers/transforms/bijectors/index.md",
