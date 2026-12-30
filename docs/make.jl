@@ -101,3 +101,5 @@ makedocs(;
     warnonly=true,
     plugins=[links],
 )
+
+@info "Peak memory use" gib = Sys.maxrss() / 2^30

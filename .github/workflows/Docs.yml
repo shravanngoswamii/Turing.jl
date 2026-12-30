@@ -23,18 +23,26 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ['1', '1.11']
     env:
       # Several pages sample their chains with MCMCThreads.
       JULIA_NUM_THREADS: 4
+      JULIA_DEBUG: Documenter
 
     steps:
       - name: Build and deploy Documenter.jl docs
         uses: TuringLang/actions/DocsDocumenter@main
+        with:
+          julia-version: ${{ matrix.julia-version }}
+          deploy: false
 
       - name: Upload the built site
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: docs-build
+          name: docs-build-julia-${{ matrix.julia-version }}
           path: docs/build
           if-no-files-found: ignore
