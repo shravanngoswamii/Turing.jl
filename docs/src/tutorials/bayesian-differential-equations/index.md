@@ -122,8 +122,8 @@ In the case of continuous observations (e.g. data derived from modelling chemica
     ϵ = 1e-5
     
     # Observations.
-    for i in eachindex(predicted)
-        data[:, i] ~ arraydist(Poisson.(q .* predicted[i] .+ ϵ))
+    for i in eachindex(predicted.u)
+        data[:, i] ~ arraydist(Poisson.(q .* predicted.u[i] .+ ϵ))
     end
 
     return nothing
@@ -308,8 +308,8 @@ Now we define the Turing model for the Lotka–Volterra model with a delay, and 
     ϵ = 1e-5
 
     # Observations.
-    for i in eachindex(predicted)
-        data[:, i] ~ arraydist(Poisson.(q .* predicted[i] .+ ϵ))
+    for i in eachindex(predicted.u)
+        data[:, i] ~ arraydist(Poisson.(q .* predicted.u[i] .+ ϵ))
     end
 end
 
