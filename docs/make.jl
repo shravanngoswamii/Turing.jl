@@ -24,8 +24,7 @@ Turing.setprogress!(false)
 makedocs(;
     sitename="Turing",
     modules=[Turing],
-    # The tutorials embed their plots in the page, which takes them past the default limit.
-    format=Documenter.HTML(; mathengine=Documenter.MathJax3(), size_threshold=nothing),
+    format=Documenter.HTML(; mathengine=Documenter.MathJax3()),
     pages=[
         "Home" => "index.md",
         "getting-started/index.md",
