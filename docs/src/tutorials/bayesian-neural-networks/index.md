@@ -62,70 +62,7 @@ plot_data()
 
 The next step is to define a [feedforward neural network](https://en.wikipedia.org/wiki/Feedforward_neural_network) where we express our parameters as distributions, and not single points as with traditional neural networks. For this we will use `Dense` to define linear layers and compose them via `Chain`, both are neural network primitives from Lux. The network `nn_initial` we created has two hidden layers with `tanh` activations and one output layer with sigmoid (`σ`) activation, as shown below.
 
-```{dot}
-//| echo: false
-graph G {
-    rankdir=LR;
-    nodesep=0.8;
-    ranksep=0.8;
-    node [shape=circle, fixedsize=true, width=0.8, style="filled", color=black, fillcolor="white", fontsize=12];
-
-    // Input layer
-    subgraph cluster_input {
-        node [label=""];
-        input1;
-        input2;
-        style="rounded"
-    }
-
-    // Hidden layers
-    subgraph cluster_hidden1 {
-        node [label=""];
-        hidden11;
-        hidden12;
-        hidden13;
-        style="rounded"
-    }
-
-    subgraph cluster_hidden2 {
-        node [label=""];
-        hidden21;
-        hidden22;
-        style="rounded"
-    }
-
-    // Output layer
-    subgraph cluster_output {
-        output1 [label=""];
-        style="rounded"
-    }
-
-    // Connections from input to hidden layer 1
-    input1 -- hidden11;
-    input1 -- hidden12;
-    input1 -- hidden13;
-    input2 -- hidden11;
-    input2 -- hidden12;
-    input2 -- hidden13;
-
-    // Connections from hidden layer 1 to hidden layer 2
-    hidden11 -- hidden21;
-    hidden11 -- hidden22;
-    hidden12 -- hidden21;
-    hidden12 -- hidden22;
-    hidden13 -- hidden21;
-    hidden13 -- hidden22; 
-
-    // Connections from hidden layer 2 to output
-    hidden21 -- output1;
-    hidden22 -- output1;
-
-    // Labels
-    labelloc="b";
-    fontsize=17;
-    label="Input layer                   Hidden layers                  Output layer";
-}
-```
+![A feedforward network with an input layer of two nodes, hidden layers of three and two nodes, and an output layer of one node.](network.svg)
 
 The `nn_initial` is an instance that acts as a function and can take data as inputs and output predictions. We will define distributions on the neural network parameters. 
 
