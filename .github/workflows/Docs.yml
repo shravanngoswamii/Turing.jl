@@ -37,7 +37,8 @@ jobs:
         uses: TuringLang/actions/DocsDocumenter@main
         with:
           julia-version: ${{ matrix.julia-version }}
-          deploy: false
+          # Both jobs would write the same preview folder, so only one deploys.
+          deploy: ${{ matrix.julia-version == '1.11' }}
 
       - name: Upload the built site
         if: ${{ !cancelled() }}
