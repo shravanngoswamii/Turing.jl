@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Core Functionality · Turing</title><meta name="title" content="Core Functionality · Turing"/><meta property="og:title" content="Core Functionality · Turing"/><meta property="twitter:title" content="Core Functionality · Turing"/><meta name="description" content="Documentation for Turing."/><meta property="og:description" content="Documentation for Turing."/><meta property="twitter:description" content="Documentation for Turing."/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body>
+<!-- NAVBAR START -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro&display=swap');
+
+    /* Documenter.jl CSS Overrides */
+    html {
+        scroll-padding-top: calc(var(--navbar-height) + 1rem);
+    }
+    .docs-sidebar, #documenter {
+        margin-top: var(--navbar-height);
+    }
+    .docs-version-selector {
+        margin-bottom: 60px !important;
+    }
+    @media screen and (max-width: 1056px) {
+        .docs-version-selector {
+            margin-bottom: 60px !important;
+        }
+        .docs-sidebar {
+            margin-top: 0 !important;
+        }
+    }
+    /* End of Documenter.jl Tweaks */
+
+    /* DocumenterVitepress integration:
+       Vitepress's default theme already exposes `--vp-layout-top-height` as
+       the hook for adding banner-style chrome above its own nav. Every
+       layout-sensitive component (`.VPNav` `top`, `.VPContent` `margin`,
+       `.VPSidebar` `top`, `.VPLocalNav` `padding-top`, `.VPDocAside` `top`
+       and TOC `padding-top`) is already authored to add this variable to
+       its own offset, so binding it to the TuringLang navbar height makes
+       Vitepress reflow itself correctly with zero further intervention.
+       (`:has(.VPNavBar)` scopes this to Vitepress builds; Documenter HTML
+       sites are untouched.) */
+    html:has(.VPNavBar) {
+        --vp-layout-top-height: var(--navbar-height);
+    }
+
+    /* When the rendered site is Vitepress (detected by .VPNavBar being in the
+       DOM), adopt Vitepress's design tokens so the TuringLang navbar tracks
+       the active theme (light/dark, brand colour, body font) and reads as one
+       piece of chrome with the Vitepress nav below it — rather than a stacked
+       second header with its own colour and typography. */
+    html:has(.VPNavBar) {
+        --primary-bg: var(--vp-c-bg);
+        --heading-color: var(--vp-c-text-1);
+        --item-color: var(--vp-c-text-2);
+        --icon-color: var(--vp-c-text-1);
+        --hover-color: var(--vp-c-brand-1);
+        --shadow-color: var(--vp-c-divider);
+        --dropdown-hover-bg: var(--vp-c-default-soft);
+        --font-family: var(--vp-font-family-base);
+    }
+    html:has(.VPNavBar) .ext-navigation {
+        box-shadow: none;
+        border-bottom: 1px solid var(--vp-c-divider);
+    }
+    /* End of DocumenterVitepress Tweaks */
+
+    /* Color and Font Variables */
+    :root {
+        --heading-color: #6c757d;
+        --item-color: rgb(165, 165, 165);
+        --primary-bg: white;
+        --hover-color: #8faad2;
+        --deprecated-bg: #ff4d4d;
+        --deprecated-text: white;
+        --icon-color: #6c757d;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --dropdown-hover-bg: #e9ecef;
+        
+        /* Typography */
+        --font-family: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+        --nav-link-font-size: 1.0625rem;
+        --turing-title-font-size: 21.25px;
+        --icon-font-size: 1.25rem;
+        --dropdown-arrow-font-size: 0.6875rem;
+        --badge-font-size: 0.75rem;
+
+        /* Sizing and Spacing */
+        --navbar-height: 3.75rem;
+        --logo-height: 31px;
+        --logo-width: auto;
+        --logo-padding-top: 7px;
+        --logo-margin-left: 0.8rem;
+        --title-margin-left: 0.4px;
+        --title-nav-spacing: 1.1rem;
+        --nav-item-margin-left: 1.3rem;
+        --icon-margin-left: 1rem;
+        --dropdown-padding: 1.875rem;
+        --dropdown-item-width: 12.5rem;
+        --dropdown-subitem-width: 15.625rem;
+        --dropdown-subitem-padding: 0.125rem 0.625rem;
+    }
+
+    /* Dark Theme Variable Overrides */
+    html.theme--documenter-dark {
+        --heading-color: #e0e0e0;
+        --item-color: #bdbdbd;
+        --primary-bg: #1f2424;
+        --hover-color: #ffffff;
+        --icon-color: #e0e0e0;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #424242;
+    }
+
+    /* Catppuccin Theme Overrides */
+    html.theme--catppuccin-latte {
+        --heading-color: #4c4f69;
+        --primary-bg: #eff1f5;
+        --icon-color: #4c4f69;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --dropdown-hover-bg: #e6e9ef;
+    }
+    html.theme--catppuccin-frappe {
+        --heading-color: #c6d0f5;
+        --primary-bg: #303446;
+        --icon-color: #c6d0f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #51576d;
+    }
+    html.theme--catppuccin-macchiato {
+        --heading-color: #cad3f5;
+        --primary-bg: #24273a;
+        --icon-color: #cad3f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #494d64;
+    }
+    html.theme--catppuccin-mocha {
+        --heading-color: #cad3f5;
+        --primary-bg: #1e1e2e;
+        --icon-color: #cad3f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #45475a;
+    }
+
+
+    /* Main Navigation Bar */
+    .ext-navigation {
+        font-family: var(--font-family);
+        position: fixed;
+        height: var(--navbar-height);
+        top: 0;
+        width: 100%;
+        background-color: var(--primary-bg);
+        z-index: 1000;
+        box-shadow: 0 2px 4px var(--shadow-color);
+        display: flex;
+        align-items: center;
+        padding: 0 1.0625rem;
+        transition: transform 0.3s, background-color 0.3s;
+    }
+
+    nav.ext-navigation .ext-navbar-logo {
+        margin-left: var(--logo-margin-left);
+        height: auto;
+        max-height: var(--logo-height);
+        width: auto;
+        padding-top: var(--logo-padding-top);
+    }
+    
+    /* Theme-aware logo text color */
+    .ext-navbar-logo .logo-text {
+        fill: var(--heading-color);
+    }
+    
+    .ext-navbar-title {
+        color: var(--heading-color) !important;
+        font-size: var(--turing-title-font-size) !important;
+        margin-left: var(--title-margin-left);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .ext-navbar-title:hover {
+        color: var(--hover-color) !important;
+    }
+
+    .ext-nav-links {
+        display: flex;
+        align-items: center;
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        flex-grow: 1;
+        margin-left: var(--title-nav-spacing);
+    }
+
+    .ext-nav-links li:first-child {
+        margin-left: 0 !important;
+    }
+
+    .ext-nav-links li {
+        margin-left: var(--nav-item-margin-left) !important;
+    }
+
+    .ext-nav-link {
+        color: var(--heading-color) !important;
+        text-decoration: none;
+        font-size: var(--nav-link-font-size) !important;
+        transition: color 0.2s ease;
+        cursor: pointer;
+    }
+
+    .ext-nav-link:hover,
+    .ext-navbar-item-single a:hover,
+    .ext-navbar-icons a:hover {
+        color: var(--hover-color) !important;
+    }
+
+    .ext-navbar-item-single a {
+        color: var(--heading-color) !important;
+    }
+    
+    .ext-navbar-icons {
+        display: flex;
+        align-items: center;
+    }
+
+    .ext-navbar-icons a {
+        color: var(--icon-color) !important;
+        font-size: var(--icon-font-size) !important;
+        transition: color 0.2s ease;
+        margin-left: var(--icon-margin-left);
+    }
+
+    .ext-menu-toggle {
+        display: none;
+        font-size: 1.5rem;
+        color: var(--heading-color);
+        cursor: pointer;
+    }
+
+    .ext-dropdown {
+        display: none;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        padding: var(--dropdown-padding);
+        position: absolute;
+        top: var(--navbar-height);
+        width: 100%;
+        left: 0;
+        background-color: var(--primary-bg);
+        line-height: 1.875rem;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out, background-color 0.3s;
+        transform: translateY(-0.625rem);
+        box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    #library-handler::after {
+        content: "▼";
+        font-size: var(--dropdown-arrow-font-size);
+        margin-left: 0.3125rem;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    #library-handler.open::after {
+        content: "▲";
+    }
+
+    .ext-dropdown.show {
+        display: grid;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .ext-dropdown ul {
+        width: var(--dropdown-item-width);
+        margin-bottom: 1.25rem;
+    }
+
+    .ext-dropdown ul li {
+        text-align: left;
+        display: flex;
+        align-items: center;
+    }
+
+    .ext-dropdown ul a li {
+        color: var(--item-color);
+        width: var(--dropdown-subitem-width);
+        border-radius: 3px;
+        padding: var(--dropdown-subitem-padding);
+        transition: background-color 0.2s ease;
+    }
+
+    .ext-dropdown ul a li:hover {
+        background-color: var(--dropdown-hover-bg);
+    }
+
+    .ext-dropdown-item-heading {
+        color: var(--heading-color);
+        text-align: center;
+    }
+
+    .deprecated-badge {
+        background-color: var(--deprecated-bg);
+        color: var(--deprecated-text);
+        font-size: var(--badge-font-size);
+        padding: .1rem;
+        border-radius: 3px;
+        margin-left: 0.5rem;
+        line-height: 1;
+    }
+
+    @media (max-width: 966px) {
+        .ext-dropdown {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ext-nav-links {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background-color: var(--primary-bg);
+            position: absolute;
+            top: var(--navbar-height);
+            left: 0;
+            padding: 0.625rem 0;
+            height: auto;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            margin-left: 0;
+        }
+
+        .ext-nav-links.show {
+            display: flex;
+        }
+
+        .ext-nav-links li {
+            margin: 0.625rem 0 !important;
+            text-align: center;
+        }
+        
+        .ext-menu-toggle {
+            display: block;
+            margin-left: auto;
+        }
+
+        .ext-navigation.hide {
+            transform: translateY(calc(-1 * var(--navbar-height)));
+        }
+
+        .ext-dropdown {
+            position: static;
+            display: block;
+            opacity: 1;
+            transform: none;
+            box-shadow: none;
+            grid-template-columns: 1fr;
+            padding: 0.625rem;
+            text-align: center;
+        }
+
+        .ext-dropdown ul {
+            width: auto;
+            display: inline-block;
+            margin: 0 auto 0.3125rem;
+            text-align: left;
+        }
+    }
+</style>
+<nav class="ext-navigation">
+    <a title="TuringLang" href="https://turinglang.org/">
+        <svg width="4333" height="1145" viewBox="0 0 4333 1145" fill="none" xmlns="http://www.w3.org/2000/svg" class="ext-navbar-logo">
+            <path class="logo-text" d="M0.44603 193.181V66.9868H663.471V193.181H406.62V898H257.297V193.181H0.44603ZM1097.24 635.874V274.74H1244.13V898H1101.7V787.225H1095.21C1081.14 822.121 1058.01 850.66 1025.82 872.842C993.902 895.024 954.542 906.115 907.744 906.115C866.896 906.115 830.783 897.053 799.403 878.929C768.295 860.534 743.948 833.889 726.365 798.993C708.782 763.826 699.99 721.356 699.99 671.581V274.74H846.878V648.858C846.878 688.353 857.699 719.733 879.34 742.997C900.981 766.261 929.385 777.893 964.551 777.893C986.192 777.893 1007.16 772.618 1027.45 762.068C1047.73 751.518 1064.37 735.828 1077.35 714.999C1090.61 693.899 1097.24 667.524 1097.24 635.874ZM1395.17 898V274.74H1537.6V378.617H1544.09C1555.45 342.639 1574.93 314.911 1602.52 295.434C1630.38 275.687 1662.17 265.813 1697.88 265.813C1705.99 265.813 1715.05 266.219 1725.06 267.031C1735.34 267.572 1743.86 268.518 1750.63 269.871V404.992C1744.4 402.828 1734.53 400.934 1721 399.311C1707.75 397.417 1694.9 396.471 1682.46 396.471C1655.68 396.471 1631.6 402.287 1610.23 413.919C1589.13 425.28 1572.49 441.105 1560.32 461.393C1548.15 481.682 1542.06 505.081 1542.06 531.591V898H1395.17ZM1848.21 898V274.74H1995.1V898H1848.21ZM1922.06 186.283C1898.8 186.283 1878.78 178.573 1862.01 163.154C1845.24 147.464 1836.85 128.664 1836.85 106.752C1836.85 84.5701 1845.24 65.7695 1862.01 50.3503C1878.78 34.6606 1898.8 26.8158 1922.06 26.8158C1945.6 26.8158 1965.61 34.6606 1982.12 50.3503C1998.89 65.7695 2007.27 84.5701 2007.27 106.752C2007.27 128.664 1998.89 147.464 1982.12 163.154C1965.61 178.573 1945.6 186.283 1922.06 186.283ZM2293.04 532.809V898H2146.15V274.74H2286.54V380.646H2293.85C2308.18 345.75 2331.04 318.022 2362.42 297.463C2394.07 276.904 2433.16 266.625 2479.69 266.625C2522.7 266.625 2560.17 275.822 2592.09 294.217C2624.28 312.612 2649.17 339.257 2666.75 374.153C2684.6 409.049 2693.39 451.385 2693.12 501.159V898H2546.24V523.882C2546.24 482.223 2535.41 449.626 2513.77 426.092C2492.4 402.557 2462.78 390.79 2424.91 390.79C2399.21 390.79 2376.35 396.471 2356.34 407.832C2336.59 418.923 2321.03 435.019 2309.67 456.119C2298.58 477.218 2293.04 502.782 2293.04 532.809ZM3113.5 1144.71C3060.75 1144.71 3015.44 1137.54 2977.57 1123.2C2939.7 1109.13 2909.26 1090.2 2886.27 1066.39C2863.28 1042.59 2847.32 1016.21 2838.39 987.269L2970.67 955.213C2976.62 967.386 2985.28 979.424 2996.64 991.327C3008 1003.5 3023.28 1013.51 3042.49 1021.35C3061.97 1029.47 3086.45 1033.53 3115.93 1033.53C3157.59 1033.53 3192.08 1023.38 3219.4 1003.09C3246.73 983.076 3260.39 950.074 3260.39 904.087V786.008H3253.08C3245.51 801.157 3234.42 816.711 3219.81 832.671C3205.47 848.632 3186.4 862.022 3162.6 872.842C3139.06 883.663 3109.44 889.073 3073.73 889.073C3025.85 889.073 2982.44 877.847 2943.48 855.394C2904.8 832.671 2873.96 798.857 2850.97 753.952C2828.24 708.777 2816.88 652.24 2816.88 584.341C2816.88 515.902 2828.24 458.147 2850.97 411.078C2873.96 363.739 2904.93 327.896 2943.89 303.55C2982.84 278.933 3026.26 266.625 3074.14 266.625C3110.66 266.625 3140.69 272.847 3164.22 285.29C3188.03 297.463 3206.96 312.206 3221.03 329.519C3235.09 346.561 3245.78 362.657 3253.08 377.805H3261.2V274.74H3406.06V908.144C3406.06 961.435 3393.34 1005.53 3367.92 1040.42C3342.49 1075.32 3307.73 1101.43 3263.63 1118.74C3219.54 1136.05 3169.5 1144.71 3113.5 1144.71ZM3114.72 773.835C3145.83 773.835 3172.34 766.261 3194.25 751.112C3216.16 735.963 3232.79 714.187 3244.16 685.783C3255.52 657.379 3261.2 623.295 3261.2 583.53C3261.2 544.305 3255.52 509.95 3244.16 480.465C3233.07 450.979 3216.56 428.12 3194.65 411.89C3173.01 395.389 3146.37 387.138 3114.72 387.138C3081.98 387.138 3054.66 395.659 3032.75 412.701C3010.84 429.744 2994.34 453.143 2983.25 482.899C2972.16 512.385 2966.61 545.929 2966.61 583.53C2966.61 621.672 2972.16 655.08 2983.25 683.754C2994.61 712.158 3011.25 734.34 3033.16 750.3C3055.34 765.99 3082.53 773.835 3114.72 773.835ZM3647.08 906.927C3622.47 906.927 3601.37 898.271 3583.78 880.958C3566.2 863.645 3557.54 842.545 3557.82 817.658C3557.54 793.312 3566.2 772.482 3583.78 755.17C3601.37 737.857 3622.47 729.2 3647.08 729.2C3670.89 729.2 3691.58 737.857 3709.17 755.17C3727.02 772.482 3736.08 793.312 3736.35 817.658C3736.08 834.159 3731.75 849.173 3723.37 862.698C3715.25 876.224 3704.43 887.044 3690.91 895.16C3677.65 903.004 3663.04 906.927 3647.08 906.927ZM3888.01 274.74H4034.9V933.708C4034.9 978.613 4026.38 1015.67 4009.33 1044.89C3992.29 1074.1 3967.67 1095.88 3935.48 1110.22C3903.29 1124.55 3864.2 1131.72 3818.22 1131.72C3812.81 1131.72 3807.8 1131.59 3803.2 1131.32C3798.6 1131.32 3793.6 1131.18 3788.19 1130.91V1011.21C3792.25 1011.48 3795.9 1011.62 3799.15 1011.62C3802.39 1011.89 3805.77 1012.02 3809.29 1012.02C3837.42 1012.02 3857.58 1005.12 3869.75 991.327C3881.92 977.801 3888.01 957.918 3888.01 931.679V274.74ZM3961.05 186.283C3937.51 186.283 3917.36 178.573 3900.59 163.154C3884.09 147.464 3875.84 128.664 3875.84 106.752C3875.84 84.5701 3884.09 65.7695 3900.59 50.3503C3917.36 34.6606 3937.51 26.8158 3961.05 26.8158C3984.31 26.8158 4004.19 34.6606 4020.7 50.3503C4037.47 65.7695 4045.85 84.5701 4045.85 106.752C4045.85 128.664 4037.47 147.464 4020.7 163.154C4004.19 178.573 3984.31 186.283 3961.05 186.283ZM4332.83 66.9868V898H4185.94V66.9868H4332.83Z" fill="currentColor"/>
+            <path d="M4076 108.5C4076 168.424 4027.42 217 3967.5 217C3907.58 217 3859 168.424 3859 108.5C3859 48.5762 3907.58 0 3967.5 0C4027.42 0 4076 48.5762 4076 108.5Z" fill="#389725"/>
+            <path d="M3755 814.5C3755 874.424 3706.42 923 3646.5 923C3586.58 923 3538 874.424 3538 814.5C3538 754.576 3586.58 706 3646.5 706C3706.42 706 3755 754.576 3755 814.5Z" fill="#9457B1"/>
+            <path d="M2030 108.5C2030 168.424 1981.42 217 1921.5 217C1861.58 217 1813 168.424 1813 108.5C1813 48.5762 1861.58 0 1921.5 0C1981.42 0 2030 48.5762 2030 108.5Z" fill="#CA3B33"/>
+        </svg>
+    </a>
+    <!-- <a class="ext-navbar-title" href="https://turinglang.org/">Turing.jl</a> -->
+    
+    <ul class="ext-nav-links">
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/getting-started/">Get Started</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/tutorials/">Tutorials</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/faq/">FAQ</a></li>
+        <li>
+            <p class="ext-nav-link" id="library-handler">Libraries</p>
+            <div class="ext-dropdown" id="ext-dropdown-items">
+                <ul>
+                    <li class="ext-dropdown-item-heading">Modelling Languages</li>
+                    <a href="https://turinglang.org/DynamicPPL.jl/"><li>DynamicPPL</li></a>
+                    <a href="https://turinglang.org/JuliaBUGS.jl/"><li>JuliaBUGS</li></a>
+                    <a href="https://turinglang.org/TuringGLM.jl/"><li>TuringGLM</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">MCMC</li>
+                    <a href="https://turinglang.org/AdvancedHMC.jl/"><li>AdvancedHMC</li></a>
+                    <a href="https://turinglang.org/AbstractMCMC.jl/"><li>AbstractMCMC</li></a>
+                    <a href="https://github.com/theogf/ThermodynamicIntegration.jl"><li>ThermodynamicIntegration</li></a>
+                    <a href="https://turinglang.org/AdvancedPS.jl/"><li>AdvancedPS</li></a>
+                    <a href="https://turinglang.org/SliceSampling.jl/"><li>SliceSampling</li></a>
+                    <a href="https://turinglang.org/EllipticalSliceSampling.jl/"><li>EllipticalSliceSampling</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">Diagnostics</li>
+                    <a href="https://turinglang.org/MCMCChains.jl/"><li>MCMCChains</li></a>
+                    <a href="https://turinglang.org/MCMCDiagnosticTools.jl/"><li>MCMCDiagnosticTools</li></a>
+                    <a href="https://chalk-lab.github.io/ParetoSmooth.jl/"><li>ParetoSmooth</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">Gaussian Processes</li>
+                    <a href="https://juliagaussianprocesses.github.io/AbstractGPs.jl/"><li>AbstractGPs</li></a>
+                    <a href="https://juliagaussianprocesses.github.io/KernelFunctions.jl/"><li>KernelFunctions</li></a>
+                    <a href="https://juliagaussianprocesses.github.io/ApproximateGPs.jl/"><li>ApproximateGPs</li></a>
+                </ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/Bijectors.jl/">Bijectors</a></li></ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/TuringCallbacks.jl/">TuringCallbacks</a></li></ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/Deprecated/TuringBenchmarking/">TuringBenchmarking</a><span class="deprecated-badge">Deprecated</span></li></ul>
+            </div>
+        </li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/news/">News</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/team/">Team</a></li>
+    </ul>
+
+    <div class="ext-navbar-icons">
+        <a href="https://x.com/TuringLang" aria-label="Turing on X"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="https://discourse.julialang.org/c/domain/probprog/48" aria-label="Turing on Discourse"><i class="fa-brands fa-discourse"></i></a>
+        <a href="https://julialang.slack.com/archives/CCYDC34A0" aria-label="Turing on Slack"><i class="fa-brands fa-slack"></i></a>
+        <a href="https://github.com/TuringLang/" aria-label="Turing.jl on GitHub"><i class="fa-brands fa-github"></i></a>
+    </div>
+
+    <span class="ext-menu-toggle"><i class="fa-solid fa-bars"></i></span>
+</nav>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const menuToggle = document.querySelector(".ext-menu-toggle");
+        const navLinks = document.querySelector(".ext-nav-links");
+        const nav = document.querySelector(".ext-navigation");
+        const libraryHandler = document.getElementById("library-handler");
+        const dropdownContainer = document.getElementById("ext-dropdown-items");
+        let lastScrollY = window.scrollY;
+
+        function closeDropdown() {
+            if (dropdownContainer.classList.contains("show")) {
+                libraryHandler.classList.remove("open");
+                dropdownContainer.classList.remove("show");
+                setTimeout(() => {
+                    if (!dropdownContainer.classList.contains("show")) {
+                        dropdownContainer.style.display = "none";
+                    }
+                }, 300);
+            }
+        }
+
+        function openDropdown() {
+            dropdownContainer.style.display = "grid";
+            libraryHandler.classList.add("open");
+            setTimeout(() => {
+                dropdownContainer.classList.add("show");
+            }, 10);
+        }
+
+        function setAppropriateHeight() {
+            if (window.innerWidth <= 768) {
+                const viewportHeight = window.innerHeight;
+                const navHeight = nav.offsetHeight;
+                navLinks.style.maxHeight = `${viewportHeight - navHeight}px`;
+                navLinks.style.overflowY = "auto";
+            } else {
+                navLinks.style.maxHeight = "";
+                navLinks.style.overflowY = "";
+            }
+        }
+
+        menuToggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+            navLinks.classList.toggle("show");
+            if (navLinks.classList.contains("show")) {
+                setAppropriateHeight();
+                closeDropdown();
+                dropdownContainer.style.display = "none";
+            }
+        });
+
+        libraryHandler.addEventListener("click", (event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            if (dropdownContainer.classList.contains("show")) {
+                closeDropdown();
+            } else {
+                openDropdown();
+            }
+            setAppropriateHeight();
+        });
+
+        // Close all menus if a click is registered outside the navigation bar.
+        document.addEventListener("click", (event) => {
+            if (!nav.contains(event.target)) {
+                navLinks.classList.remove("show");
+                closeDropdown();
+            }
+        });
+
+        // Hide navigation bar on scroll down in mobile view.
+        window.addEventListener("scroll", () => {
+            if (window.innerWidth <= 768) {
+                if (window.scrollY > lastScrollY && window.scrollY > nav.offsetHeight){
+                    nav.classList.add("hide");
+                } else {
+                    nav.classList.remove("hide");
+                }
+                lastScrollY = window.scrollY;
+            }
+        });
+
+        window.addEventListener("resize", setAppropriateHeight);
+    });
+</script>
+<!-- NAVBAR END -->
+
+
+<div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">Turing</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li><a class="tocitem" href="../getting-started/">Getting Started</a></li><li class="is-active"><a class="tocitem" href>Core Functionality</a><ul class="internal"><li><a class="tocitem" href="#Basics"><span>Basics</span></a></li><li><a class="tocitem" href="#Beyond-the-Basics"><span>Beyond the Basics</span></a></li></ul></li><li><span class="tocitem">User Guide</span><ul><li><a class="tocitem" href="../usage/automatic-differentiation/">Automatic Differentiation</a></li><li><a class="tocitem" href="../usage/sampling-options/">MCMC Sampling Options</a></li><li><a class="tocitem" href="../usage/submodels/">Submodels</a></li><li><a class="tocitem" href="../usage/custom-distribution/">Custom Distributions</a></li><li><a class="tocitem" href="../usage/probability-interface/">Querying Model Probabilities</a></li><li><a class="tocitem" href="../usage/modifying-logprob/">Modifying the Log Probability</a></li><li><a class="tocitem" href="../usage/external-likelihoods/">External Likelihoods</a></li><li><a class="tocitem" href="../usage/tracking-extra-quantities/">Tracking Extra Quantities</a></li><li><a class="tocitem" href="../usage/predictive-distributions/">Predictive Distributions</a></li><li><a class="tocitem" href="../usage/mode-estimation/">Mode Estimation</a></li><li><a class="tocitem" href="../usage/threadsafe-evaluation/">Threadsafe Evaluation</a></li><li><a class="tocitem" href="../usage/performance-tips/">Performance Tips</a></li><li><a class="tocitem" href="../usage/sampler-visualisation/">Sampler Visualization</a></li><li><a class="tocitem" href="../usage/dynamichmc/">Using DynamicHMC</a></li><li><a class="tocitem" href="../usage/varnamedtuple/">VarNamedTuple</a></li><li><a class="tocitem" href="../usage/vectorisation/">Vectorisation of Turing models</a></li><li><a class="tocitem" href="../usage/external-samplers/">Using External Samplers</a></li><li><a class="tocitem" href="../usage/debugging/">Debugging Models</a></li><li><a class="tocitem" href="../usage/troubleshooting/">Troubleshooting</a></li></ul></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../tutorials/coin-flipping/">Introduction: Coin Flipping</a></li><li><a class="tocitem" href="../tutorials/gaussian-mixture-models/">Gaussian Mixture Models</a></li><li><a class="tocitem" href="../tutorials/bayesian-logistic-regression/">Bayesian Logistic Regression</a></li><li><a class="tocitem" href="../tutorials/bayesian-neural-networks/">Bayesian Neural Networks</a></li><li><a class="tocitem" href="../tutorials/hidden-markov-models/">Hidden Markov Models</a></li><li><a class="tocitem" href="../tutorials/bayesian-linear-regression/">Bayesian Linear Regression</a></li><li><a class="tocitem" href="../tutorials/infinite-mixture-models/">Infinite Mixture Models</a></li><li><a class="tocitem" href="../tutorials/bayesian-poisson-regression/">Bayesian Poisson Regression</a></li><li><a class="tocitem" href="../tutorials/multinomial-logistic-regression/">Multinomial Logistic Regression</a></li><li><a class="tocitem" href="../tutorials/variational-inference/">Variational Inference</a></li><li><a class="tocitem" href="../tutorials/bayesian-differential-equations/">Bayesian Differential Equations</a></li><li><a class="tocitem" href="../tutorials/probabilistic-pca/">Probabilistic PCA</a></li><li><a class="tocitem" href="../tutorials/bayesian-time-series-analysis/">Bayesian Time Series Analysis</a></li><li><a class="tocitem" href="../tutorials/gaussian-processes-introduction/">Gaussian Processes: Introduction</a></li><li><a class="tocitem" href="../tutorials/gaussian-process-latent-variable-models/">Gaussian Process Latent Variable Models</a></li></ul></li><li><span class="tocitem">Contributing</span><ul><li><a class="tocitem" href="../contributing/start-contributing/">Start Contributing</a></li><li><a class="tocitem" href="../contributing/documentation/">Documentation</a></li><li><a class="tocitem" href="../contributing/tests/">Tests</a></li><li><a class="tocitem" href="../contributing/code-formatting/">Code Formatting</a></li><li><a class="tocitem" href="../contributing/pull-requests/">Pull Requests, Versions, and Releases</a></li><li><a class="tocitem" href="../contributing/core-developers/">For Core Developers</a></li></ul></li><li><span class="tocitem">Developers</span><ul><li><input class="collapse-toggle" id="menuitem-7-1" type="checkbox"/><label class="tocitem" for="menuitem-7-1"><span class="docs-label">DynamicPPL Contexts</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../developers/contexts/submodel-condition/">Conditioning and fixing in submodels</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-7-2" type="checkbox"/><label class="tocitem" for="menuitem-7-2"><span class="docs-label">Variable Transformations</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../developers/transforms/distributions/">Distributions and the Jacobian</a></li><li><a class="tocitem" href="../developers/transforms/bijectors/">Bijectors in MCMC</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-7-3" type="checkbox"/><label class="tocitem" for="menuitem-7-3"><span class="docs-label">Inference in Detail</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../developers/inference/variational-inference/">Variational Inference</a></li><li><a class="tocitem" href="../developers/inference/implementing-samplers/">Implementing Samplers</a></li></ul></li></ul></li><li><a class="tocitem" href="../faq/">Frequently Asked Questions</a></li><li><a class="tocitem" href="../api/">API</a></li><li><span class="tocitem">Submodule APIs</span><ul><li><a class="tocitem" href="../api/Inference/">Inference</a></li><li><a class="tocitem" href="../api/Optimisation/">Optimisation</a></li><li><a class="tocitem" href="../api/Variational/">Variational </a></li><li><a class="tocitem" href="../api/RandomMeasures/">Random measures</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Core Functionality</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Core Functionality</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/shravanngoswamii/Turing.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/shravanngoswamii/Turing.jl/blob/main/docs/src/core-functionality/index.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Core-Functionality"><a class="docs-heading-anchor" href="#Core-Functionality">Core Functionality</a><a id="Core-Functionality-1"></a><a class="docs-heading-anchor-permalink" href="#Core-Functionality" title="Permalink"></a></h1><p>This article provides an overview of the core functionality in Turing.jl, which are likely to be used across a wide range of models.</p><h2 id="Basics"><a class="docs-heading-anchor" href="#Basics">Basics</a><a id="Basics-1"></a><a class="docs-heading-anchor-permalink" href="#Basics" title="Permalink"></a></h2><h3 id="Introduction"><a class="docs-heading-anchor" href="#Introduction">Introduction</a><a id="Introduction-1"></a><a class="docs-heading-anchor-permalink" href="#Introduction" title="Permalink"></a></h3><p>A probabilistic program is a Julia function wrapped in a <code>@model</code> macro. In this function, arbitrary Julia code can be used, but to ensure correctness of inference it should not have external effects or modify global state.</p><p>To specify distributions of random variables, Turing models use <code>~</code> notation: <code>x ~ distr</code> where <code>x</code> is an identifier. This resembles the notation used in statistical models. For example, the model:</p><p class="math-container">\[\begin{align}
+a &amp;\sim \text{Normal}(0, 1) \\
+x &amp;\sim \text{Normal}(a, 1)
+\end{align}\]</p><p>is written in Turing as:</p><pre><code class="language-julia hljs">using Turing
+
+@model function mymodel()
+    a ~ Normal(0, 1)
+    x ~ Normal(a, 1)
+end</code></pre><h3 id="Tilde-statements"><a class="docs-heading-anchor" href="#Tilde-statements">Tilde-statements</a><a id="Tilde-statements-1"></a><a class="docs-heading-anchor-permalink" href="#Tilde-statements" title="Permalink"></a></h3><p>Indexing and field access is supported, so that <code>x[i] ~ distr</code> and <code>x.field ~ distr</code> are valid statements. However, in these cases, <code>x</code> must be defined in the scope of the model function. <code>distr</code> is typically either a distribution from Distributions.jl (see <a href="../usage/custom-distribution/">this page</a> for implementing custom distributions), or another Turing model wrapped in <code>to_submodel()</code> (see <a href="../usage/submodels/">this page</a> for submodels).</p><p>There are two classes of tilde-statements: <em>observe</em> statements, where the left-hand side contains an observed value, and <em>assume</em> statements, where the left-hand side is not observed. These respectively correspond to likelihood and prior terms.</p><p>It is easier to start by explaining when a variable is treated as an observed value. This can happen in one of two ways:</p><ul><li>The variable is passed as one of the arguments to the model function; or</li><li>The value of the variable in the model is explicitly conditioned or fixed.</li></ul><div class="admonition is-warning" id="Warning-479ccc1053e41db7"><header class="admonition-header">Warning<a class="admonition-anchor" href="#Warning-479ccc1053e41db7" title="Permalink"></a></header><div class="admonition-body"><p>Note that it is not enough for the variable to be defined in the current scope. For example, in</p><pre><code class="language-julia hljs">@model function mymodel(x)
+    y = x + 1
+    y ~ Normal(0, 1)
+end</code></pre><p><code>y</code> is not treated as an observed value.</p></div></div><p>In such a case, <code>x</code> is considered to be an observed value, assumed to have been drawn from the distribution <code>distr</code>. The likelihood (if needed) is computed using <code>loglikelihood(distr, x)</code>.</p><p>On the other hand, if neither of the above are true, then this is treated as an assume-statement: inside the probabilistic program, this samples a new variable called <code>x</code>, distributed according to <code>distr</code>, and places it in the current scope.</p><h3 id="Simple-Gaussian-Demo"><a class="docs-heading-anchor" href="#Simple-Gaussian-Demo">Simple Gaussian Demo</a><a id="Simple-Gaussian-Demo-1"></a><a class="docs-heading-anchor-permalink" href="#Simple-Gaussian-Demo" title="Permalink"></a></h3><p>Below is a simple Gaussian demo illustrating the basic usage of Turing.jl.</p><pre><code class="language-julia hljs"># Import packages.
+using Turing
+using StatsPlots
+
+# Define a simple Normal model with unknown mean and variance.
+@model function gdemo(x, y)
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+    x ~ Normal(m, sqrt(s²))
+    return y ~ Normal(m, sqrt(s²))
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">gdemo (generic function with 2 methods)</code></pre><p>In Turing.jl, MCMC sampling is performed using the <code>sample()</code> function, which (at its most basic) takes a model, a sampler, and the number of samples to draw.</p><p>For this model, the prior expectation of <code>s²</code> is <code>mean(InverseGamma(2, 3)) = 3/(2 - 1) = 3</code>, and the prior expectation of <code>m</code> is 0. We can check this using the <code>Prior</code> sampler:</p><pre><code class="language-julia hljs">using Random
+Random.seed!(468)
+setprogress!(false)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">[ Info: progress logging is disabled globally</code></pre><pre><code class="language-julia hljs">p1 = sample(gdemo(missing, missing), Prior(), 100000)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (100000 iterations, 1 chain)</span><span class="sgr90"> ─────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:100000</span>                                                           <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (4)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s², m, x, y                                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (3)</span>                                                                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  logprior, loglikelihood, logjoint                                  <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p>To perform inference, we simply need to specify the sampling algorithm we want to use.</p><pre><code class="language-julia hljs">#  Run sampler, collect results.
+c1 = sample(gdemo(1.5, 2), SMC(), 1000)
+c2 = sample(gdemo(1.5, 2), PG(10), 1000)
+c3 = sample(gdemo(1.5, 2), HMC(0.1, 5), 1000)
+c4 = sample(gdemo(1.5, 2), Gibbs(:m =&gt; PG(10), :s² =&gt; HMC(0.1, 5)), 1000)
+c5 = sample(gdemo(1.5, 2), NUTS(0.65), 1000)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 501:1500</span>                                                           <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (2)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s², m                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (14)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Int64  </span>  n_steps, tree_depth                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Bool   </span>  is_accept, numerical_error                                         <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  acceptance_rate, log_density, hamiltonian_energy                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>           hamiltonian_energy_error, max_hamiltonian_energy_error, step_size  <span class="sgr90">│</span>
+<span class="sgr90">│</span>           nom_step_size, logprior, loglikelihood, logjoint                   <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p>The arguments for each sampler are:</p><ul><li>SMC: resampling scheme (optional). The number of samples requested from <code>sample</code> is the number of particles in the single sweep.</li><li>PG: number of particles, resampling scheme (optional).</li><li>HMC: leapfrog step size, leapfrog step numbers.</li><li>MH: propose from the prior if <code>MH()</code>, or from a Gaussian random walk if <code>MH(cov)</code> over the unconstrained parameter vector, as in <code>MH(0.1 * I(2))</code>.</li><li>Gibbs: pairs of variable names and the component sampler for each.</li><li>NUTS: number of adaptation steps (optional), target accept ratio.</li></ul><p>More information about each sampler can be found in <a href="https://turinglang.org/Turing.jl">Turing.jl&#39;s API docs</a>.</p><p>FlexiChains.jl provides plotting tools for the <code>VNChain</code> objects returned by a <code>sample</code> function. For more information about FlexiChains and its plotting capabilities, please see the <a href="https://juliabayes.org/FlexiChains.jl/stable/">FlexiChains.jl documentation</a>.</p><pre><code class="language-julia hljs">using FlexiChains
+
+# Summarise results
+summarystats(c3)
+
+# Plot results
+plot(c3)
+savefig(&quot;gdemo-plot.png&quot;)</code></pre><h3 id="Conditioning-on-data"><a class="docs-heading-anchor" href="#Conditioning-on-data">Conditioning on data</a><a id="Conditioning-on-data-1"></a><a class="docs-heading-anchor-permalink" href="#Conditioning-on-data" title="Permalink"></a></h3><p>Using this syntax, a probabilistic model is defined in Turing. The model function generated by Turing can then be used to condition the model on data. Subsequently, the <code>sample</code> function can be used to generate samples from the posterior distribution.</p><p>In the following example, the defined model is conditioned to the data (<code>arg_1 = 1</code>, <code>arg_2 = 2</code>) by passing the arguments <code>1</code> and <code>2</code> to the model function.</p><pre><code class="language-julia hljs">@model function model_name(arg_1, arg_2)
+    arg_1 ~ ...
+    arg_2 ~ ...
+end</code></pre><p>The conditioned model can then be passed onto the sample function to run posterior inference.</p><pre><code class="language-julia hljs">model = model_name(1, 2)
+chn = sample(model, HMC(0.5, 20), 1000) # Sample with HMC.</code></pre><p>Alternatively, one can also use the conditioning operator <code>|</code> to condition the model on data. In this case, the model does not need to be defined with <code>arg_1</code> and <code>arg_2</code> as parameters.</p><pre><code class="language-julia hljs">@model function model_name()
+    arg_1 ~ ...
+    arg_2 ~ ...
+end
+
+# Condition the model on data.
+model = model_name() | (arg_1 = 1, arg_2 = 2) </code></pre><h3 id="Analysing-MCMC-chains"><a class="docs-heading-anchor" href="#Analysing-MCMC-chains">Analysing MCMC chains</a><a id="Analysing-MCMC-chains-1"></a><a class="docs-heading-anchor-permalink" href="#Analysing-MCMC-chains" title="Permalink"></a></h3><p>The returned chain contains samples of the variables in the model.</p><pre><code class="language-julia hljs">var_1 = mean(chn[@varname(var_1)]) # Taking the mean of a variable named var_1.</code></pre><p>The key should be a <code>VarName</code>, constructed with the <code>@varname</code> macro.</p><p>FlexiChains has a very powerful indexing interface, which includes the ability to index into sub-variables: please see <a href="https://juliabayes.org/FlexiChains.jl/stable/turing#Accessing-data">the FlexiChains docs</a> for more information.</p><h3 id="Tilde-statement-ordering"><a class="docs-heading-anchor" href="#Tilde-statement-ordering">Tilde-statement ordering</a><a id="Tilde-statement-ordering-1"></a><a class="docs-heading-anchor-permalink" href="#Tilde-statement-ordering" title="Permalink"></a></h3><p>Turing does not have a declarative form. Thus, the ordering of tilde-statements in a Turing model is important: random variables cannot be used until they have been first declared in a tilde-statement. For example, the following example works:</p><pre><code class="language-julia hljs"># Define a simple Normal model with unknown mean and variance.
+@model function model_function(y)
+    s ~ Poisson(1)
+    y ~ Normal(s, 1)
+    return y
+end
+
+sample(model_function(10), SMC(), 100)</code></pre><p>But if we switch the <code>s ~ Poisson(1)</code> and <code>y ~ Normal(s, 1)</code> lines, the model will no longer sample correctly:</p><pre><code class="language-julia hljs"># Define a simple Normal model with unknown mean and variance.
+@model function model_function(y)
+    y ~ Normal(s, 1)
+    s ~ Poisson(1)
+    return y
+end
+
+sample(model_function(10), SMC(), 100)</code></pre><h3 id="Sampling-Multiple-Chains"><a class="docs-heading-anchor" href="#Sampling-Multiple-Chains">Sampling Multiple Chains</a><a id="Sampling-Multiple-Chains-1"></a><a class="docs-heading-anchor-permalink" href="#Sampling-Multiple-Chains" title="Permalink"></a></h3><p>Turing supports distributed and threaded parallel sampling. To do so, call <code>sample(model, sampler, parallel_type, n, n_chains)</code>, where <code>parallel_type</code> can be either <code>MCMCThreads()</code> or <code>MCMCDistributed()</code> for thread and parallel sampling, respectively.</p><p>Having multiple chains in the same object is valuable for evaluating convergence. Some diagnostic functions like <code>gelmandiag</code> require multiple chains.</p><p>If you want to sample multiple chains without using parallelism, you can use <code>MCMCSerial()</code>:</p><pre><code class="language-julia hljs"># Sample 3 chains in a serial fashion.
+chn = sample(model, sampler, MCMCSerial(), 1000, 3)</code></pre><p>The <code>chn</code> variable now contains multiple chains, as can be seen from the printout. To pull out the first chain from the <code>chn</code> object, use <code>chn[chain=1]</code>. The method is the same if you use either of the below parallel sampling methods.</p><h4 id="Multithreaded-sampling"><a class="docs-heading-anchor" href="#Multithreaded-sampling">Multithreaded sampling</a><a id="Multithreaded-sampling-1"></a><a class="docs-heading-anchor-permalink" href="#Multithreaded-sampling" title="Permalink"></a></h4><p>If you wish to perform multithreaded sampling, you can call <code>sample</code> with the following signature:</p><pre><code class="language-julia hljs"># Sample four chains using multiple threads, each with 1000 samples.
+sample(model, sampler, MCMCThreads(), 1000, 4)</code></pre><p>Be aware that Turing cannot add threads for you – you must have started your Julia instance with multiple threads to experience any kind of parallelism. See the <a href="https://docs.julialang.org/en/v1/manual/parallel-computing/#man-multithreading-1">Julia documentation</a> for details on how to achieve this.</p><h4 id="Distributed-sampling"><a class="docs-heading-anchor" href="#Distributed-sampling">Distributed sampling</a><a id="Distributed-sampling-1"></a><a class="docs-heading-anchor-permalink" href="#Distributed-sampling" title="Permalink"></a></h4><p>To perform distributed sampling (using multiple processes), you must first import <code>Distributed</code>.</p><p>Process parallel sampling can be done like so:</p><pre><code class="language-julia hljs"># Load Distributed to add processes and the @everywhere macro.
+using Distributed
+
+# Load Turing.
+using Turing
+
+# Add four processes to use for sampling.
+addprocs(4; exeflags=&quot;--project=$(Base.active_project())&quot;)
+
+# Initialise everything on all the processes.
+# Note: Make sure to do this after you&#39;ve already loaded Turing,
+#       so each process does not have to precompile.
+#       Parallel sampling may fail silently if you do not do this.
+@everywhere using Turing
+
+# Define a model on all processes.
+@everywhere @model function gdemo(x)
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+
+    for i in eachindex(x)
+        x[i] ~ Normal(m, sqrt(s²))
+    end
+end
+
+# Declare the model instance everywhere.
+@everywhere model = gdemo([1.5, 2.0])
+
+# Sample four chains using multiple processes, each with 1000 samples.
+sample(model, NUTS(), MCMCDistributed(), 1000, 4)</code></pre><h3 id="Sampling-from-an-Unconditional-Distribution-(The-Prior)"><a class="docs-heading-anchor" href="#Sampling-from-an-Unconditional-Distribution-(The-Prior)">Sampling from an Unconditional Distribution (The Prior)</a><a id="Sampling-from-an-Unconditional-Distribution-(The-Prior)-1"></a><a class="docs-heading-anchor-permalink" href="#Sampling-from-an-Unconditional-Distribution-(The-Prior)" title="Permalink"></a></h3><p>Turing allows you to sample from a declared model&#39;s prior. If you wish to draw a chain from the prior to inspect your prior distributions, you can run</p><pre><code class="language-julia hljs">chain = sample(model, Prior(), n_samples)</code></pre><p>You can also run your model (as if it were a function) from the prior distribution, by calling the model without specifying inputs or a sampler. In the below example, we specify a <code>gdemo</code> model which returns two variables, <code>x</code> and <code>y</code>. Here, including the <code>return</code> statement is necessary to retrieve the sampled <code>x</code> and <code>y</code> values.</p><pre><code class="language-julia hljs">@model function gdemo(x, y)
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+    x ~ Normal(m, sqrt(s²))
+    y ~ Normal(m, sqrt(s²))
+    return x, y
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">gdemo (generic function with 2 methods)</code></pre><p>To produce a sample from the prior distribution, we instantiate the model with <code>missing</code> inputs:</p><pre><code class="language-julia hljs"># Samples from p(x,y)
+g_prior_sample = gdemo(missing, missing)
+g_prior_sample()</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(1.0877571785855566, 0.5802878481225069)</code></pre><h3 id="Sampling-from-a-Conditional-Distribution-(The-Posterior)"><a class="docs-heading-anchor" href="#Sampling-from-a-Conditional-Distribution-(The-Posterior)">Sampling from a Conditional Distribution (The Posterior)</a><a id="Sampling-from-a-Conditional-Distribution-(The-Posterior)-1"></a><a class="docs-heading-anchor-permalink" href="#Sampling-from-a-Conditional-Distribution-(The-Posterior)" title="Permalink"></a></h3><h4 id="Treating-observations-as-random-variables"><a class="docs-heading-anchor" href="#Treating-observations-as-random-variables">Treating observations as random variables</a><a id="Treating-observations-as-random-variables-1"></a><a class="docs-heading-anchor-permalink" href="#Treating-observations-as-random-variables" title="Permalink"></a></h4><p>Inputs to the model that have a value <code>missing</code> are treated as parameters, aka random variables, to be estimated/sampled. This can be useful if you want to simulate draws for that parameter, or if you are sampling from a conditional distribution. Turing supports the following syntax:</p><pre><code class="language-julia hljs">@model function gdemo(x, ::Type{T}=Float64) where {T}
+    if x === missing
+        # Initialise `x` if missing
+        x = Vector{T}(undef, 2)
+    end
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+    for i in eachindex(x)
+        x[i] ~ Normal(m, sqrt(s²))
+    end
+end
+
+# Construct a model with x = missing
+model = gdemo(missing)
+c = sample(model, HMC(0.05, 20), 500)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (500 iterations, 1 chain)</span><span class="sgr90"> ────────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:500</span>                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (3)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64        </span>  s², m                                                      <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Vector{Float64}</span>  x <span class="sgr37">(2,)</span>                                                     <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (12)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64                </span>  logprior, loglikelihood, logjoint                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Int64}  </span>  n_steps                                            <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Bool}   </span>  is_accept, numerical_error                         <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Float64}</span>  acceptance_rate, log_density, hamiltonian_energy   <span class="sgr90">│</span>
+<span class="sgr90">│</span>                           hamiltonian_energy_error, step_size, nom_step_size <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p>Note the need to initialise <code>x</code> when missing since we are iterating over its elements later in the model. The generated values for <code>x</code> can be extracted from the <code>FlexiChain</code> object using <code>c[@varname(x)]</code>.</p><p>Turing also supports mixed <code>missing</code> and non-<code>missing</code> values in <code>x</code>, where the missing ones will be treated as random variables to be sampled while the others get treated as observations. For example:</p><pre><code class="language-julia hljs">@model function gdemo(x)
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+    for i in eachindex(x)
+        x[i] ~ Normal(m, sqrt(s²))
+    end
+end
+
+# x[1] is a parameter, but x[2] is an observation
+model = gdemo([missing, 2.4])
+c = sample(model, HMC(0.01, 5), 500)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (500 iterations, 1 chain)</span><span class="sgr90"> ────────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:500</span>                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (3)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s², m, x[1]                                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (12)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64                </span>  logprior, loglikelihood, logjoint                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Int64}  </span>  n_steps                                            <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Bool}   </span>  is_accept, numerical_error                         <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Float64}</span>  acceptance_rate, log_density, hamiltonian_energy   <span class="sgr90">│</span>
+<span class="sgr90">│</span>                           hamiltonian_energy_error, step_size, nom_step_size <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><h4 id="Default-Values"><a class="docs-heading-anchor" href="#Default-Values">Default Values</a><a id="Default-Values-1"></a><a class="docs-heading-anchor-permalink" href="#Default-Values" title="Permalink"></a></h4><p>Arguments to Turing models can have default values much like how default values work in normal Julia functions. For instance, the following will assign <code>missing</code> to <code>x</code> and treat it as a random variable. If the default value is not <code>missing</code>, <code>x</code> will be assigned that value and will be treated as an observation instead.</p><pre><code class="language-julia hljs">using Turing
+
+@model function generative(x=missing, ::Type{T}=Float64) where {T&lt;:Real}
+    if x === missing
+        # Initialise x when missing
+        x = Vector{T}(undef, 10)
+    end
+    s² ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s²))
+    for i in 1:length(x)
+        x[i] ~ Normal(m, sqrt(s²))
+    end
+    return s², m
+end
+
+m = generative()
+chain = sample(m, HMC(0.01, 5), 1000)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:1000</span>                                                             <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (3)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64        </span>  s², m                                                      <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Vector{Float64}</span>  x <span class="sgr37">(10,)</span>                                                    <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (12)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64                </span>  logprior, loglikelihood, logjoint                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Int64}  </span>  n_steps                                            <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Bool}   </span>  is_accept, numerical_error                         <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Float64}</span>  acceptance_rate, log_density, hamiltonian_energy   <span class="sgr90">│</span>
+<span class="sgr90">│</span>                           hamiltonian_energy_error, step_size, nom_step_size <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><h4 id="Access-Values-inside-Chain"><a class="docs-heading-anchor" href="#Access-Values-inside-Chain">Access Values inside Chain</a><a id="Access-Values-inside-Chain-1"></a><a class="docs-heading-anchor-permalink" href="#Access-Values-inside-Chain" title="Permalink"></a></h4><p><code>sample</code> returns a <code>FlexiChains.VNChain</code>, and its values are reached by indexing with a <code>VarName</code>. For a chain <code>c</code>:</p><ol><li><code>c[@varname(x)]</code> returns the draws of <code>x</code> as a matrix with one row per iteration and one column per chain, and <code>c[@varname(x), iter=1, chain=1]</code> picks out a single draw.</li><li><code>c[@varname(x[1])]</code> indexes into an array-valued variable, and <code>c[[@varname(x[1]), @varname(x[2])]]</code> keeps only the listed keys.</li><li><code>DataFrame(c)</code> converts the chain to a <code>DataFrame</code> through the Tables.jl interface (after <code>using DataFrames</code>), and <code>MCMCChains.Chains(c)</code> converts it to an <code>MCMCChains.Chains</code> if you need the older format.</li></ol><p>The <a href="https://juliabayes.org/FlexiChains.jl/stable/indexing">FlexiChains indexing documentation</a> describes the selectors in full.</p><h4 id="Variable-Types-and-Type-Parameters"><a class="docs-heading-anchor" href="#Variable-Types-and-Type-Parameters">Variable Types and Type Parameters</a><a id="Variable-Types-and-Type-Parameters-1"></a><a class="docs-heading-anchor-permalink" href="#Variable-Types-and-Type-Parameters" title="Permalink"></a></h4><p>The element type of a vector (or matrix) of random variables should match the <code>eltype</code> of its prior distribution, i.e., <code>&lt;: Integer</code> for discrete distributions and <code>&lt;: AbstractFloat</code> for continuous distributions.</p><p>Some automatic differentiation backends (used in conjunction with Hamiltonian samplers such as <code>HMC</code> or <code>NUTS</code>) further require that the vector&#39;s element type needs to either be:</p><ol><li><p><code>Real</code> to enable auto-differentiation through the model which uses special number types that are sub-types of <code>Real</code>. While this will let your model run, it is not recommended by default since it can lead to type instability. Instead, consider using:</p></li><li><p>Some type parameter <code>T</code> defined in the model header using the type parameter syntax, e.g. <code>function gdemo(x, ::Type{T} = Float64) where {T}</code>. This will be automatically promoted during model runtime as necessary.</p></li></ol><p>Similarly, when using a particle sampler, the Julia variable used should either be:</p><ol><li><p>An <code>Array</code>, or</p></li><li><p>An instance of some type parameter <code>T</code> defined in the model header using the type parameter syntax, e.g. <code>function gdemo(x, ::Type{T} = Vector{Float64}) where {T}</code>.</p></li></ol><h3 id="Querying-Probabilities-from-Model-or-Chain"><a class="docs-heading-anchor" href="#Querying-Probabilities-from-Model-or-Chain">Querying Probabilities from Model or Chain</a><a id="Querying-Probabilities-from-Model-or-Chain-1"></a><a class="docs-heading-anchor-permalink" href="#Querying-Probabilities-from-Model-or-Chain" title="Permalink"></a></h3><p>Turing offers three functions: <a href="https://turinglang.org/DynamicPPL.jl/dev/api/#StatsAPI.loglikelihood"><code>loglikelihood</code></a>, <a href="https://turinglang.org/DynamicPPL.jl/dev/api/#DynamicPPL.logprior"><code>logprior</code></a>, and <a href="https://turinglang.org/DynamicPPL.jl/dev/api/#DynamicPPL.logjoint"><code>logjoint</code></a> to query the log-likelihood, log-prior, and log-joint probabilities of a model, respectively.</p><p>Let&#39;s look at a simple model called <code>gdemo</code>:</p><pre><code class="language-julia hljs">@model function gdemo0()
+    s ~ InverseGamma(2, 3)
+    m ~ Normal(0, sqrt(s))
+    return x ~ Normal(m, sqrt(s))
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">gdemo0 (generic function with 2 methods)</code></pre><p>If we observe x to be 1.0, we can condition the model on this datum using the <a href="https://turinglang.org/DynamicPPL.jl/dev/api/#AbstractPPL.condition"><code>condition</code></a> syntax:</p><pre><code class="language-julia hljs">model = gdemo0() | (x=1.0,)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">DynamicPPL.Model{typeof(Main.gdemo0), (), (), (), Tuple{}, Tuple{}, DynamicPPL.CondFixContext{DynamicPPL.Condition, VarNamedTuple{(:x,), Tuple{Float64}}, DynamicPPL.DefaultContext}, false}(Main.gdemo0, NamedTuple(), NamedTuple(), CondFixContext{DynamicPPL.Condition}(VarNamedTuple(x = 1.0,), DynamicPPL.DefaultContext()))</code></pre><p>Now, let&#39;s compute the log-likelihood of the observation given specific values of the model parameters, <code>s</code> and <code>m</code>:</p><pre><code class="language-julia hljs">loglikelihood(model, (s=1.0, m=1.0))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-0.9189385332046728</code></pre><p>We can easily verify that value in this case:</p><pre><code class="language-julia hljs">logpdf(Normal(1.0, 1.0), 1.0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-0.9189385332046728</code></pre><p>We can also compute the log-prior probability of the model for the same values of s and m:</p><pre><code class="language-julia hljs">logprior(model, (s=1.0, m=1.0))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-2.221713955868453</code></pre><pre><code class="language-julia hljs">logpdf(InverseGamma(2, 3), 1.0) + logpdf(Normal(0, sqrt(1.0)), 1.0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-2.221713955868453</code></pre><p>Finally, we can compute the log-joint probability of the model parameters and data:</p><pre><code class="language-julia hljs">logjoint(model, (s=1.0, m=1.0))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-3.1406524890731258</code></pre><pre><code class="language-julia hljs">logpdf(Normal(1.0, 1.0), 1.0) +
+logpdf(InverseGamma(2, 3), 1.0) +
+logpdf(Normal(0, sqrt(1.0)), 1.0)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">-3.1406524890731258</code></pre><p>Querying with <code>FlexiChain</code> objects is easy as well:</p><pre><code class="language-julia hljs">chn = sample(model, Prior(), 10)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (10 iterations, 1 chain)</span><span class="sgr90"> ─────────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:10</span>                                                               <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (2)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s, m                                                               <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (3)</span>                                                                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  logprior, loglikelihood, logjoint                                  <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><pre><code class="language-julia hljs">loglikelihood(model, chn)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">┌ </span><span class="sgr38_5" style="color:#ff875f">10</span>×<span class="sgr38_5" style="color:#0087d7">1</span> DimArray{Float64, 2}<span class="sgr90"> ┐</span>
+<span class="sgr90">├───────────────────────────┴────────────────────────── dims ┐</span>
+  <span class="sgr38_5" style="color:#ff875f">↓ iter</span> Sampled{Int64} <span class="sgr38_5" style="color:#ff875f">1:10</span> <span class="sgr38_5" style="color:#808080">ForwardOrdered</span> <span class="sgr38_5" style="color:#808080">Regular</span> <span class="sgr38_5" style="color:#808080">Points</span>,
+  <span class="sgr38_5" style="color:#0087d7">→ chain</span> Sampled{Int64} <span class="sgr38_5" style="color:#0087d7">1:1</span> <span class="sgr38_5" style="color:#808080">ForwardOrdered</span> <span class="sgr38_5" style="color:#808080">Regular</span> <span class="sgr38_5" style="color:#808080">Points</span>
+<span class="sgr90">└────────────────────────────────────────────────────────────┘</span>
+  <span class="sgr38_5" style="color:#ff875f">↓</span> <span class="sgr38_5" style="color:#0087d7">→</span>   <span class="sgr38_5" style="color:#0087d7">1</span>
+  <span class="sgr38_5" style="color:#ff875f">1</span>    -2.89269
+  <span class="sgr38_5" style="color:#ff875f">2</span>    -1.74772
+  <span class="sgr38_5" style="color:#ff875f">3</span>    -1.52351
+  <span class="sgr38_5" style="color:#ff875f">4</span>    -2.11962
+  ⋮    
+  <span class="sgr38_5" style="color:#ff875f">7</span>    -1.41426
+  <span class="sgr38_5" style="color:#ff875f">8</span>    -0.920052
+  <span class="sgr38_5" style="color:#ff875f">9</span>    -1.749
+ <span class="sgr38_5" style="color:#ff875f">10</span>    -4.69037</code></pre><h3 id="Maximum-likelihood-and-maximum-a-posteriori-estimates"><a class="docs-heading-anchor" href="#Maximum-likelihood-and-maximum-a-posteriori-estimates">Maximum likelihood and maximum a posteriori estimates</a><a id="Maximum-likelihood-and-maximum-a-posteriori-estimates-1"></a><a class="docs-heading-anchor-permalink" href="#Maximum-likelihood-and-maximum-a-posteriori-estimates" title="Permalink"></a></h3><p>Turing also has functions for estimating the maximum a posteriori and maximum likelihood parameters of a model. This can be done with</p><pre><code class="language-julia hljs">@model function normal_model()
+    x ~ Normal()
+    y ~ Normal(x)
+end
+
+nmodel = normal_model() | (; y = 2.0,)
+
+maximum_likelihood(nmodel)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr1">ModeResult</span>
+  ├ estimator    : MLE
+  ├ lp           : -0.9189385332046728
+  ├ params       : VarNamedTuple with 1 entry
+  │                └ x =&gt; 2.0
+  │ linked       : true
+  └ (2 more fields: optim_result, ldf)</code></pre><p>or </p><pre><code class="language-julia hljs">maximum_a_posteriori(nmodel)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr1">ModeResult</span>
+  ├ estimator    : MAP
+  ├ lp           : -2.837877066409346
+  ├ params       : VarNamedTuple with 1 entry
+  │                └ x =&gt; 1.0000000000000002
+  │ linked       : true
+  └ (2 more fields: optim_result, ldf)</code></pre><p>For more details see the <a href="../usage/mode-estimation/">mode estimation page</a>.</p><h2 id="Beyond-the-Basics"><a class="docs-heading-anchor" href="#Beyond-the-Basics">Beyond the Basics</a><a id="Beyond-the-Basics-1"></a><a class="docs-heading-anchor-permalink" href="#Beyond-the-Basics" title="Permalink"></a></h2><h3 id="Compositional-Sampling-Using-Gibbs"><a class="docs-heading-anchor" href="#Compositional-Sampling-Using-Gibbs">Compositional Sampling Using Gibbs</a><a id="Compositional-Sampling-Using-Gibbs-1"></a><a class="docs-heading-anchor-permalink" href="#Compositional-Sampling-Using-Gibbs" title="Permalink"></a></h3><p>Turing.jl provides a Gibbs interface to combine different samplers. For example, one can combine an <code>HMC</code> sampler with a <code>PG</code> sampler to run inference for different parameters in a single model as below.</p><pre><code class="language-julia hljs">@model function simple_choice(xs)
+    p ~ Beta(2, 2)
+    z ~ Bernoulli(p)
+    for i in 1:length(xs)
+        if z == 1
+            xs[i] ~ Normal(0, 1)
+        else
+            xs[i] ~ Normal(2, 1)
+        end
+    end
+end
+
+simple_choice_f = simple_choice([1.5, 2.0, 0.3])
+
+chn = sample(simple_choice_f, Gibbs(:p =&gt; HMC(0.2, 3), :z =&gt; PG(20)), 1000)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:1000</span>                                                             <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (2)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  p                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Bool   </span>  z                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (12)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64                </span>  logprior, loglikelihood, logjoint                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Int64}  </span>  p_n_steps                                          <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Bool}   </span>  p_is_accept, p_numerical_error                     <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Union{Missing, Float64}</span>  p_acceptance_rate, p_log_density                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>                           p_hamiltonian_energy, p_hamiltonian_energy_error   <span class="sgr90">│</span>
+<span class="sgr90">│</span>                           p_step_size, p_nom_step_size                       <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p>Every variable the model reaches must belong to a component, and several variables can share one component by passing them together, as in <code>Gibbs((:p, :z) =&gt; PG(20))</code>. A value the model stores as a unit cannot be split between components: <code>x[1] ~ Normal()</code> and <code>x[2] ~ Normal()</code> can go to different components, but <code>x ~ MvNormal(...)</code> must go to one. A component may not change the dimension of a variable that belongs only to another component, or whether that variable exists at all. If one variable decides the shape of another, for example a count that sets the length of a vector, put both in the same component. Gibbs stops with an error when it detects such a change, but the check only sees states a component accepted, so a run that completes is not proof that the partition is valid. The <code>Gibbs</code> docstring explains which partitions are safe.</p><p>Gibbs does not support model arguments that contain <code>missing</code>. Declare the latent variable inside the model and condition on the observations with <code>|</code> or <code>condition</code> instead.</p><p>The <code>Gibbs</code> sampler can be used to specify unique automatic differentiation backends for different variable spaces. Please see the <a href="../usage/automatic-differentiation/">Automatic Differentiation</a> page for more.</p><p>For more details of compositional sampling in Turing.jl, please see <a href="https://proceedings.mlr.press/v84/ge18b.html">the corresponding paper</a>.</p><p>A Gibbs chain also carries the statistics that its component samplers report, prefixed with the variable each component samples. For the sampler above, the HMC component&#39;s statistics appear as <code>p_acceptance_rate</code>, <code>p_step_size</code> and so on, so <code>chn[FlexiChains.Extra(:p_acceptance_rate)]</code> retrieves one of them after <code>using FlexiChains</code>.</p><h3 id="Particle-samplers:-SMC-and-PG"><a class="docs-heading-anchor" href="#Particle-samplers:-SMC-and-PG">Particle samplers: SMC and PG</a><a id="Particle-samplers:-SMC-and-PG-1"></a><a class="docs-heading-anchor-permalink" href="#Particle-samplers:-SMC-and-PG" title="Permalink"></a></h3><p><code>SMC</code> runs a single sequential Monte Carlo sweep, and the number of samples you ask <code>sample</code> for is the number of particles in that sweep. The particles are resampled once at the end, so the returned draws carry equal weight and can be summarised directly.</p><pre><code class="language-julia hljs">using FlexiChains
+c_smc = sample(gdemo(1.5, 2), SMC(), 1000)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:1000</span>                                                             <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (2)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s², m                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (5)</span>                                                                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64        </span>  log_normalizing_constant, logprior, loglikelihood          <span class="sgr90">│</span>
+<span class="sgr90">│</span>                   logjoint                                                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Vector{Float64}</span>  ess_per_step <span class="sgr37">(2,)</span>                                          <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p>Every draw of an <code>SMC</code> chain carries the same <code>log_normalizing_constant</code>, whose exponential is an unbiased estimate of the marginal likelihood of the data under the usual particle-filter assumptions, and an <code>ess_per_step</code> vector with the effective sample size after each likelihood term.</p><pre><code class="language-julia hljs">c_smc[FlexiChains.Extra(:log_normalizing_constant)][1], c_smc[FlexiChains.Extra(:ess_per_step)][1]</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">(-3.6972239104784803, [652.3679963098722, 372.5241623637826])</code></pre><p>By default both samplers resample with the stratified scheme whenever the effective sample size drops below half the number of particles. The scheme and the threshold can be chosen: the scheme types are <code>StratifiedResampler</code>, <code>SystematicResampler</code> and <code>MultinomialResampler</code>, all in <code>Turing.Inference</code>, and the threshold is a fraction of the particle count. For <code>PG</code> the chosen scheme is used in the first, unconditional sweep only. The later conditional sweeps keep the threshold but always draw their ancestors from the multinomial distribution over the weights, whatever scheme was chosen.</p><pre><code class="language-julia hljs">c_sys = sample(gdemo(1.5, 2), SMC(Turing.Inference.SystematicResampler(), 0.5), 1000)
+c_pg = sample(gdemo(1.5, 2), PG(10, Turing.Inference.MultinomialResampler(), 0.5), 200)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (200 iterations, 1 chain)</span><span class="sgr90"> ────────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 1:200</span>                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (2)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                        <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  s², m                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (4)</span>                                                                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  log_normalizing_constant, logprior, loglikelihood, logjoint        <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><p><code>PG</code> chains also carry <code>log_normalizing_constant</code>, but for <code>PG</code> its exponential is a biased estimate of the marginal likelihood and must not be used for model comparison, as explained in the <code>PG</code> docstring.</p><p>Passing <code>multithreaded=true</code> to either constructor spreads the particles of each sweep across threads without changing the results. This is independent of <code>MCMCThreads()</code>, which parallelises whole chains, and needs Julia to be started with several threads to have any effect.</p><pre><code class="language-julia hljs">sample(gdemo(1.5, 2), SMC(; multithreaded=true), 1000)
+sample(gdemo(1.5, 2), PG(10; multithreaded=true), 200)</code></pre><p>Because <code>SMC</code> performs one sweep rather than an MCMC loop, it has no iterations to discard, thin or call back from and no sampler state to save or resume. It ignores <code>discard_initial</code>, <code>thinning</code>, <code>callback</code>, <code>save_state</code>, <code>initial_state</code> and <code>initial_params</code>, and warns when any of them is passed.</p><h3 id="Working-with-filldist-and-arraydist"><a class="docs-heading-anchor" href="#Working-with-filldist-and-arraydist">Working with <code>filldist</code> and <code>arraydist</code></a><a id="Working-with-filldist-and-arraydist-1"></a><a class="docs-heading-anchor-permalink" href="#Working-with-filldist-and-arraydist" title="Permalink"></a></h3><p>Turing.jl provides convenience wrappers <code>filldist(dist::Distribution, n::Int)</code> and <code>arraydist(dists::AbstractVector{&lt;:Distribution})</code> to construct product distributions, e.g., to model a set of variables that share the same structure but vary by group.</p><p>The function <code>filldist</code> provides a general interface to construct product distributions over distributions of the same type and parameterisation.</p><p>In general, <code>filldist(dist, sz1, sz2, ...)</code> constructs a product distribution over an array of size <code>(sz1, sz2, ...)</code>, where each element is distributed according to <code>dist</code>. However, <code>filldist</code> also uses FillArrays.jl to provide an efficient representation of the product distribution.</p><pre><code class="language-julia hljs">@model function demo(x, g)
+    k = length(unique(g))
+    a ~ filldist(Exponential(), k)
+    mu = a[g]
+    for i in eachindex(x)
+        x[i] ~ Normal(mu[i])
+    end
+    return mu
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">demo (generic function with 2 methods)</code></pre><p><code>arraydist</code> is completely semantically equivalent to <a href="https://juliastats.org/Distributions.jl/stable/product/"><code>Distributions.product_distribution</code></a>, although may have slightly improved performance in some cases.</p><pre><code class="language-julia hljs">@model function demo(x, g)
+    k = length(unique(g))
+    a ~ arraydist([Exponential(i) for i in 1:k])
+    mu = a[g]
+    for i in eachindex(x)
+        x[i] ~ Normal(mu[i])
+    end
+    return mu
+end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">demo (generic function with 2 methods)</code></pre><h3 id="Changing-Default-Settings"><a class="docs-heading-anchor" href="#Changing-Default-Settings">Changing Default Settings</a><a id="Changing-Default-Settings-1"></a><a class="docs-heading-anchor-permalink" href="#Changing-Default-Settings" title="Permalink"></a></h3><p>Some of Turing.jl&#39;s default settings can be changed for better usage.</p><h4 id="AD-Backend"><a class="docs-heading-anchor" href="#AD-Backend">AD Backend</a><a id="AD-Backend-1"></a><a class="docs-heading-anchor-permalink" href="#AD-Backend" title="Permalink"></a></h4><p>Turing is thoroughly tested with four automatic differentiation (AD) backend packages. The default AD backend is <a href="https://github.com/JuliaDiff/ForwardDiff.jl">ForwardDiff</a>, which uses forward-mode AD. Three other backends are also supported: <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake</a>, <a href="https://github.com/JuliaDiff/ReverseDiff.jl">ReverseDiff</a>, and <a href="https://github.com/EnzymeAD/Enzyme.jl">Enzyme</a>. These require the user to explicitly load them, for example <code>import Mooncake</code> next to <code>using Turing</code>.</p><p>For more information on Turing&#39;s automatic differentiation backend, please see the <a href="../usage/automatic-differentiation/">Automatic Differentiation</a> article.</p><h4 id="Progress-Logging"><a class="docs-heading-anchor" href="#Progress-Logging">Progress Logging</a><a id="Progress-Logging-1"></a><a class="docs-heading-anchor-permalink" href="#Progress-Logging" title="Permalink"></a></h4><p><code>Turing.jl</code> uses ProgressLogging.jl to log the sampling progress. Progress logging is enabled as default but might slow down inference. It can be turned on or off by setting the keyword argument <code>progress</code> of <code>sample</code>; see the <a href="../usage/sampling-options/">Sampling Options</a> page for more details. Moreover, you can enable or disable progress logging globally by calling <code>setprogress!(true)</code> or <code>setprogress!(false)</code>, respectively.</p><p>Turing uses heuristics to select an appropriate visualisation backend. If you use Jupyter notebooks, the default backend is <a href="https://github.com/tkf/ConsoleProgressMonitor.jl">ConsoleProgressMonitor.jl</a>. In all other cases, progress logs are displayed with <a href="https://github.com/c42f/TerminalLoggers.jl">TerminalLoggers.jl</a>. Alternatively, if you provide a custom visualisation backend, Turing uses it instead of the default backend.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../getting-started/">« Getting Started</a><a class="docs-footer-nextpage" href="../usage/automatic-differentiation/">Automatic Differentiation »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 12:31">Thursday 31 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

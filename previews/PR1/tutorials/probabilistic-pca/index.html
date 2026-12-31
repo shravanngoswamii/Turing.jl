@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Probabilistic PCA · Turing</title><meta name="title" content="Probabilistic PCA · Turing"/><meta property="og:title" content="Probabilistic PCA · Turing"/><meta property="twitter:title" content="Probabilistic PCA · Turing"/><meta name="description" content="Documentation for Turing."/><meta property="og:description" content="Documentation for Turing."/><meta property="twitter:description" content="Documentation for Turing."/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body>
+<!-- NAVBAR START -->
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Sans+Pro&display=swap');
+
+    /* Documenter.jl CSS Overrides */
+    html {
+        scroll-padding-top: calc(var(--navbar-height) + 1rem);
+    }
+    .docs-sidebar, #documenter {
+        margin-top: var(--navbar-height);
+    }
+    .docs-version-selector {
+        margin-bottom: 60px !important;
+    }
+    @media screen and (max-width: 1056px) {
+        .docs-version-selector {
+            margin-bottom: 60px !important;
+        }
+        .docs-sidebar {
+            margin-top: 0 !important;
+        }
+    }
+    /* End of Documenter.jl Tweaks */
+
+    /* DocumenterVitepress integration:
+       Vitepress's default theme already exposes `--vp-layout-top-height` as
+       the hook for adding banner-style chrome above its own nav. Every
+       layout-sensitive component (`.VPNav` `top`, `.VPContent` `margin`,
+       `.VPSidebar` `top`, `.VPLocalNav` `padding-top`, `.VPDocAside` `top`
+       and TOC `padding-top`) is already authored to add this variable to
+       its own offset, so binding it to the TuringLang navbar height makes
+       Vitepress reflow itself correctly with zero further intervention.
+       (`:has(.VPNavBar)` scopes this to Vitepress builds; Documenter HTML
+       sites are untouched.) */
+    html:has(.VPNavBar) {
+        --vp-layout-top-height: var(--navbar-height);
+    }
+
+    /* When the rendered site is Vitepress (detected by .VPNavBar being in the
+       DOM), adopt Vitepress's design tokens so the TuringLang navbar tracks
+       the active theme (light/dark, brand colour, body font) and reads as one
+       piece of chrome with the Vitepress nav below it — rather than a stacked
+       second header with its own colour and typography. */
+    html:has(.VPNavBar) {
+        --primary-bg: var(--vp-c-bg);
+        --heading-color: var(--vp-c-text-1);
+        --item-color: var(--vp-c-text-2);
+        --icon-color: var(--vp-c-text-1);
+        --hover-color: var(--vp-c-brand-1);
+        --shadow-color: var(--vp-c-divider);
+        --dropdown-hover-bg: var(--vp-c-default-soft);
+        --font-family: var(--vp-font-family-base);
+    }
+    html:has(.VPNavBar) .ext-navigation {
+        box-shadow: none;
+        border-bottom: 1px solid var(--vp-c-divider);
+    }
+    /* End of DocumenterVitepress Tweaks */
+
+    /* Color and Font Variables */
+    :root {
+        --heading-color: #6c757d;
+        --item-color: rgb(165, 165, 165);
+        --primary-bg: white;
+        --hover-color: #8faad2;
+        --deprecated-bg: #ff4d4d;
+        --deprecated-text: white;
+        --icon-color: #6c757d;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --dropdown-hover-bg: #e9ecef;
+        
+        /* Typography */
+        --font-family: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+        --nav-link-font-size: 1.0625rem;
+        --turing-title-font-size: 21.25px;
+        --icon-font-size: 1.25rem;
+        --dropdown-arrow-font-size: 0.6875rem;
+        --badge-font-size: 0.75rem;
+
+        /* Sizing and Spacing */
+        --navbar-height: 3.75rem;
+        --logo-height: 31px;
+        --logo-width: auto;
+        --logo-padding-top: 7px;
+        --logo-margin-left: 0.8rem;
+        --title-margin-left: 0.4px;
+        --title-nav-spacing: 1.1rem;
+        --nav-item-margin-left: 1.3rem;
+        --icon-margin-left: 1rem;
+        --dropdown-padding: 1.875rem;
+        --dropdown-item-width: 12.5rem;
+        --dropdown-subitem-width: 15.625rem;
+        --dropdown-subitem-padding: 0.125rem 0.625rem;
+    }
+
+    /* Dark Theme Variable Overrides */
+    html.theme--documenter-dark {
+        --heading-color: #e0e0e0;
+        --item-color: #bdbdbd;
+        --primary-bg: #1f2424;
+        --hover-color: #ffffff;
+        --icon-color: #e0e0e0;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #424242;
+    }
+
+    /* Catppuccin Theme Overrides */
+    html.theme--catppuccin-latte {
+        --heading-color: #4c4f69;
+        --primary-bg: #eff1f5;
+        --icon-color: #4c4f69;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --dropdown-hover-bg: #e6e9ef;
+    }
+    html.theme--catppuccin-frappe {
+        --heading-color: #c6d0f5;
+        --primary-bg: #303446;
+        --icon-color: #c6d0f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #51576d;
+    }
+    html.theme--catppuccin-macchiato {
+        --heading-color: #cad3f5;
+        --primary-bg: #24273a;
+        --icon-color: #cad3f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #494d64;
+    }
+    html.theme--catppuccin-mocha {
+        --heading-color: #cad3f5;
+        --primary-bg: #1e1e2e;
+        --icon-color: #cad3f5;
+        --shadow-color: rgba(255, 255, 255, 0.1);
+        --dropdown-hover-bg: #45475a;
+    }
+
+
+    /* Main Navigation Bar */
+    .ext-navigation {
+        font-family: var(--font-family);
+        position: fixed;
+        height: var(--navbar-height);
+        top: 0;
+        width: 100%;
+        background-color: var(--primary-bg);
+        z-index: 1000;
+        box-shadow: 0 2px 4px var(--shadow-color);
+        display: flex;
+        align-items: center;
+        padding: 0 1.0625rem;
+        transition: transform 0.3s, background-color 0.3s;
+    }
+
+    nav.ext-navigation .ext-navbar-logo {
+        margin-left: var(--logo-margin-left);
+        height: auto;
+        max-height: var(--logo-height);
+        width: auto;
+        padding-top: var(--logo-padding-top);
+    }
+    
+    /* Theme-aware logo text color */
+    .ext-navbar-logo .logo-text {
+        fill: var(--heading-color);
+    }
+    
+    .ext-navbar-title {
+        color: var(--heading-color) !important;
+        font-size: var(--turing-title-font-size) !important;
+        margin-left: var(--title-margin-left);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    
+    .ext-navbar-title:hover {
+        color: var(--hover-color) !important;
+    }
+
+    .ext-nav-links {
+        display: flex;
+        align-items: center;
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+        flex-grow: 1;
+        margin-left: var(--title-nav-spacing);
+    }
+
+    .ext-nav-links li:first-child {
+        margin-left: 0 !important;
+    }
+
+    .ext-nav-links li {
+        margin-left: var(--nav-item-margin-left) !important;
+    }
+
+    .ext-nav-link {
+        color: var(--heading-color) !important;
+        text-decoration: none;
+        font-size: var(--nav-link-font-size) !important;
+        transition: color 0.2s ease;
+        cursor: pointer;
+    }
+
+    .ext-nav-link:hover,
+    .ext-navbar-item-single a:hover,
+    .ext-navbar-icons a:hover {
+        color: var(--hover-color) !important;
+    }
+
+    .ext-navbar-item-single a {
+        color: var(--heading-color) !important;
+    }
+    
+    .ext-navbar-icons {
+        display: flex;
+        align-items: center;
+    }
+
+    .ext-navbar-icons a {
+        color: var(--icon-color) !important;
+        font-size: var(--icon-font-size) !important;
+        transition: color 0.2s ease;
+        margin-left: var(--icon-margin-left);
+    }
+
+    .ext-menu-toggle {
+        display: none;
+        font-size: 1.5rem;
+        color: var(--heading-color);
+        cursor: pointer;
+    }
+
+    .ext-dropdown {
+        display: none;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        padding: var(--dropdown-padding);
+        position: absolute;
+        top: var(--navbar-height);
+        width: 100%;
+        left: 0;
+        background-color: var(--primary-bg);
+        line-height: 1.875rem;
+        opacity: 0;
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out, background-color 0.3s;
+        transform: translateY(-0.625rem);
+        box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    #library-handler::after {
+        content: "▼";
+        font-size: var(--dropdown-arrow-font-size);
+        margin-left: 0.3125rem;
+        transition: transform 0.3s ease-in-out;
+    }
+
+    #library-handler.open::after {
+        content: "▲";
+    }
+
+    .ext-dropdown.show {
+        display: grid;
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .ext-dropdown ul {
+        width: var(--dropdown-item-width);
+        margin-bottom: 1.25rem;
+    }
+
+    .ext-dropdown ul li {
+        text-align: left;
+        display: flex;
+        align-items: center;
+    }
+
+    .ext-dropdown ul a li {
+        color: var(--item-color);
+        width: var(--dropdown-subitem-width);
+        border-radius: 3px;
+        padding: var(--dropdown-subitem-padding);
+        transition: background-color 0.2s ease;
+    }
+
+    .ext-dropdown ul a li:hover {
+        background-color: var(--dropdown-hover-bg);
+    }
+
+    .ext-dropdown-item-heading {
+        color: var(--heading-color);
+        text-align: center;
+    }
+
+    .deprecated-badge {
+        background-color: var(--deprecated-bg);
+        color: var(--deprecated-text);
+        font-size: var(--badge-font-size);
+        padding: .1rem;
+        border-radius: 3px;
+        margin-left: 0.5rem;
+        line-height: 1;
+    }
+
+    @media (max-width: 966px) {
+        .ext-dropdown {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .ext-nav-links {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background-color: var(--primary-bg);
+            position: absolute;
+            top: var(--navbar-height);
+            left: 0;
+            padding: 0.625rem 0;
+            height: auto;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px var(--shadow-color);
+            margin-left: 0;
+        }
+
+        .ext-nav-links.show {
+            display: flex;
+        }
+
+        .ext-nav-links li {
+            margin: 0.625rem 0 !important;
+            text-align: center;
+        }
+        
+        .ext-menu-toggle {
+            display: block;
+            margin-left: auto;
+        }
+
+        .ext-navigation.hide {
+            transform: translateY(calc(-1 * var(--navbar-height)));
+        }
+
+        .ext-dropdown {
+            position: static;
+            display: block;
+            opacity: 1;
+            transform: none;
+            box-shadow: none;
+            grid-template-columns: 1fr;
+            padding: 0.625rem;
+            text-align: center;
+        }
+
+        .ext-dropdown ul {
+            width: auto;
+            display: inline-block;
+            margin: 0 auto 0.3125rem;
+            text-align: left;
+        }
+    }
+</style>
+<nav class="ext-navigation">
+    <a title="TuringLang" href="https://turinglang.org/">
+        <svg width="4333" height="1145" viewBox="0 0 4333 1145" fill="none" xmlns="http://www.w3.org/2000/svg" class="ext-navbar-logo">
+            <path class="logo-text" d="M0.44603 193.181V66.9868H663.471V193.181H406.62V898H257.297V193.181H0.44603ZM1097.24 635.874V274.74H1244.13V898H1101.7V787.225H1095.21C1081.14 822.121 1058.01 850.66 1025.82 872.842C993.902 895.024 954.542 906.115 907.744 906.115C866.896 906.115 830.783 897.053 799.403 878.929C768.295 860.534 743.948 833.889 726.365 798.993C708.782 763.826 699.99 721.356 699.99 671.581V274.74H846.878V648.858C846.878 688.353 857.699 719.733 879.34 742.997C900.981 766.261 929.385 777.893 964.551 777.893C986.192 777.893 1007.16 772.618 1027.45 762.068C1047.73 751.518 1064.37 735.828 1077.35 714.999C1090.61 693.899 1097.24 667.524 1097.24 635.874ZM1395.17 898V274.74H1537.6V378.617H1544.09C1555.45 342.639 1574.93 314.911 1602.52 295.434C1630.38 275.687 1662.17 265.813 1697.88 265.813C1705.99 265.813 1715.05 266.219 1725.06 267.031C1735.34 267.572 1743.86 268.518 1750.63 269.871V404.992C1744.4 402.828 1734.53 400.934 1721 399.311C1707.75 397.417 1694.9 396.471 1682.46 396.471C1655.68 396.471 1631.6 402.287 1610.23 413.919C1589.13 425.28 1572.49 441.105 1560.32 461.393C1548.15 481.682 1542.06 505.081 1542.06 531.591V898H1395.17ZM1848.21 898V274.74H1995.1V898H1848.21ZM1922.06 186.283C1898.8 186.283 1878.78 178.573 1862.01 163.154C1845.24 147.464 1836.85 128.664 1836.85 106.752C1836.85 84.5701 1845.24 65.7695 1862.01 50.3503C1878.78 34.6606 1898.8 26.8158 1922.06 26.8158C1945.6 26.8158 1965.61 34.6606 1982.12 50.3503C1998.89 65.7695 2007.27 84.5701 2007.27 106.752C2007.27 128.664 1998.89 147.464 1982.12 163.154C1965.61 178.573 1945.6 186.283 1922.06 186.283ZM2293.04 532.809V898H2146.15V274.74H2286.54V380.646H2293.85C2308.18 345.75 2331.04 318.022 2362.42 297.463C2394.07 276.904 2433.16 266.625 2479.69 266.625C2522.7 266.625 2560.17 275.822 2592.09 294.217C2624.28 312.612 2649.17 339.257 2666.75 374.153C2684.6 409.049 2693.39 451.385 2693.12 501.159V898H2546.24V523.882C2546.24 482.223 2535.41 449.626 2513.77 426.092C2492.4 402.557 2462.78 390.79 2424.91 390.79C2399.21 390.79 2376.35 396.471 2356.34 407.832C2336.59 418.923 2321.03 435.019 2309.67 456.119C2298.58 477.218 2293.04 502.782 2293.04 532.809ZM3113.5 1144.71C3060.75 1144.71 3015.44 1137.54 2977.57 1123.2C2939.7 1109.13 2909.26 1090.2 2886.27 1066.39C2863.28 1042.59 2847.32 1016.21 2838.39 987.269L2970.67 955.213C2976.62 967.386 2985.28 979.424 2996.64 991.327C3008 1003.5 3023.28 1013.51 3042.49 1021.35C3061.97 1029.47 3086.45 1033.53 3115.93 1033.53C3157.59 1033.53 3192.08 1023.38 3219.4 1003.09C3246.73 983.076 3260.39 950.074 3260.39 904.087V786.008H3253.08C3245.51 801.157 3234.42 816.711 3219.81 832.671C3205.47 848.632 3186.4 862.022 3162.6 872.842C3139.06 883.663 3109.44 889.073 3073.73 889.073C3025.85 889.073 2982.44 877.847 2943.48 855.394C2904.8 832.671 2873.96 798.857 2850.97 753.952C2828.24 708.777 2816.88 652.24 2816.88 584.341C2816.88 515.902 2828.24 458.147 2850.97 411.078C2873.96 363.739 2904.93 327.896 2943.89 303.55C2982.84 278.933 3026.26 266.625 3074.14 266.625C3110.66 266.625 3140.69 272.847 3164.22 285.29C3188.03 297.463 3206.96 312.206 3221.03 329.519C3235.09 346.561 3245.78 362.657 3253.08 377.805H3261.2V274.74H3406.06V908.144C3406.06 961.435 3393.34 1005.53 3367.92 1040.42C3342.49 1075.32 3307.73 1101.43 3263.63 1118.74C3219.54 1136.05 3169.5 1144.71 3113.5 1144.71ZM3114.72 773.835C3145.83 773.835 3172.34 766.261 3194.25 751.112C3216.16 735.963 3232.79 714.187 3244.16 685.783C3255.52 657.379 3261.2 623.295 3261.2 583.53C3261.2 544.305 3255.52 509.95 3244.16 480.465C3233.07 450.979 3216.56 428.12 3194.65 411.89C3173.01 395.389 3146.37 387.138 3114.72 387.138C3081.98 387.138 3054.66 395.659 3032.75 412.701C3010.84 429.744 2994.34 453.143 2983.25 482.899C2972.16 512.385 2966.61 545.929 2966.61 583.53C2966.61 621.672 2972.16 655.08 2983.25 683.754C2994.61 712.158 3011.25 734.34 3033.16 750.3C3055.34 765.99 3082.53 773.835 3114.72 773.835ZM3647.08 906.927C3622.47 906.927 3601.37 898.271 3583.78 880.958C3566.2 863.645 3557.54 842.545 3557.82 817.658C3557.54 793.312 3566.2 772.482 3583.78 755.17C3601.37 737.857 3622.47 729.2 3647.08 729.2C3670.89 729.2 3691.58 737.857 3709.17 755.17C3727.02 772.482 3736.08 793.312 3736.35 817.658C3736.08 834.159 3731.75 849.173 3723.37 862.698C3715.25 876.224 3704.43 887.044 3690.91 895.16C3677.65 903.004 3663.04 906.927 3647.08 906.927ZM3888.01 274.74H4034.9V933.708C4034.9 978.613 4026.38 1015.67 4009.33 1044.89C3992.29 1074.1 3967.67 1095.88 3935.48 1110.22C3903.29 1124.55 3864.2 1131.72 3818.22 1131.72C3812.81 1131.72 3807.8 1131.59 3803.2 1131.32C3798.6 1131.32 3793.6 1131.18 3788.19 1130.91V1011.21C3792.25 1011.48 3795.9 1011.62 3799.15 1011.62C3802.39 1011.89 3805.77 1012.02 3809.29 1012.02C3837.42 1012.02 3857.58 1005.12 3869.75 991.327C3881.92 977.801 3888.01 957.918 3888.01 931.679V274.74ZM3961.05 186.283C3937.51 186.283 3917.36 178.573 3900.59 163.154C3884.09 147.464 3875.84 128.664 3875.84 106.752C3875.84 84.5701 3884.09 65.7695 3900.59 50.3503C3917.36 34.6606 3937.51 26.8158 3961.05 26.8158C3984.31 26.8158 4004.19 34.6606 4020.7 50.3503C4037.47 65.7695 4045.85 84.5701 4045.85 106.752C4045.85 128.664 4037.47 147.464 4020.7 163.154C4004.19 178.573 3984.31 186.283 3961.05 186.283ZM4332.83 66.9868V898H4185.94V66.9868H4332.83Z" fill="currentColor"/>
+            <path d="M4076 108.5C4076 168.424 4027.42 217 3967.5 217C3907.58 217 3859 168.424 3859 108.5C3859 48.5762 3907.58 0 3967.5 0C4027.42 0 4076 48.5762 4076 108.5Z" fill="#389725"/>
+            <path d="M3755 814.5C3755 874.424 3706.42 923 3646.5 923C3586.58 923 3538 874.424 3538 814.5C3538 754.576 3586.58 706 3646.5 706C3706.42 706 3755 754.576 3755 814.5Z" fill="#9457B1"/>
+            <path d="M2030 108.5C2030 168.424 1981.42 217 1921.5 217C1861.58 217 1813 168.424 1813 108.5C1813 48.5762 1861.58 0 1921.5 0C1981.42 0 2030 48.5762 2030 108.5Z" fill="#CA3B33"/>
+        </svg>
+    </a>
+    <!-- <a class="ext-navbar-title" href="https://turinglang.org/">Turing.jl</a> -->
+    
+    <ul class="ext-nav-links">
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/getting-started/">Get Started</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/tutorials/">Tutorials</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/docs/faq/">FAQ</a></li>
+        <li>
+            <p class="ext-nav-link" id="library-handler">Libraries</p>
+            <div class="ext-dropdown" id="ext-dropdown-items">
+                <ul>
+                    <li class="ext-dropdown-item-heading">Modelling Languages</li>
+                    <a href="https://turinglang.org/DynamicPPL.jl/"><li>DynamicPPL</li></a>
+                    <a href="https://turinglang.org/JuliaBUGS.jl/"><li>JuliaBUGS</li></a>
+                    <a href="https://turinglang.org/TuringGLM.jl/"><li>TuringGLM</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">MCMC</li>
+                    <a href="https://turinglang.org/AdvancedHMC.jl/"><li>AdvancedHMC</li></a>
+                    <a href="https://turinglang.org/AbstractMCMC.jl/"><li>AbstractMCMC</li></a>
+                    <a href="https://github.com/theogf/ThermodynamicIntegration.jl"><li>ThermodynamicIntegration</li></a>
+                    <a href="https://turinglang.org/AdvancedPS.jl/"><li>AdvancedPS</li></a>
+                    <a href="https://turinglang.org/SliceSampling.jl/"><li>SliceSampling</li></a>
+                    <a href="https://turinglang.org/EllipticalSliceSampling.jl/"><li>EllipticalSliceSampling</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">Diagnostics</li>
+                    <a href="https://turinglang.org/MCMCChains.jl/"><li>MCMCChains</li></a>
+                    <a href="https://turinglang.org/MCMCDiagnosticTools.jl/"><li>MCMCDiagnosticTools</li></a>
+                    <a href="https://chalk-lab.github.io/ParetoSmooth.jl/"><li>ParetoSmooth</li></a>
+                </ul>
+                <ul>
+                    <li class="ext-dropdown-item-heading">Gaussian Processes</li>
+                    <a href="https://juliagaussianprocesses.github.io/AbstractGPs.jl/"><li>AbstractGPs</li></a>
+                    <a href="https://juliagaussianprocesses.github.io/KernelFunctions.jl/"><li>KernelFunctions</li></a>
+                    <a href="https://juliagaussianprocesses.github.io/ApproximateGPs.jl/"><li>ApproximateGPs</li></a>
+                </ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/Bijectors.jl/">Bijectors</a></li></ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/TuringCallbacks.jl/">TuringCallbacks</a></li></ul>
+                <ul><li class="ext-dropdown-item-heading ext-navbar-item-single"><a href="https://turinglang.org/Deprecated/TuringBenchmarking/">TuringBenchmarking</a><span class="deprecated-badge">Deprecated</span></li></ul>
+            </div>
+        </li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/news/">News</a></li>
+        <li><a class="ext-nav-link" href="https://turinglang.org/team/">Team</a></li>
+    </ul>
+
+    <div class="ext-navbar-icons">
+        <a href="https://x.com/TuringLang" aria-label="Turing on X"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="https://discourse.julialang.org/c/domain/probprog/48" aria-label="Turing on Discourse"><i class="fa-brands fa-discourse"></i></a>
+        <a href="https://julialang.slack.com/archives/CCYDC34A0" aria-label="Turing on Slack"><i class="fa-brands fa-slack"></i></a>
+        <a href="https://github.com/TuringLang/" aria-label="Turing.jl on GitHub"><i class="fa-brands fa-github"></i></a>
+    </div>
+
+    <span class="ext-menu-toggle"><i class="fa-solid fa-bars"></i></span>
+</nav>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const menuToggle = document.querySelector(".ext-menu-toggle");
+        const navLinks = document.querySelector(".ext-nav-links");
+        const nav = document.querySelector(".ext-navigation");
+        const libraryHandler = document.getElementById("library-handler");
+        const dropdownContainer = document.getElementById("ext-dropdown-items");
+        let lastScrollY = window.scrollY;
+
+        function closeDropdown() {
+            if (dropdownContainer.classList.contains("show")) {
+                libraryHandler.classList.remove("open");
+                dropdownContainer.classList.remove("show");
+                setTimeout(() => {
+                    if (!dropdownContainer.classList.contains("show")) {
+                        dropdownContainer.style.display = "none";
+                    }
+                }, 300);
+            }
+        }
+
+        function openDropdown() {
+            dropdownContainer.style.display = "grid";
+            libraryHandler.classList.add("open");
+            setTimeout(() => {
+                dropdownContainer.classList.add("show");
+            }, 10);
+        }
+
+        function setAppropriateHeight() {
+            if (window.innerWidth <= 768) {
+                const viewportHeight = window.innerHeight;
+                const navHeight = nav.offsetHeight;
+                navLinks.style.maxHeight = `${viewportHeight - navHeight}px`;
+                navLinks.style.overflowY = "auto";
+            } else {
+                navLinks.style.maxHeight = "";
+                navLinks.style.overflowY = "";
+            }
+        }
+
+        menuToggle.addEventListener("click", (event) => {
+            event.stopPropagation();
+            navLinks.classList.toggle("show");
+            if (navLinks.classList.contains("show")) {
+                setAppropriateHeight();
+                closeDropdown();
+                dropdownContainer.style.display = "none";
+            }
+        });
+
+        libraryHandler.addEventListener("click", (event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            if (dropdownContainer.classList.contains("show")) {
+                closeDropdown();
+            } else {
+                openDropdown();
+            }
+            setAppropriateHeight();
+        });
+
+        // Close all menus if a click is registered outside the navigation bar.
+        document.addEventListener("click", (event) => {
+            if (!nav.contains(event.target)) {
+                navLinks.classList.remove("show");
+                closeDropdown();
+            }
+        });
+
+        // Hide navigation bar on scroll down in mobile view.
+        window.addEventListener("scroll", () => {
+            if (window.innerWidth <= 768) {
+                if (window.scrollY > lastScrollY && window.scrollY > nav.offsetHeight){
+                    nav.classList.add("hide");
+                } else {
+                    nav.classList.remove("hide");
+                }
+                lastScrollY = window.scrollY;
+            }
+        });
+
+        window.addEventListener("resize", setAppropriateHeight);
+    });
+</script>
+<!-- NAVBAR END -->
+
+
+<div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">Turing</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><a class="tocitem" href="../../getting-started/">Getting Started</a></li><li><a class="tocitem" href="../../core-functionality/">Core Functionality</a></li><li><span class="tocitem">User Guide</span><ul><li><a class="tocitem" href="../../usage/automatic-differentiation/">Automatic Differentiation</a></li><li><a class="tocitem" href="../../usage/sampling-options/">MCMC Sampling Options</a></li><li><a class="tocitem" href="../../usage/submodels/">Submodels</a></li><li><a class="tocitem" href="../../usage/custom-distribution/">Custom Distributions</a></li><li><a class="tocitem" href="../../usage/probability-interface/">Querying Model Probabilities</a></li><li><a class="tocitem" href="../../usage/modifying-logprob/">Modifying the Log Probability</a></li><li><a class="tocitem" href="../../usage/external-likelihoods/">External Likelihoods</a></li><li><a class="tocitem" href="../../usage/tracking-extra-quantities/">Tracking Extra Quantities</a></li><li><a class="tocitem" href="../../usage/predictive-distributions/">Predictive Distributions</a></li><li><a class="tocitem" href="../../usage/mode-estimation/">Mode Estimation</a></li><li><a class="tocitem" href="../../usage/threadsafe-evaluation/">Threadsafe Evaluation</a></li><li><a class="tocitem" href="../../usage/performance-tips/">Performance Tips</a></li><li><a class="tocitem" href="../../usage/sampler-visualisation/">Sampler Visualization</a></li><li><a class="tocitem" href="../../usage/dynamichmc/">Using DynamicHMC</a></li><li><a class="tocitem" href="../../usage/varnamedtuple/">VarNamedTuple</a></li><li><a class="tocitem" href="../../usage/vectorisation/">Vectorisation of Turing models</a></li><li><a class="tocitem" href="../../usage/external-samplers/">Using External Samplers</a></li><li><a class="tocitem" href="../../usage/debugging/">Debugging Models</a></li><li><a class="tocitem" href="../../usage/troubleshooting/">Troubleshooting</a></li></ul></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../coin-flipping/">Introduction: Coin Flipping</a></li><li><a class="tocitem" href="../gaussian-mixture-models/">Gaussian Mixture Models</a></li><li><a class="tocitem" href="../bayesian-logistic-regression/">Bayesian Logistic Regression</a></li><li><a class="tocitem" href="../bayesian-neural-networks/">Bayesian Neural Networks</a></li><li><a class="tocitem" href="../hidden-markov-models/">Hidden Markov Models</a></li><li><a class="tocitem" href="../bayesian-linear-regression/">Bayesian Linear Regression</a></li><li><a class="tocitem" href="../infinite-mixture-models/">Infinite Mixture Models</a></li><li><a class="tocitem" href="../bayesian-poisson-regression/">Bayesian Poisson Regression</a></li><li><a class="tocitem" href="../multinomial-logistic-regression/">Multinomial Logistic Regression</a></li><li><a class="tocitem" href="../variational-inference/">Variational Inference</a></li><li><a class="tocitem" href="../bayesian-differential-equations/">Bayesian Differential Equations</a></li><li class="is-active"><a class="tocitem" href>Probabilistic PCA</a><ul class="internal"><li><a class="tocitem" href="#Overview-of-PCA"><span>Overview of PCA</span></a></li><li><a class="tocitem" href="#The-gene-expression-example"><span>The gene expression example</span></a></li><li><a class="tocitem" href="#Final-comments."><span>Final comments.</span></a></li></ul></li><li><a class="tocitem" href="../bayesian-time-series-analysis/">Bayesian Time Series Analysis</a></li><li><a class="tocitem" href="../gaussian-processes-introduction/">Gaussian Processes: Introduction</a></li><li><a class="tocitem" href="../gaussian-process-latent-variable-models/">Gaussian Process Latent Variable Models</a></li></ul></li><li><span class="tocitem">Contributing</span><ul><li><a class="tocitem" href="../../contributing/start-contributing/">Start Contributing</a></li><li><a class="tocitem" href="../../contributing/documentation/">Documentation</a></li><li><a class="tocitem" href="../../contributing/tests/">Tests</a></li><li><a class="tocitem" href="../../contributing/code-formatting/">Code Formatting</a></li><li><a class="tocitem" href="../../contributing/pull-requests/">Pull Requests, Versions, and Releases</a></li><li><a class="tocitem" href="../../contributing/core-developers/">For Core Developers</a></li></ul></li><li><span class="tocitem">Developers</span><ul><li><input class="collapse-toggle" id="menuitem-7-1" type="checkbox"/><label class="tocitem" for="menuitem-7-1"><span class="docs-label">DynamicPPL Contexts</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../developers/contexts/submodel-condition/">Conditioning and fixing in submodels</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-7-2" type="checkbox"/><label class="tocitem" for="menuitem-7-2"><span class="docs-label">Variable Transformations</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../developers/transforms/distributions/">Distributions and the Jacobian</a></li><li><a class="tocitem" href="../../developers/transforms/bijectors/">Bijectors in MCMC</a></li></ul></li><li><input class="collapse-toggle" id="menuitem-7-3" type="checkbox"/><label class="tocitem" for="menuitem-7-3"><span class="docs-label">Inference in Detail</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../developers/inference/variational-inference/">Variational Inference</a></li><li><a class="tocitem" href="../../developers/inference/implementing-samplers/">Implementing Samplers</a></li></ul></li></ul></li><li><a class="tocitem" href="../../faq/">Frequently Asked Questions</a></li><li><a class="tocitem" href="../../api/">API</a></li><li><span class="tocitem">Submodule APIs</span><ul><li><a class="tocitem" href="../../api/Inference/">Inference</a></li><li><a class="tocitem" href="../../api/Optimisation/">Optimisation</a></li><li><a class="tocitem" href="../../api/Variational/">Variational </a></li><li><a class="tocitem" href="../../api/RandomMeasures/">Random measures</a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Probabilistic PCA</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Probabilistic PCA</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/shravanngoswamii/Turing.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/shravanngoswamii/Turing.jl/blob/main/docs/src/tutorials/probabilistic-pca/index.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Probabilistic-PCA"><a class="docs-heading-anchor" href="#Probabilistic-PCA">Probabilistic PCA</a><a id="Probabilistic-PCA-1"></a><a class="docs-heading-anchor-permalink" href="#Probabilistic-PCA" title="Permalink"></a></h1><h2 id="Overview-of-PCA"><a class="docs-heading-anchor" href="#Overview-of-PCA">Overview of PCA</a><a id="Overview-of-PCA-1"></a><a class="docs-heading-anchor-permalink" href="#Overview-of-PCA" title="Permalink"></a></h2><p>Principal component analysis (PCA) is a fundamental technique to analyse and visualise data. It is an unsupervised learning method mainly used for dimensionality reduction.</p><p>For example, we have a data matrix <span>$\mathbf{X} \in \mathbb{R}^{N \times D}$</span>, and we would like to extract <span>$k \ll D$</span> principal components which captures most of the information from the original matrix. The goal is to understand <span>$\mathbf{X}$</span> through a lower dimensional subspace (e.g. two-dimensional subspace for visualisation convenience) spanned by the principal components.</p><p>In order to project the original data matrix into low dimensions, we need to find the principal directions where most of the variations of <span>$\mathbf{X}$</span> lie in. Traditionally, this is implemented via <a href="https://en.wikipedia.org/wiki/Singular_value_decomposition">singular value decomposition (SVD)</a> which provides a robust and accurate computational framework for decomposing matrix into products of rotation-scaling-rotation matrices, particularly for large datasets (see an illustration <a href="https://intoli.com/blog/pca-and-svd/">here</a>):</p><p class="math-container">\[\mathbf{X}_{N \times D} =  \mathbf{U}_{N \times r} \times \boldsymbol{\Sigma}_{r \times r}  \times  \mathbf{V}^T_{r \times D}\]</p><p>where <span>$\Sigma_{r \times r}$</span> contains only <span>$r := \operatorname{rank} \mathbf{X} \leq \min\{N,D\}$</span> non-zero singular values of <span>$\mathbf{X}$</span>. If we pad <span>$\Sigma$</span> with zeros and add arbitrary orthonormal columns to <span>$\mathbf{U}$</span> and <span>$\mathbf{V}$</span>, we obtain the more compact form:<sup class="footnote-reference"><a id="citeref-1" href="#footnote-1" class="footnote-ref">[1]</a><span class="footnote-preview" id="fn-1"></span></sup></p><p class="math-container">\[\mathbf{X}_{N \times D} = \mathbf{U}_{N \times N} \mathbf{\Sigma}_{N \times D} \mathbf{V}_{D \times D}^T\]</p><p>where <span>$\mathbf{U}$</span> and <span>$\mathbf{V}$</span> are unitary matrices (i.e. with orthonormal columns). Such a decomposition always exists for any matrix. Columns of <span>$\mathbf{V}$</span> are the principal directions/axes. The percentage of variations explained can be calculated using the ratios of singular values.<sup class="footnote-reference"><a id="citeref-3" href="#footnote-3" class="footnote-ref">[3]</a><span class="footnote-preview" id="fn-3"></span></sup></p><p>Here we take a probabilistic perspective. For more details and a mathematical derivation, we recommend Bishop&#39;s textbook (Christopher M. Bishop, Pattern Recognition and Machine Learning, 2006). The idea of probabilistic PCA is to find a latent variable <span>$z$</span> that can be used to describe the hidden structure in a dataset.<sup class="footnote-reference"><a id="citeref-2" href="#footnote-2" class="footnote-ref">[2]</a><span class="footnote-preview" id="fn-2"></span></sup> Consider a data set <span>$\mathbf{X}_{D \times N}=\{x_i\}$</span> with <span>$i=1,2,...,N$</span> data points, where each data point <span>$x_i$</span> is <span>$D$</span>-dimensional (i.e. <span>$x_i \in \mathcal{R}^D$</span>). Note that, here we use the flipped version of the data matrix. We aim to represent the original <span>$n$</span> dimensional vector using a lower dimensional latent variable <span>$z_i \in \mathcal{R}^k$</span>.</p><p>We first assume that each latent variable <span>$z_i$</span> is normally distributed:</p><p class="math-container">\[z_i \sim \mathcal{N}(0, I)\]</p><p>and the corresponding data point is generated via projection:</p><p class="math-container">\[x_i | z_i \sim \mathcal{N}(\mathbf{W} z_i + \boldsymbol{μ}, \sigma^2 \mathbf{I})\]</p><p>where the projection matrix <span>$\mathbf{W}_{D \times k}$</span> accommodates the principal axes. The above formula expresses <span>$x_i$</span> as a linear combination of the basis columns in the projection matrix <code>W</code>, where the combination coefficients sit in <code>z_i</code> (they are the coordinates of <code>x_i</code> in the new <span>$k$</span>-dimensional space.). We can also express the above formula in matrix form: <span>$\mathbf{X}_{D \times N} \approx \mathbf{W}_{D \times k} \mathbf{Z}_{k \times N}$</span>. We are interested in inferring <span>$\mathbf{W}$</span>, <span>$μ$</span> and <span>$\sigma$</span>.</p><p>Classical <a href="https://en.wikipedia.org/wiki/Principal_component_analysis">PCA</a> is the limiting case of probabilistic PCA when the noise variance approaches zero, i.e. <span>$\sigma^2 \to 0$</span>. Probabilistic PCA generalises classical PCA; this connection can be seen by marginalising out the latent variable.<sup class="footnote-reference"><a id="citeref-2" href="#footnote-2" class="footnote-ref">[2]</a><span class="footnote-preview" id="fn-2"></span></sup></p><h2 id="The-gene-expression-example"><a class="docs-heading-anchor" href="#The-gene-expression-example">The gene expression example</a><a id="The-gene-expression-example-1"></a><a class="docs-heading-anchor-permalink" href="#The-gene-expression-example" title="Permalink"></a></h2><p>In the first example, we illustrate:</p><ul><li>how to specify the probabilistic model and</li><li>how to perform inference on <span>$\mathbf{W}$</span>, <span>$\boldsymbol{\mu}$</span> and <span>$\sigma$</span> using MCMC.</li></ul><p>We use simulated genome data to demonstrate these. The simulation is inspired by biological measurement of expression of genes in cells, and each cell is characterised by different gene features. While the human genome is (mostly) identical between all the cells in the body, there exist interesting differences in gene expression in different human tissues and disease conditions. One way to investigate certain diseases is to look at differences in gene expression in cells from patients and healthy controls (usually from the same tissue).</p><p>Usually, we can assume that the changes in gene expression only affect a subset of all genes (and these can be linked to diseases in some way). One of the challenges for this kind of data is to explore the underlying structure, e.g. to make the connection between a certain state (healthy/disease) and gene expression. This becomes difficult when the dimension is very large (up to 20000 genes across 1000s of cells). So in order to find structure in this data, it is useful to project the data into a lower dimensional space.</p><p>Regardless of the biological background, the more abstract problem formulation is to project the data living in high-dimensional space onto a representation in lower-dimensional space where most of the variation is concentrated in the first few dimensions. We use PCA to explore underlying structure or pattern which may not necessarily be obvious from looking at the raw data itself.</p><h4 id="Step-1:-configuration-of-dependencies"><a class="docs-heading-anchor" href="#Step-1:-configuration-of-dependencies">Step 1: configuration of dependencies</a><a id="Step-1:-configuration-of-dependencies-1"></a><a class="docs-heading-anchor-permalink" href="#Step-1:-configuration-of-dependencies" title="Permalink"></a></h4><p>First, we load the dependencies used.</p><pre><code class="language-julia hljs">using Turing
+using Mooncake
+using LinearAlgebra, FillArrays
+
+# Packages for visualisation
+using DataFrames, StatsPlots, Measures
+
+# Set a seed for reproducibility.
+using Random
+Random.seed!(1789);</code></pre><p>All packages used in this tutorial are listed here. You can install them via <code>using Pkg; Pkg.add(&quot;package_name&quot;)</code>.</p><div class="admonition is-warning" id="Package-usages:-a405ad7046aa5812"><header class="admonition-header">Package usages:<a class="admonition-anchor" href="#Package-usages:-a405ad7046aa5812" title="Permalink"></a></header><div class="admonition-body"><p>We use <code>DataFrames</code> for instantiating matrices, <code>LinearAlgebra</code> and <code>FillArrays</code> to perform matrix operations; <code>Turing</code> for model specification and MCMC sampling, <code>Mooncake</code> for automatic differentiation when sampling. <code>StatsPlots</code> for visualising the results. <code>, Measures</code> for setting plot margin units. As all examples involve sampling, for reproducibility we set a fixed seed using the <code>Random</code> standard library.</p></div></div><h4 id="Step-2:-Data-generation"><a class="docs-heading-anchor" href="#Step-2:-Data-generation">Step 2: Data generation</a><a id="Step-2:-Data-generation-1"></a><a class="docs-heading-anchor-permalink" href="#Step-2:-Data-generation" title="Permalink"></a></h4><p>Here, we simulate the biological gene expression problem described earlier. We simulate 60 cells, each cell has 9 gene features. This is a simplified problem with only a few cells and genes for demonstration purpose, which is not comparable to the complexity in real-life (e.g. thousands of features for each individual). Even so, spotting the structures or patterns in a 9-feature space would be a challenging task; it would be nice to reduce the dimensionality using p-PCA.</p><p>By design, we manually divide the 60 cells into two groups. the first 3 gene features of the first 30 cells have mean 10, while those of the last 30 cells have mean 10. These two groups of cells differ in the expression of genes.</p><pre><code class="language-julia hljs">n_genes = 9 # D
+n_cells = 60 # N
+
+# create a diagonal block like expression matrix, with some non-informative genes;
+# not all features/genes are informative, some might just not differ very much between cells)
+mat_exp = randn(n_genes, n_cells)
+mat_exp[1:(n_genes ÷ 3), 1:(n_cells ÷ 2)] .+= 10
+mat_exp[(2 * (n_genes ÷ 3) + 1):end, (n_cells ÷ 2 + 1):end] .+= 10</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">3×30 view(::Matrix{Float64}, 7:9, 31:60) with eltype Float64:
+ 11.7413   10.5735   11.3817    8.50923  …   7.38716   8.7734   11.4717
+  9.28533  11.1225    9.43421  10.8904      11.6846   10.7264    9.64063
+  9.92113   8.42122   9.59885   9.90799      9.40715   8.40956  10.2522</code></pre><p>To visualise the <span>$(D=9) \times (N=60)$</span> data matrix <code>mat_exp</code>, we use the <code>heatmap</code> plot.</p><pre><code class="language-julia hljs">heatmap(
+    mat_exp;
+    c=:summer,
+    colors=:value,
+    xlabel=&quot;cell number&quot;,
+    yflip=true,
+    ylabel=&quot;gene feature&quot;,
+    yticks=1:9,
+    colorbar_title=&quot;expression&quot;,
+)</code></pre><img src="index-0b32978c.svg" alt="Example block output"/><p>Note that:</p><ol><li>We have made distinct feature differences between these two groups of cells (it is fairly obvious from looking at the raw data), in practice and with large enough data sets, it is often impossible to spot the differences from the raw data alone.</li><li>If you have some patience and compute resources you can increase the size of the dataset, or play around with the noise levels to make the problem increasingly harder.</li></ol><h4 id="Step-3:-Create-the-pPCA-model"><a class="docs-heading-anchor" href="#Step-3:-Create-the-pPCA-model">Step 3: Create the pPCA model</a><a id="Step-3:-Create-the-pPCA-model-1"></a><a class="docs-heading-anchor-permalink" href="#Step-3:-Create-the-pPCA-model" title="Permalink"></a></h4><p>Here we construct the probabilistic model <code>pPCA()</code>. As per the p-PCA formula, we think of each row (i.e. each gene feature) following an <span>$N=60$</span> dimensional multivariate normal distribution centred around the corresponding row of <span>$\mathbf{W}_{D \times k} \times \mathbf{Z}_{k \times N} + \boldsymbol{\mu}_{D \times N}$</span>.</p><pre><code class="language-julia hljs">@model function pPCA(X::AbstractMatrix{&lt;:Real}, k::Int)
+    # retrieve the dimension of input matrix X.
+    N, D = size(X)
+
+    # weights/loadings W
+    W ~ filldist(Normal(), D, k)
+
+    # latent variable z
+    Z ~ filldist(Normal(), k, N)
+
+    # mean offset
+    μ ~ MvNormal(Zeros(D), I)
+    genes_mean = W * Z .+ reshape(μ, n_genes, 1)
+    return X ~ arraydist([MvNormal(m, I) for m in eachcol(genes_mean&#39;)])
+end;</code></pre><p>The function <code>pPCA()</code> accepts:</p><ol><li>a data array <span>$\mathbf{X}$</span> (with no. of instances x dimension no. of features, NB: it is a transpose of the original data matrix);</li><li>an integer <span>$k$</span> which indicates the dimension of the latent space (the space the original feature matrix is projected onto).</li></ol><p>Specifically:</p><ol><li>it first extracts the dimension <span>$D$</span> and number of instances <span>$N$</span> of the input matrix;</li><li>draw samples of each entries of the projection matrix <span>$\mathbf{W}$</span> from a standard normal;</li><li>draw samples of the latent variable <span>$\mathbf{Z}_{k \times N}$</span> from an MND;</li><li>draw samples of the offset <span>$\boldsymbol{\mu}$</span> from an MND, assuming uniform offset for all instances;</li><li>Finally, we iterate through each gene dimension in <span>$\mathbf{X}$</span>, and define an MND for the sampling distribution (i.e. likelihood).</li></ol><h4 id="Step-4:-Sampling-based-inference-of-the-pPCA-model"><a class="docs-heading-anchor" href="#Step-4:-Sampling-based-inference-of-the-pPCA-model">Step 4: Sampling-based inference of the pPCA model</a><a id="Step-4:-Sampling-based-inference-of-the-pPCA-model-1"></a><a class="docs-heading-anchor-permalink" href="#Step-4:-Sampling-based-inference-of-the-pPCA-model" title="Permalink"></a></h4><p>Here we aim to perform MCMC sampling to infer the projection matrix <span>$\mathbf{W}_{D \times k}$</span>, the latent variable matrix <span>$\mathbf{Z}_{k \times N}$</span>, and the offsets <span>$\boldsymbol{\mu}_{N \times 1}$</span>.</p><p>We run the inference using the NUTS sampler. By default, <code>sample</code> samples a single chain (in this case with 500 samples). You can also use <a href="../../usage/sampler-visualisation/">different samplers</a> if you wish.</p><pre><code class="language-julia hljs">setprogress!(false)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">[ Info: progress logging is disabled globally</code></pre><pre><code class="language-julia hljs">k = 2 # k is the dimension of the projected space, i.e. the number of principal components/axes of choice
+ppca = pPCA(mat_exp&#39;, k) # instantiate the probabilistic model
+chain_ppca = sample(ppca, NUTS(; adtype=AutoMooncake()), 500);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌ Info: Found initial step size
+└   ϵ = 0.4</code></pre><p>The samples are saved in <code>chain_ppca</code>, which is a <code>FlexiChains.VNChain</code> object. Sampling statistics such as R-hat, ESS, mean estimates, and so on can be obtained from this:</p><pre><code class="language-julia hljs">using FlexiChains
+
+summarystats(chain_ppca)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiSummary (9 statistics)</span><span class="sgr90"> ─────────────────────────────────────────────────╮</span>
+<span class="sgr90">│</span> <span class="sgr37">  iter    collapsed</span>                                                          <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr37">  chain   collapsed</span>                                                          <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ stat  = [mean, std, mcse, ess_bulk, ess_tail, rhat, q5, q50, q95]</span>          <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Parameters (147)</span><span class="sgr90"> ── AbstractPPL.VarName</span>                                      <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  W[1, 1], W[2, 1], W[3, 1], W[4, 1], W[5, 1], W[6, 1], W[7, 1]      <span class="sgr90">│</span>
+<span class="sgr90">│</span>           W[8, 1], …, μ[3], μ[4], μ[5], μ[6], μ[7], μ[8], μ[9]               <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Extras (14)</span>                                                                  <span class="sgr90">│</span>
+<span class="sgr90">│</span>  <span class="sgr32">Float64</span>  n_steps, is_accept, acceptance_rate, log_density                   <span class="sgr90">│</span>
+<span class="sgr90">│</span>           hamiltonian_energy, hamiltonian_energy_error                       <span class="sgr90">│</span>
+<span class="sgr90">│</span>           max_hamiltonian_energy_error, tree_depth, numerical_error          <span class="sgr90">│</span>
+<span class="sgr90">│</span>           step_size, nom_step_size, logprior, loglikelihood, logjoint        <span class="sgr90">│</span>
+<span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
+<span class="sgr90">│</span> <span class="sgr1">Summary</span>                                                                      <span class="sgr90">│</span>
+<span class="sgr90">│</span>  param    mean     std     mcse    …  rhat    q5       q50      q95          <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[1, 1]  -1.9251  1.8708  0.6037     1.0587  -3.6226  -2.7943  2.3888       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[2, 1]  -2.0109  1.9409  0.6299     1.0236  -3.6746  -2.9091  2.6594       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[3, 1]  -1.8695  1.8340  0.5923     1.0899  -3.5393  -2.6170  2.3564       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[4, 1]  -0.0163  0.2580  0.1967     1.5884  -0.4506  -0.0137  0.4105       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[5, 1]  -0.0959  0.4030  0.3194  …  1.7341  -0.6709  -0.1488  0.6400       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[6, 1]  -0.0390  0.1615  0.0109     1.0028  -0.2956  -0.0444  0.2387       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[7, 1]  1.9819   1.9059  0.6386     1.0281  -2.6135  2.8466   3.5847       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[8, 1]  1.9469   1.9128  0.6119     1.0926  -2.7364  2.7474   3.6374       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  W[9, 1]  2.0062   1.9262  0.6231     1.0394  -2.5821  2.8992   3.7259       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  ⋮                                 ⋱                                         <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[1]     4.8100   0.3216  0.0242     0.9986  4.2643   4.8090   5.3220       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[2]     5.1045   0.3263  0.0274  …  0.9980  4.5384   5.1001   5.6226       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[3]     4.7952   0.3229  0.0240     0.9991  4.2463   4.7956   5.2915       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[4]     -0.1138  0.1422  0.0062     0.9991  -0.3488  -0.1066  0.1023       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[5]     0.1071   0.1535  0.0089     1.0076  -0.1413  0.1099   0.3406       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[6]     -0.0462  0.1252  0.0048     0.9986  -0.2530  -0.0500  0.1432       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[7]     5.0208   0.3273  0.0251  …  0.9996  4.4822   5.0188   5.5487       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[8]     5.0378   0.3378  0.0259     0.9991  4.4870   5.0341   5.5622       <span class="sgr90">│</span>
+<span class="sgr90">│</span>  μ[9]     4.8611   0.3320  0.0241     0.9986  4.2999   4.8510   5.4040       <span class="sgr90">│</span>
+<span class="sgr90">╰──────────────────────────────────────────────────────────────────────────────╯</span></code></pre><h4 id="Step-5:-posterior-predictive-checks"><a class="docs-heading-anchor" href="#Step-5:-posterior-predictive-checks">Step 5: posterior predictive checks</a><a id="Step-5:-posterior-predictive-checks-1"></a><a class="docs-heading-anchor-permalink" href="#Step-5:-posterior-predictive-checks" title="Permalink"></a></h4><p>We try to reconstruct the input data using the posterior mean as parameter estimates. We first retrieve the samples for the projection matrix <code>W</code> from <code>chain_ppca</code>. Then we calculate the mean value for each element in <span>$W$</span>, averaging over the whole chain of samples.</p><pre><code class="language-julia hljs"># Extract parameter estimates for predicting x - mean of posterior
+W = mean(chain_ppca[@varname(W)])
+Z = mean(chain_ppca[@varname(Z)])
+μ = mean(chain_ppca[@varname(μ)])
+
+mat_rec = W * Z .+ repeat(μ; inner=(1, n_cells))</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">9×60 Matrix{Float64}:
+  6.44097     6.53263      6.75585     …   3.24598     3.35023     3.10137
+  6.76423     6.83596      7.12461         3.63275     3.59412     3.23961
+  6.42376     6.53713      6.69766         3.11209     3.36292     3.21709
+ -0.159498   -0.191214    -0.114262        0.092049   -0.106665   -0.236692
+  0.0897361   0.0404874    0.175911        0.392096    0.0667245  -0.157516
+ -0.0101966  -0.00674884  -0.00589838  …  -0.0885817  -0.0767007  -0.075484
+  3.43481     3.39128      3.04403         6.28822     6.49317     6.94952
+  3.35041     3.23698      3.05911         6.75939     6.52662     6.69669
+  3.18825     3.1074       2.84088         6.39205     6.37354     6.69064</code></pre><pre><code class="language-julia hljs">heatmap(
+    mat_rec;
+    c=:summer,
+    colors=:value,
+    xlabel=&quot;cell number&quot;,
+    yflip=true,
+    ylabel=&quot;gene feature&quot;,
+    yticks=1:9,
+    colorbar_title=&quot;expression&quot;,
+)</code></pre><img src="index-e647964d.svg" alt="Example block output"/><p>We can quantitatively check the absolute magnitudes of the column average of the gap between <code>mat_exp</code> and <code>mat_rec</code>:</p><pre><code class="language-julia hljs">diff_matrix = mat_exp .- mat_rec
+for col in 4:6
+    @assert abs(mean(diff_matrix[:, col])) &lt;= 0.5
+end</code></pre><p>We observe that, using posterior mean, the recovered data matrix <code>mat_rec</code> has values align with the original data matrix - particularly the same pattern in the first and last 3 gene features are captured, which implies the inference and p-PCA decomposition are successful. This is satisfying as we have just projected the original 9-dimensional space onto a 2-dimensional space - some info has been cut off in the projection process, but we haven&#39;t lost any important info, e.g. the key differences between the two groups. The is the desirable property of PCA: it picks up the principal axes along which most of the (original) data variations cluster, and remove those less relevant. If we choose the reduced space dimension <span>$k$</span> to be exactly <span>$D$</span> (the original data dimension), we would recover exactly the same original data matrix <code>mat_exp</code>, i.e. all information will be preserved.</p><p>Now we have represented the original high-dimensional data in two dimensions, without losing the key information about the two groups of cells in the input data. Finally, the benefits of performing PCA is to analyse and visualise the dimension-reduced data in the projected, low-dimensional space. we save the dimension-reduced matrix <span>$\mathbf{Z}$</span> as a <code>DataFrame</code>, rename the columns and visualise the first two dimensions.</p><pre><code class="language-julia hljs">df_pca = DataFrame(Z&#39;, :auto)
+rename!(df_pca, Symbol.([&quot;z&quot; * string(i) for i in collect(1:k)]))
+df_pca[!, :type] = repeat([1, 2]; inner=n_cells ÷ 2)
+
+scatter(df_pca[:, :z1], df_pca[:, :z2]; xlabel=&quot;z1&quot;, ylabel=&quot;z2&quot;, group=df_pca[:, :type])</code></pre><img src="index-42275217.svg" alt="Example block output"/><p>We see the two groups are well separated in this 2-D space. As an unsupervised learning method, performing PCA on this dataset gives membership for each cell instance. Another way to put it: 2 dimensions is enough to capture the main structure of the data.</p><h4 id="Further-extension:-automatic-choice-of-the-number-of-principal-components-with-ARD"><a class="docs-heading-anchor" href="#Further-extension:-automatic-choice-of-the-number-of-principal-components-with-ARD">Further extension: automatic choice of the number of principal components with ARD</a><a id="Further-extension:-automatic-choice-of-the-number-of-principal-components-with-ARD-1"></a><a class="docs-heading-anchor-permalink" href="#Further-extension:-automatic-choice-of-the-number-of-principal-components-with-ARD" title="Permalink"></a></h4><p>A direct question arises from above practice is: how many principal components do we want to keep, in order to sufficiently represent the latent structure in the data? This is a very central question for all latent factor models, i.e. how many dimensions are needed to represent that data in the latent space. In the case of PCA, there exist a lot of heuristics to make that choice. For example, We can tune the number of principal components using empirical methods such as cross-validation based on some criteria such as MSE between the posterior predicted (e.g. mean predictions) data matrix and the original data matrix or the percentage of variation explained <sup class="footnote-reference"><a id="citeref-3" href="#footnote-3" class="footnote-ref">[3]</a><span class="footnote-preview" id="fn-3"></span></sup>.</p><p>For p-PCA, this can be done in an elegant and principled way, using a technique called <em>Automatic Relevance Determination</em> (ARD). ARD can help pick the correct number of principal directions by regularising the solution space using a parameterised, data-dependent prior distribution that effectively prunes away redundant or superfluous features <sup class="footnote-reference"><a id="citeref-4" href="#footnote-4" class="footnote-ref">[4]</a><span class="footnote-preview" id="fn-4"></span></sup>. Essentially, we are using a specific prior over the factor loadings <span>$\mathbf{W}$</span> that allows us to prune away dimensions in the latent space. The prior is determined by a precision hyperparameter <span>$\alpha$</span>. Here, smaller values of <span>$\alpha$</span> correspond to more important components. You can find more details about this in, for example, Bishop (2006) <sup class="footnote-reference"><a id="citeref-5" href="#footnote-5" class="footnote-ref">[5]</a><span class="footnote-preview" id="fn-5"></span></sup>.</p><pre><code class="language-julia hljs">@model function pPCA_ARD(X)
+    # Dimensionality of the problem.
+    N, D = size(X)
+
+    # latent variable Z
+    Z ~ filldist(Normal(), D, N)
+
+    # weights/loadings w with Automatic Relevance Determination part
+    α ~ filldist(Gamma(1.0, 1.0), D)
+    W ~ filldist(MvNormal(zeros(D), 1.0 ./ sqrt.(α)), D)
+
+    mu = (W&#39; * Z)&#39;
+
+    tau ~ Gamma(1.0, 1.0)
+    return X ~ arraydist([MvNormal(m, 1.0 / sqrt(tau)) for m in eachcol(mu)])
+end;</code></pre><p>Instead of drawing samples of each entry in <span>$\mathbf{W}$</span> from a standard normal, this time we repeatedly draw <span>$D$</span> samples from the <span>$D$</span>-dimensional MND, forming a <span>$D \times D$</span> matrix <span>$\mathbf{W}$</span>. This matrix is a function of <span>$\alpha$</span> as the samples are drawn from the MND parameterised by <span>$\alpha$</span>. We also introduce a hyper-parameter <span>$\tau$</span> which is the precision in the sampling distribution. We also re-parametrise the sampling distribution, i.e. each dimension across all instances is a 60-dimensional multivariate normal distribution. Re-parametrisation can sometimes accelerate the sampling process.</p><p>We instantiate the model and ask Turing to sample from it using NUTS sampler. The sample trajectories of <span>$\alpha$</span> is plotted using the <code>plot</code> function from the package <code>StatsPlots</code>.</p><pre><code class="language-julia hljs">ppca_ARD = pPCA_ARD(mat_exp&#39;) # instantiate the probabilistic model
+chain_ppcaARD = sample(ppca_ARD, NUTS(; adtype=AutoMooncake()), 500) # sampling
+plot(chain_ppcaARD, [@varname(α)]; margin=6.0mm)</code></pre><img src="index-38b39021.svg" alt="Example block output"/><p>Again, we do some inference diagnostics. Here we look at the convergence of the chains for the <span>$α$</span> parameter. This parameter determines the relevance of individual components. We see that the chains have converged and the posterior of the <span>$\alpha$</span> parameters is centred around much smaller values in two instances. In the following, we will use the mean of the small values to select the <em>relevant</em> dimensions (remember that, smaller values of <span>$\alpha$</span> correspond to more important components.). We can clearly see from the values of <span>$\alpha$</span> that two of its values are smaller, which implies that there should be two dimensions for this dataset.</p><pre><code class="language-julia hljs"># Extract parameter mean estimates of the posterior
+W = mean(chain_ppcaARD[@varname(W)])
+Z = mean(chain_ppcaARD[@varname(Z)])
+α = mean(chain_ppcaARD[@varname(α)])
+plot(α; label=&quot;α&quot;)</code></pre><img src="index-f515bd99.svg" alt="Example block output"/><p>We can inspect <code>α</code> to see which elements are small (i.e. high relevance). To do this, we first sort <code>α</code> using <code>sortperm()</code> (in ascending order by default), and record the indices of the first two smallest values (among the <span>$D=9$</span> <span>$\alpha$</span> values). After picking the desired principal directions, we extract the corresponding subset loading vectors from <span>$\mathbf{W}$</span>, and the corresponding dimensions of <span>$\mathbf{Z}$</span>. We obtain a posterior predicted matrix <span>$\mathbf{X} \in \mathbb{R}^{2 \times 60}$</span> as the product of the two sub-matrices, and compare the recovered info with the original matrix.</p><pre><code class="language-julia hljs">α_indices = sortperm(α)[1:2]
+k = size(α_indices)[1]
+X_rec = (W[α_indices, :])&#39; * Z[α_indices, :]
+
+df_rec = DataFrame(X_rec&#39;, :auto)
+heatmap(
+    X_rec;
+    c=:summer,
+    colors=:value,
+    xlabel=&quot;cell number&quot;,
+    yflip=true,
+    ylabel=&quot;gene feature&quot;,
+    yticks=1:9,
+    colorbar_title=&quot;expression&quot;,
+)</code></pre><img src="index-d7390b91.svg" alt="Example block output"/><p>We observe that, the data in the original space is recovered with key information, the distinct feature values in the first and last three genes for the two cell groups, are preserved. We can also examine the data in the dimension-reduced space, i.e. the selected components (rows) in <span>$\mathbf{Z}$</span>.</p><pre><code class="language-julia hljs">df_pro = DataFrame(Z[α_indices, :]&#39;, :auto)
+rename!(df_pro, Symbol.([&quot;z&quot; * string(i) for i in collect(1:k)]))
+df_pro[!, :type] = repeat([1, 2]; inner=n_cells ÷ 2)
+scatter(
+    df_pro[:, 1], df_pro[:, 2]; xlabel=&quot;z1&quot;, ylabel=&quot;z2&quot;, color=df_pro[:, &quot;type&quot;], label=&quot;&quot;
+)</code></pre><img src="index-f713b94b.svg" alt="Example block output"/><p>This plot is very similar to the low-dimensional plot above, with the <em>relevant</em> dimensions chosen based on the values of <span>$α$</span> via ARD. When you are in doubt about the number of dimensions to project onto, ARD might provide an answer to that question.</p><h2 id="Final-comments."><a class="docs-heading-anchor" href="#Final-comments.">Final comments.</a><a id="Final-comments.-1"></a><a class="docs-heading-anchor-permalink" href="#Final-comments." title="Permalink"></a></h2><p>p-PCA is a linear map which linearly transforms the data between the original and projected spaces. It can also be thought of as a matrix factorisation method, in which <span>$\mathbf{X}=(\mathbf{W} \times \mathbf{Z})^T$</span>. The projection matrix can be understood as a new basis in the projected space, and <span>$\mathbf{Z}$</span> are the new coordinates.</p><section class="footnotes is-size-7"><ul><li class="footnote" id="footnote-1"><a class="tag is-link" href="#citeref-1">1</a>Gilbert Strang, <em>Introduction to Linear Algebra</em>, 5th Ed., Wellesley-Cambridge Press, 2016.</li><li class="footnote" id="footnote-2"><a class="tag is-link" href="#citeref-2">2</a>Probabilistic PCA by TensorFlow, &quot;https://www.tensorflow.org/probability/examples/Probabilistic_PCA&quot;.</li><li class="footnote" id="footnote-3"><a class="tag is-link" href="#citeref-3">3</a>Gareth M. James, Daniela Witten, Trevor Hastie, Robert Tibshirani, <em>An Introduction to Statistical Learning</em>, Springer, 2013.</li><li class="footnote" id="footnote-4"><a class="tag is-link" href="#citeref-4">4</a>David Wipf, Srikantan Nagarajan, <em>A New View of Automatic Relevance Determination</em>, NIPS 2007.</li><li class="footnote" id="footnote-5"><a class="tag is-link" href="#citeref-5">5</a>Christopher Bishop, <em>Pattern Recognition and Machine Learning</em>, Springer, 2006.</li></ul></section></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bayesian-differential-equations/">« Bayesian Differential Equations</a><a class="docs-footer-nextpage" href="../bayesian-time-series-analysis/">Bayesian Time Series Analysis »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 12:34">Thursday 31 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
