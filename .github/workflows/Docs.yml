@@ -23,10 +23,6 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        julia-version: ['1', '1.11']
     env:
       # Several pages sample their chains with MCMCThreads.
       JULIA_NUM_THREADS: 4
@@ -36,14 +32,13 @@ jobs:
       - name: Build and deploy Documenter.jl docs
         uses: TuringLang/actions/DocsDocumenter@main
         with:
-          julia-version: ${{ matrix.julia-version }}
-          # Both jobs would write the same preview folder, so only one deploys.
-          deploy: ${{ matrix.julia-version == '1.11' }}
+          # Julia only reads docs/Manifest-v1.13.toml on 1.13, so change both together.
+          julia-version: '1.13'
 
       - name: Upload the built site
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: docs-build-julia-${{ matrix.julia-version }}
+          name: docs-build
           path: docs/build
           if-no-files-found: ignore
