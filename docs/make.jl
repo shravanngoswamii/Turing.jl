@@ -98,7 +98,7 @@ makedocs(;
     ],
     checkdocs=:exports,
     doctest=false,
-    warnonly=true,
+    warnonly=Documenter.except(:eval_block, :example_block, :setup_block),
     plugins=[links],
 )
 
