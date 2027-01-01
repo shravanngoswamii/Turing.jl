@@ -102,10 +102,12 @@ This example is taken from [this Turing.jl issue](https://github.com/TuringLang/
 ```@example 1
 @model function initial_bad2()
     x ~ Exponential(100)
-    y ~ Uniform(0, x)
+    y ~ Uniform(0, x; check_args=false)
 end
 model = initial_bad2() | (y=50.0,)
 ```
+
+(Without `check_args=false`, `Uniform(0, x)` throws a `DomainError` if the sampler tries a value of `x` so small that it rounds to 0.)
 
 The problem here is that HMC's default initialisation strategy is `InitFromUniform(-2, 2)`: in other words, it attempts to find initial values for transformed parameters inside the region of `[-2, 2]`.
 For a distribution of `Exponential(100)`, the appropriate transformation is `log(x)` (see the [variable transformation docs](../../developers/transforms/distributions/index.md) for more info).
