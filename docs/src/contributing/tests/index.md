@@ -2,16 +2,17 @@
 
 ## Running all tests
 
-For any Julia repository, you can run the whole suite by running `julia --project=.` from the root of the Turing repository, and then running
+For any Julia repository, you can run the whole suite by running `julia --project=.` from the root of the Turing repository, pressing `]` to enter the Pkg REPL, and then running
 
-```julia
-]test
+```text
+pkg> test
 ```
 
 or equivalently
 
 ```julia
-import Pkg; Pkg.test()
+import Pkg
+Pkg.test()
 ```
 
 ## Running a subset of tests
@@ -36,13 +37,14 @@ For the main Turing.jl repository, we can't use TestPicker.jl (yet).
 You can, however, run specific test files using the `test_args` keyword argument of `Pkg.test()`.
 
 ```julia
-import Pkg; Pkg.test("Turing"; test_args=["optim", "hmc", "--skip", "ext"])
+import Pkg
+Pkg.test("Turing"; test_args=["optim", "hmc", "--skip", "ext"])
 ```
 
 The above command would run all files with "optim" or "hmc" in their path, such as `test/optimisation/Optimisation.jl`, but not files with "ext" in their path.
 Alternatively, you can set these arguments as command line arguments when you run Julia:
 
-```julia
+```bash
 julia --project=. -e 'import Pkg; Pkg.test(; test_args=ARGS)' -- optim hmc --skip ext
 ```
 

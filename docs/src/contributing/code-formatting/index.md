@@ -8,14 +8,14 @@ All code must be formatted before submitting a pull request, and ideally with ev
 We use v1 of JuliaFormatter (as of the time of writing, JuliaFormatter v2 is still somewhat unreliable).
 Make sure to install it in your *global* Julia environment (not the project environment, as adding it to the `Project.toml` would make it an invalid dependency of the project):
 
-```julia
+```bash
 # Do not include `--project=...` here
 julia -e 'using Pkg; Pkg.add(name="JuliaFormatter", version="1"); Pkg.pin("JuliaFormatter")'
 ```
 
 To format all Julia files in the current directory and subdirectories:
 
-```julia
+```bash
 julia -e 'using JuliaFormatter; format(".")'
 ```
 

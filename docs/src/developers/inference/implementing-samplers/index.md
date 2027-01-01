@@ -200,7 +200,7 @@ That means that we're ready to implement the only thing that really matters: `Ab
 `AbstractMCMC.step` defines the MCMC iteration of our `MALA` given the current `MALAState`. Specifically, the signature of the function is as follows:
 
 ```julia
-function AbstractMCMC.step(
+AbstractMCMC.step(
     # The RNG to ensure reproducibility.
     rng::Random.AbstractRNG,
     # The model that defines our target.
@@ -224,7 +224,7 @@ But by wrapping the model in `AbstractMCMC.LogDensityModel`, it allows samplers 
 All in all, that means that the signature for our `AbstractMCMC.step` is going to be the following:
 
 ```julia
-function AbstractMCMC.step(
+AbstractMCMC.step(
     rng::Random.AbstractRNG,
     # `LogDensityModel` so we know we're working with LogDensityProblems.jl model.
     model::AbstractMCMC.LogDensityModel,

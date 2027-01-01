@@ -61,11 +61,11 @@ julia --project=.
 ```
 
 This will start Julia with the current directory as the active environment.
-Then, you can run:
+Then, you can press `]` to enter the Pkg REPL and run:
 
-```julia
-] dev ./Turing.jl
-] dev ./DynamicPPL.jl
+```text
+pkg> dev ./Turing.jl
+pkg> dev ./DynamicPPL.jl
 ```
 
 That way, each time you restart your Julia session, you will pick up the latest changes from your local copy of the source code for both Turing.jl and DynamicPPL.jl.
