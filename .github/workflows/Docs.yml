@@ -23,7 +23,22 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    env:
+      # Several pages sample their chains with MCMCThreads.
+      JULIA_NUM_THREADS: 4
+      JULIA_DEBUG: Documenter
 
     steps:
       - name: Build and deploy Documenter.jl docs
         uses: TuringLang/actions/DocsDocumenter@main
+        with:
+          # Julia only reads docs/Manifest-v1.13.toml on 1.13, so change both together.
+          julia-version: '1.13'
+
+      - name: Upload the built site
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-build
+          path: docs/build
+          if-no-files-found: ignore

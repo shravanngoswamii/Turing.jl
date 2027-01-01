@@ -1,0 +1,36 @@
+name: Update docs manifest
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    env:
+      JULIA_PKG_PRECOMPILE_AUTO: 0
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: '1.13'
+
+      - name: Update the docs environment
+        run: julia --project=docs --color=yes -e 'using Pkg; Pkg.update()'
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: update-docs-manifest
+          add-paths: docs/Manifest-v1.13.toml
+          commit-message: Update the docs manifest
+          title: Update the docs manifest
+          # GitHub does not start workflows on a pull request opened with the default token.
+          body: Close and reopen this pull request to start the docs build.
