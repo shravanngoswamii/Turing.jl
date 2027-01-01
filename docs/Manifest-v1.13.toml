@@ -308,8 +308,9 @@ version = "1.11.0"
 
 [[deps.Bijectors]]
 deps = ["ADTypes", "AbstractPPL", "ArgCheck", "ChangesOfVariables", "Distributions", "DocStringExtensions", "FillArrays", "Functors", "InverseFunctions", "IrrationalConstants", "LinearAlgebra", "LogExpFunctions", "MappedArrays", "Random", "Reexport", "Roots", "SparseArrays", "Statistics", "Test"]
-git-tree-sha1 = "17df1b13f478d38279c44d368332c73a344692e2"
-registries = "General"
+git-tree-sha1 = "9eef704e7deac7ea34757ba97acd6fd9f3de4524"
+repo-rev = "sg/keep-truncate-in-bounds"
+repo-url = "https://github.com/shravanngoswamii/Bijectors.jl"
 uuid = "76274a88-744f-5084-9051-94815aaf08c4"
 version = "0.16.6"
 
