@@ -2,6 +2,7 @@ using Documenter
 using Turing
 
 using DocumenterInterLinks
+using Random
 
 links = InterLinks(
     "DynamicPPL" => "https://turinglang.org/DynamicPPL.jl/stable/",
@@ -20,6 +21,9 @@ links = InterLinks(
 DocMeta.setdocmeta!(Turing, :DocTestSetup, :(using Turing); recursive=true)
 
 Turing.setprogress!(false)
+
+# Some pages sample without setting a seed, and a rebuild should give the same results.
+Random.seed!(0)
 
 makedocs(;
     sitename="Turing",
