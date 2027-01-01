@@ -22,8 +22,8 @@ First we define the map
 
 \begin{equation*}
 \begin{split}
-  L_{\epsilon}: \quad & \mathbb{R}^d \times \mathbb{R}^d \to \mathbb{R}^d \times \mathbb{R}^d \\
-  & (x, p) \mapsto (\tilde{x}, \tilde{p}) := L_{\epsilon}(x, p)
+L_{\epsilon}: \quad & \mathbb{R}^d \times \mathbb{R}^d \to \mathbb{R}^d \times \mathbb{R}^d \\
+& (x, p) \mapsto (\tilde{x}, \tilde{p}) := L_{\epsilon}(x, p)
 \end{split}
 \end{equation*}
 
@@ -31,10 +31,10 @@ as
 
 \begin{equation*}
 \begin{split}
-  p_{1 / 2} &:= p + \frac{\epsilon}{2} \nabla \log \gamma(x) \\
-  \tilde{x} &:= x + \epsilon M^{-1} p_{1 /2 } \\
-  p_1 &:= p_{1 / 2} + \frac{\epsilon}{2} \nabla \log \gamma(\tilde{x}) \\
-  \tilde{p} &:= - p_1
+p_{1 / 2} &:= p + \frac{\epsilon}{2} \nabla \log \gamma(x) \\
+\tilde{x} &:= x + \epsilon M^{-1} p_{1 /2 } \\
+p_1 &:= p_{1 / 2} + \frac{\epsilon}{2} \nabla \log \gamma(\tilde{x}) \\
+\tilde{p} &:= - p_1
 \end{split}
 \end{equation*}
 
@@ -43,14 +43,14 @@ We then define the MALA kernel as follows: given the current iterate $x_i$, we s
 
 \begin{equation*}
 \begin{split}
-  p &\sim \mathcal{N}(0, M) \\
-  (\tilde{x}, \tilde{p}) &:= L_{\epsilon}(x_i, p) \\
-  \alpha &:= \min \left\{ 1, \frac{\bar{\gamma}(\tilde{x}, \tilde{p})}{\bar{\gamma}(x_i, p)} \right\} \\
-  x_{i + 1} &:=
-  \begin{cases}
-    \tilde{x} \quad & \text{ with prob. } \alpha \\
-    x_i       \quad & \text{ with prob. } 1 - \alpha
-  \end{cases}
+p &\sim \mathcal{N}(0, M) \\
+(\tilde{x}, \tilde{p}) &:= L_{\epsilon}(x_i, p) \\
+\alpha &:= \min \left\{ 1, \frac{\bar{\gamma}(\tilde{x}, \tilde{p})}{\bar{\gamma}(x_i, p)} \right\} \\
+x_{i + 1} &:=
+\begin{cases}
+\tilde{x} \quad & \text{ with prob. } \alpha \\
+x_i       \quad & \text{ with prob. } 1 - \alpha
+\end{cases}
 \end{split}
 \end{equation*}
 
@@ -60,9 +60,9 @@ i.e. we accept the proposal $\tilde{x}$ with probability $\alpha$ and reject it,
 
 There are a few things we need from the "target" / "model" / density that we want to sample from:
 
-1. We need access to log-density *evaluations* $\log \gamma(x)$ so we can compute the acceptance ratio involving $\log \bar{\gamma}(x, p)$.
-2. We need access to log-density *gradients* $\nabla \log \gamma(x)$ so we can compute the Leapfrog steps $L_{\epsilon}(x, p)$.
-3. We also need access to the "size" of the model so we can determine the size of $M$.
+ 1. We need access to log-density *evaluations* $\log \gamma(x)$ so we can compute the acceptance ratio involving $\log \bar{\gamma}(x, p)$.
+ 2. We need access to log-density *gradients* $\nabla \log \gamma(x)$ so we can compute the Leapfrog steps $L_{\epsilon}(x, p)$.
+ 3. We also need access to the "size" of the model so we can determine the size of $M$.
 
 Luckily for us, there is a package called [LogDensityProblems.jl](https://github.com/tpapp/LogDensityProblems.jl) which provides an interface for *exactly* this!
 
@@ -80,13 +80,15 @@ end
 # Specifies what input length the model expects.
 LogDensityProblems.dimension(model::IsotropicNormalModel) = length(model.mean)
 # Implementation of the log-density evaluation of the model.
-function LogDensityProblems.logdensity(model::IsotropicNormalModel, x::AbstractVector{<:Real})
-    return - sum(abs2, x .- model.mean) / 2
+function LogDensityProblems.logdensity(
+    model::IsotropicNormalModel, x::AbstractVector{<:Real}
+)
+    return -sum(abs2, x .- model.mean) / 2
 end
 ```
 
 This gives us all of the properties we want for our MALA sampler with the exception of the computation of the *gradient* $\nabla \log \gamma(x)$.
-There is the method `LogDensityProblems.logdensity_and_gradient` which should return a 2-tuple where the first entry is the evaluation of the logdensity $\log \gamma(x)$ and the second entry is the gradient $\nabla \log \gamma(x)$. 
+There is the method `LogDensityProblems.logdensity_and_gradient` which should return a 2-tuple where the first entry is the evaluation of the logdensity $\log \gamma(x)$ and the second entry is the gradient $\nabla \log \gamma(x)$.
 
 There are two ways to "implement" this method: 1) we implement it by hand, which is feasible in the case of our `IsotropicNormalModel`, or 2) we defer the implementation of this to an automatic differentiation backend.
 
@@ -94,7 +96,9 @@ To implement it by hand we can simply do
 
 ```@example 1
 # Tell LogDensityProblems.jl that first-order, i.e. gradient information, is available.
-LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel}) = LogDensityProblems.LogDensityOrder{1}()
+function LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel})
+    LogDensityProblems.LogDensityOrder{1}()
+end
 
 # Implement `logdensity_and_gradient`.
 function LogDensityProblems.logdensity_and_gradient(model::IsotropicNormalModel, x)
@@ -108,7 +112,7 @@ Let's just try it out:
 
 ```@example 1
 # Instantiate the problem.
-model = IsotropicNormalModel([-5., 0., 5.])
+model = IsotropicNormalModel([-5.0, 0.0, 5.0])
 # Create some example input that we can test on.
 x_example = randn(LogDensityProblems.dimension(model))
 # Evaluate!
@@ -119,7 +123,9 @@ To defer it to an automatic differentiation backend, we can do
 
 ```@example 1
 # Tell LogDensityProblems.jl we only have access to 0-th order information.
-LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel}) = LogDensityProblems.LogDensityOrder{0}()
+function LogDensityProblems.capabilities(::Type{<:IsotropicNormalModel})
+    LogDensityProblems.LogDensityOrder{0}()
+end
 
 # Use `LogDensityProblemsAD`'s `ADgradient` in combination with some AD backend to implement `logdensity_and_gradient`.
 using LogDensityProblemsAD, ADTypes, ForwardDiff
@@ -191,9 +197,9 @@ end
 
 We currently have three things:
 
-1. A `AbstractMCMC.AbstractSampler` implementation called `MALA`.
-2. A state `MALAState` for our sampler `MALA`.
-3. A sample `MALASample` for our sampler `MALA`.
+ 1. A `AbstractMCMC.AbstractSampler` implementation called `MALA`.
+ 2. A state `MALAState` for our sampler `MALA`.
+ 3. A sample `MALASample` for our sampler `MALA`.
 
 That means that we're ready to implement the only thing that really matters: `AbstractMCMC.step`.
 
@@ -210,7 +216,7 @@ AbstractMCMC.step(
     # The current sampler `state`.
     state;
     # Additional keyword arguments that we may or may not need.
-    kwargs...
+    kwargs...,
 )
 ```
 
@@ -232,7 +238,7 @@ AbstractMCMC.step(
     sampler::MALA,
     # Our sampler state.
     state::MALAState;
-    kwargs...
+    kwargs...,
 )
 ```
 
@@ -240,10 +246,10 @@ Great! Now let's actually implement the full `AbstractMCMC.step` for our `MALA`.
 
 Let's remind ourselves what we're going to do:
 
-1.  Sample a new momentum $p$.
-2.  Compute the log-density of the extended target $\log \bar{\gamma}(x, p)$.
-3.  Take a single leapfrog step $(\tilde{x}, \tilde{p}) = L_{\epsilon}(x, p)$.
-4.  Accept or reject the proposed $(\tilde{x}, \tilde{p})$.
+ 1. Sample a new momentum $p$.
+ 2. Compute the log-density of the extended target $\log \bar{\gamma}(x, p)$.
+ 3. Take a single leapfrog step $(\tilde{x}, \tilde{p}) = L_{\epsilon}(x, p)$.
+ 4. Accept or reject the proposed $(\tilde{x}, \tilde{p})$.
 
 All in all, this results in the following:
 
@@ -256,7 +262,7 @@ function AbstractMCMC.step(
     model_wrapper::AbstractMCMC.LogDensityModel,
     sampler::MALA,
     state::MALAState;
-    kwargs...
+    kwargs...,
 )
     # Extract the wrapped model which implements LogDensityProblems.jl.
     model = model_wrapper.logdensity
@@ -316,10 +322,7 @@ sampler = MALA(1, I)
 state = MALAState(zeros(LogDensityProblems.dimension(model)), true)
 
 x_next, state_next = AbstractMCMC.step(
-    rng,
-    AbstractMCMC.LogDensityModel(model),
-    sampler,
-    state
+    rng, AbstractMCMC.LogDensityModel(model), sampler, state
 )
 ```
 
@@ -343,7 +346,7 @@ Let's visualise the samples
 
 ```@example 1
 using StatsPlots
-plot(transpose(samples_matrix[:, 1:10:end]), alpha=0.5, legend=false)
+plot(transpose(samples_matrix[:, 1:10:end]); alpha=0.5, legend=false)
 ```
 
 Look at that! Things are working; amazin'.
@@ -361,7 +364,7 @@ samples = sample(
     num_chains;
     # Note we need to provide an initial state for every chain.
     initial_state=fill(state, num_chains),
-    progress=false
+    progress=false,
 )
 samples_array = stack(map(Base.Fix1(stack, sample -> sample.x), samples))
 ```
@@ -374,7 +377,7 @@ function AbstractMCMC.step(
     model_wrapper::AbstractMCMC.LogDensityModel,
     ::MALA;
     # NOTE: No state provided!
-    kwargs...
+    kwargs...,
 )
     model = model_wrapper.logdensity
     # Let's just create the initial state by sampling using  a Gaussian.
@@ -414,13 +417,14 @@ AbstractMCMC.getstats(state::MALAState) = (accepted=state.accepted,)
 And with that, we're good to go!
 
 !!! note
+    
     Up until Turing.jl v0.41, you would have needed to define `Turing.Inference.getparams(::MALASample)`. This has been changed in favour of the AbstractMCMC interface, which means that you no longer need to depend on Turing.jl to implement an external sampler.
 
 ```@example 1
 using Turing
 
 # Our previous model defined as a Turing.jl model.
-@model mvnormal_model() = x ~ MvNormal([-5., 0., 5.], I)
+@model mvnormal_model() = x ~ MvNormal([-5.0, 0.0, 5.0], I)
 # Instantiate our model.
 turing_model = mvnormal_model()
 # Call `sample` but now we're passing in a Turing.jl `model` and wrapping
@@ -446,7 +450,9 @@ By default, Turing.jl avoids such a situation from occurring by transforming the
 If this is undesirable, you can pass the `unconstrained` keyword argument to `externalsampler`:
 
 ```@example 1
-chain_constrained = sample(turing_model, externalsampler(sampler; unconstrained=false), 10_000; progress=false)
+chain_constrained = sample(
+    turing_model, externalsampler(sampler; unconstrained=false), 10_000; progress=false
+)
 ```
 
 It turns out that this still sort of works because `logpdf` doesn't error when evaluating outside of the support of the distribution, but instead returns `-Inf`:
@@ -472,7 +478,7 @@ Moreover, in more complex cases this won't just result in a "nice" `-Inf` log-de
 
 ```@repl 1
 @model function demo()
-    σ² ~ truncated(Normal(), lower=0)
+    σ² ~ truncated(Normal(); lower=0)
     # If we end up with negative values for `σ²`, the `Normal` will error.
     x ~ Normal(0, σ²)
 end
@@ -503,7 +509,7 @@ sample(
     demo(),
     externalsampler(sampler; unconstrained=true, adtype=AutoReverseDiff()),
     10_000;
-    progress=false
+    progress=false,
 )
 ```
 
@@ -511,10 +517,9 @@ sample(
 
 At this point it's worth maybe reminding ourselves what we did and also *why* we did it:
 
-1.  We define our models in the [LogDensityProblems.jl](https://github.com/tpapp/LogDensityProblems.jl) interface because it makes the sampler agnostic to how the underlying model is implemented.
-2.  We implement our sampler in the [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl) interface, which just means that our sampler is a subtype of `AbstractMCMC.AbstractSampler` and we implement the MCMC transition in `AbstractMCMC.step`.
-3.  Points 1 and 2 makes it so our sampler can be used with a wide range of model implementations, amongst them being models implemented in both Turing.jl and Stan. This gives you, the inference implementer, a large collection of models to test your inference method on, in addition to allowing users of Turing.jl and Stan to try out your inference method with minimal effort.
+ 1. We define our models in the [LogDensityProblems.jl](https://github.com/tpapp/LogDensityProblems.jl) interface because it makes the sampler agnostic to how the underlying model is implemented.
+ 2. We implement our sampler in the [AbstractMCMC.jl](https://github.com/TuringLang/AbstractMCMC.jl) interface, which just means that our sampler is a subtype of `AbstractMCMC.AbstractSampler` and we implement the MCMC transition in `AbstractMCMC.step`.
+ 3. Points 1 and 2 makes it so our sampler can be used with a wide range of model implementations, amongst them being models implemented in both Turing.jl and Stan. This gives you, the inference implementer, a large collection of models to test your inference method on, in addition to allowing users of Turing.jl and Stan to try out your inference method with minimal effort.
 
 [^1]: There is no such thing as a proper interface in Julia (at least not officially), and so we use the word "interface" here to mean a few minimal methods that needs to be implemented by any type that we treat as a target model.
-
 [^2]: We're going with the leapfrog formulation because in a future version of this tutorial we'll add a section extending this simple "baseline" MALA sampler to more complex versions. See [issue #479](https://github.com/TuringLang/docs/issues/479) for progress on this.

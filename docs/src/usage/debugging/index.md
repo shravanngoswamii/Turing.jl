@@ -14,10 +14,10 @@ It returns `true` if the check passes, and `false` (with warnings explaining the
 
 Specifically, it checks for:
 
-- the same variable, or overlapping variables (such as `x` and `x[1]`), appearing on the left-hand side of more than one tilde statement;
-- `NaN` values on the left-hand side of observe statements;
-- a latent variable whose value was computed from a model input before its tilde statement, since that value is about to be overwritten and the variable was probably meant to be an observation;
-- with the keyword argument `fail_if_discrete=true`, the presence of discrete random variables, which gradient-based samplers such as HMC and NUTS cannot handle.
+  - the same variable, or overlapping variables (such as `x` and `x[1]`), appearing on the left-hand side of more than one tilde statement;
+  - `NaN` values on the left-hand side of observe statements;
+  - a latent variable whose value was computed from a model input before its tilde statement, since that value is about to be overwritten and the variable was probably meant to be an observation;
+  - with the keyword argument `fail_if_discrete=true`, the presence of discrete random variables, which gradient-based samplers such as HMC and NUTS cannot handle.
 
 It is equally important to know what it does not catch.
 The model is evaluated a single time, with values drawn from the prior, so problems that only occur for some parameter values (for example, in a branch that this particular evaluation does not take) can be missed.

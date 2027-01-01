@@ -55,11 +55,11 @@ Usually for minor versions we make sure to update the docs as soon as practicabl
 
 Each PR to the `docs` repository will trigger two GitHub Actions workflows:
 
-1. The workflow that builds the documentation. If this workflow fails, it's usually due to an error in the code, or some environment resolution issues.
-   If you specifically want to demonstrate the *presence* of an error, you can add `#| error: true` to the top of the code block in question.
+ 1. The workflow that builds the documentation. If this workflow fails, it's usually due to an error in the code, or some environment resolution issues.
+    If you specifically want to demonstrate the *presence* of an error, you can add `#| error: true` to the top of the code block in question.
 
-2. The workflow that checks that the version of Turing is the newest possible version.
-   If this workflow fails, it's because the Manifest file contains an older version of Turing.
+ 2. The workflow that checks that the version of Turing is the newest possible version.
+    If this workflow fails, it's because the Manifest file contains an older version of Turing.
 
 Note that the build-docs workflow utilises a lot of caching in order to speed up the build process (a full docs build can take 1.5 hours).
 However, this caching is dependent on the Manifest file not changing.

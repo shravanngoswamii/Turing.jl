@@ -36,9 +36,9 @@ This is useful if you need to carry out more advanced analysis with a Turing mod
 Before we demonstrate any code, we will first explain conceptually what we need to actually accomplish this vectorisation.
 Given a VarNamedTuple of parameter values, we need two pieces of information to flatten it into a vector:
 
-1. How to convert each individual value into a vector; and
+ 1. How to convert each individual value into a vector; and
 
-2. How to concatenate those vectors together into a single vector.
+ 2. How to concatenate those vectors together into a single vector.
 
 We accomplish this by specifying a *transform function* for each parameter, as well as a *range* for each parameter.
 For example, conceptually, the `VarNamedTuple` above with `x` and `y` can be flattened with a representation that looks something like this.
@@ -85,9 +85,10 @@ params
 Turing abstracts all of this away for you by providing a struct, `LogDensityFunction`, which wraps a model plus all of the necessary information above for vectorisation.
 
 !!! note "More details"
+    
     In this page we will only cover a fairly high-level overview of the interface that `LogDensityFunction` exposes.
     In particular, we assume that you simply want to construct one of them, pass it to some package, and retrieve the results back in a `VarNamedTuple` format.
-
+    
     There are many more details of working with `LogDensityFunction` that can be useful if you are, for example, developing your own inference algorithms to work with Turing. We refer the interested reader to [the DynamicPPL documentation](https://turinglang.org/DynamicPPL.jl/stable/ldf/overview/) for more information on this.
 
 To construct a `LogDensityFunction`, you can simply pass a model:
@@ -121,8 +122,8 @@ nothing # hide
 
 Here:
 
-- `LinkAll()` specifies that we want all parameters in the model to be transformed to unconstrained vectors.
-- `getlogjoint_internal` says that the log-density we are interested in is the log-joint density, _with_ any Jacobian adjustments for the transformations used above.
+  - `LinkAll()` specifies that we want all parameters in the model to be transformed to unconstrained vectors.
+  - `getlogjoint_internal` says that the log-density we are interested in is the log-joint density, _with_ any Jacobian adjustments for the transformations used above.
 
 When we sample from this `LogDensityFunction`, we can see that the output is now unconstrained.
 In fact, the output is now a vector of length 2: since `x` must sum to 1, the third element of `x` is not needed since it can be recalculated from the first two elements.
@@ -161,11 +162,14 @@ The `LogDensityFunction` that we created above does not yet know how to compute 
 To enable integration with automatic differentiation (AD) packages, you can specify the `adtype` keyword argument:
 
 ```@example 1
-ldf_ad = LogDensityFunction(model, getlogjoint_internal, LinkAll(); adtype=AutoForwardDiff());
+ldf_ad = LogDensityFunction(
+    model, getlogjoint_internal, LinkAll(); adtype=AutoForwardDiff()
+);
 nothing # hide
 ```
 
 !!! note "Gradient preparation"
+    
     When constructing a `LogDensityFunction` with an `adtype`, gradient preparation (through AbstractPPL's `prepare` interface) will be performed automatically.
     This means that subsequent gradient calculations will be much faster, but also means that depending on the backend used, the construction of the `LogDensityFunction` may take a long time.
 
@@ -220,7 +224,7 @@ Additional likelihood contributions through `@addlogprob!` are not supported.
     x ~ independent_distribution(Normal(μ))
 end
 data = [-1.0, 0.5, 1.0]
-full_model = location_model() | (x = data,)
+full_model = location_model() | (x=data,)
 ```
 
 `subsample(model, indices, dataset_size)` fixes the minibatch to the given indices, and `subsample(model, batch_size, dataset_size)` draws `batch_size` indices uniformly without replacement.
@@ -234,7 +238,8 @@ LogDensityProblems.logdensity(ldf_batch, [0.2])
 which is the prior plus the scaled likelihood of observations 1 and 3:
 
 ```@example 1
-logpdf(Normal(), 0.2) + (3 / 2) * (logpdf(Normal(0.2), data[1]) + logpdf(Normal(0.2), data[3]))
+logpdf(Normal(), 0.2) +
+(3 / 2) * (logpdf(Normal(0.2), data[1]) + logpdf(Normal(0.2), data[3]))
 ```
 
 The minibatch stays fixed for the life of the `LogDensityFunction`, so an algorithm that wants a fresh batch at every step constructs a new one each time.

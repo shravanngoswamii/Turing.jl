@@ -12,18 +12,18 @@ The [Implementing Samplers](../implementing-samplers/index.md) page works throug
 
 A sampler implements:
 
-1. A subtype of `AbstractMCMC.AbstractSampler`.
-   The sampler struct holds settings only.
-   Anything that changes between iterations belongs in the state, not in the sampler.
-2. Two methods of `AbstractMCMC.step`.
-   The first, `step(rng, model, sampler; kwargs...)`, produces the initial draw.
-   The second, `step(rng, model, sampler, state; kwargs...)`, produces the next draw from the current state.
-   Both return a tuple `(transition, state)`: the transition is what the user sees in the output, and the state carries whatever the next step needs.
+ 1. A subtype of `AbstractMCMC.AbstractSampler`.
+    The sampler struct holds settings only.
+    Anything that changes between iterations belongs in the state, not in the sampler.
+ 2. Two methods of `AbstractMCMC.step`.
+    The first, `step(rng, model, sampler; kwargs...)`, produces the initial draw.
+    The second, `step(rng, model, sampler, state; kwargs...)`, produces the next draw from the current state.
+    Both return a tuple `(transition, state)`: the transition is what the user sees in the output, and the state carries whatever the next step needs.
 
 Optionally, it can also implement:
 
-- `AbstractMCMC.getparams(state)` and `AbstractMCMC.getstats(state)`, which Turing's `externalsampler` uses to read parameters and statistics from the state.
-- `AbstractMCMC.bundle_samples(samples, model, sampler, state, chain_type; kwargs...)`, to convert the vector of transitions into a chain format of your choice when `sample` is called with that `chain_type`.
+  - `AbstractMCMC.getparams(state)` and `AbstractMCMC.getstats(state)`, which Turing's `externalsampler` uses to read parameters and statistics from the state.
+  - `AbstractMCMC.bundle_samples(samples, model, sampler, state, chain_type; kwargs...)`, to convert the vector of transitions into a chain format of your choice when `sample` is called with that `chain_type`.
 
 Everything else comes from `sample`: `MCMCThreads()`, `MCMCDistributed()` and `MCMCSerial()` for several chains, `num_warmup`, `discard_initial` and `thinning`, progress logging, `callback`, and `initial_params` and `initial_state` for choosing where to start.
 

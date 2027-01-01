@@ -106,7 +106,7 @@ m_post = m | (y=df.y,)
 # Mooncake.jl for automatic differentiation'. This struct is
 # reexported by Turing. However, you must also import
 # Mooncake itself which allows the AD call to execute.
-chn = sample(Xoshiro(123456), m_post, NUTS(; adtype=AutoMooncake()), 1_000, progress=false)
+chn = sample(Xoshiro(123456), m_post, NUTS(; adtype=AutoMooncake()), 1_000; progress=false)
 ```
 
 We can use these samples and the `posterior` function from `AbstractGPs` to sample from the posterior probability of success at any distance we choose:

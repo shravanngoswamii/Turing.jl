@@ -18,6 +18,7 @@ Notice first how we have not specified `X` as an argument to the model.
 This allows us to use Turing's conditioning syntax to specify whether we want to provide observed data or not.
 
 !!! note
+    
     If you want to specify `X` as an argument to the model, then to mark it as being unobserved, you have to instantiate the model again with `X = missing` or `X = fill(missing, N)`.
     Whether you use `missing` or `fill(missing, N)` depends on whether `X` is treated as a single distribution (e.g. with `filldist` or `product_distribution`), or as multiple independent distributions (e.g. with `.~` or a for loop over `eachindex(X)`).
     This is rather finicky, so we recommend using the current approach: conditioning and deconditioning `X` as a whole should work regardless of how `X` is defined in the model.
@@ -29,7 +30,7 @@ true_m = 3.0
 X = rand(Normal(true_m), N)
 
 # Instantiate the model with observed data
-model = f(N) | (; X = X)
+model = f(N) | (; X=X)
 
 # Sample from the posterior
 chain = sample(model, NUTS(), 1_000; progress=false)
@@ -58,12 +59,13 @@ predictive_model = decondition(model)
 ```
 
 !!! tip "Selective deconditioning"
+    
     If you only want to decondition a single variable `X`, you can use `decondition(model, @varname(X))`.
 
 To demonstrate how this deconditioned model can generate new data, we can fix the value of `m` to be its mean and evaluate the model:
 
 ```@example 1
-predictive_model_with_mean_m = predictive_model | (; m = mean(chain[@varname(m)]))
+predictive_model_with_mean_m = predictive_model | (; m=mean(chain[@varname(m)]))
 rand(predictive_model_with_mean_m)
 ```
 
@@ -76,10 +78,12 @@ predictive_samples = predict(predictive_model, chain)
 ```
 
 !!! tip "Reproducibility"
+    
     `predict`, like many other Julia functions that involve randomness, takes an optional `rng` as its first argument.
     This controls the generation of new `X` samples, and makes your results reproducible.
 
 !!! note
+    
     `predict` returns a FlexiChain object itself, which will contain all the original parameters plus the newly predicted variables.
     If you want to only include the newly predicted variables, you can use `predict(rng, predictive_model, chain; include_all=false)`.
 
@@ -89,7 +93,7 @@ We can visualise the predictive distribution by combining all the samples and ma
 using StatsPlots: density, density!, vline!
 
 predicted_X = vec(predictive_samples[@varname(X), stack=true])
-density(predicted_X, label="Posterior predictive")
+density(predicted_X; label="Posterior predictive")
 ```
 
 Depending on your data, you may naturally want to create different visualisations.
@@ -122,14 +126,14 @@ Let's compare the two predictive distributions:
 
 ```@example 1
 prior_predicted_X = vec(prior_predictive_samples[@varname(X), stack=true])
-density(prior_predicted_X, label="Prior predictive")
-density!(predicted_X, label="Posterior predictive")
-vline!([true_m], label="True mean", linestyle=:dash, color=:black)
+density(prior_predicted_X; label="Prior predictive")
+density!(predicted_X; label="Posterior predictive")
+vline!([true_m]; label="True mean", linestyle=:dash, color=:black)
 ```
 
 We can see here that the prior predictive distribution is:
 
-1. Wider than the posterior predictive distribution;
-2. Centred on the prior mean of `m` (which is 0), rather than the posterior mean (which is close to the true mean of `3`).
+ 1. Wider than the posterior predictive distribution;
+ 2. Centred on the prior mean of `m` (which is 0), rather than the posterior mean (which is close to the true mean of `3`).
 
 Both of these are because the posterior predictive distribution has been informed by the observed data.

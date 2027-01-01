@@ -104,7 +104,7 @@ This example is taken from [this Turing.jl issue](https://github.com/TuringLang/
     x ~ Exponential(100)
     y ~ Uniform(0, x)
 end
-model = initial_bad2() | (y = 50.0,)
+model = initial_bad2() | (y=50.0,)
 ```
 
 The problem here is that HMC's default initialisation strategy is `InitFromUniform(-2, 2)`: in other words, it attempts to find initial values for transformed parameters inside the region of `[-2, 2]`.
@@ -115,11 +115,11 @@ However, all of these values of `x` will give rise to a zero probability density
 Thus, the log density of the model is `-Inf`, as can be seen with `logjoint`:
 
 ```@example 1
-logjoint(model, (x = exp(-2),))
+logjoint(model, (x=exp(-2),))
 ```
 
 ```@example 1
-logjoint(model, (x = exp(2),))
+logjoint(model, (x=exp(2),))
 ```
 
 You can fix this by overriding the default initialisation strategy (discussed in more detail in [the sampling options page](../sampling-options/index.md#Specifying-initial-parameters)).
@@ -131,7 +131,7 @@ sample(model, NUTS(), 1000; initial_params=InitFromPrior())
 
 ```@example 1
 # Use manually specified initial parameters (always in untransformed space).
-sample(model, NUTS(), 1000; initial_params=InitFromParams((x = 60.0,)))
+sample(model, NUTS(), 1000; initial_params=InitFromParams((x=60.0,)))
 ```
 
 More generally, you may also consider reparameterising the model to avoid such issues.
@@ -158,6 +158,7 @@ When the log probability density of the model is calculated, `a` is sampled from
 However, `x` is _always_ a `Vector{Float64}`, and the call `x[1] = a` attempts to insert a `Dual` object into a `Vector{Float64}`, which is not allowed.
 
 !!! note
+    
     In more detail: the basic premise of ForwardDiff is that functions have to accept `Real` parameters instead of `Float64` (since `Dual` is a subtype of `Real`).
     Here, the line `x[1] = a` is equivalent to `setindex!(x, a, 1)`, and although the method `setindex!(::Vector{Float64}, ::Real, ...)` does exist, it attempts to convert the `Real` into a `Float64`, which is where it fails.
 
@@ -182,7 +183,7 @@ Furthermore, the compiler cannot infer the type of `x[1]`, which can lead to typ
 A better solution is to pass a type as a parameter to the model:
 
 ```@example 1
-@model function forwarddiff_working2(::Type{T}=Float64) where T
+@model function forwarddiff_working2(::Type{T}=Float64) where {T}
     x = T[0.0, 1.0]
     a ~ Normal()
     x[1] = a
@@ -201,7 +202,7 @@ This warning is seen when using a `VarNamedTuple` — a mapping of `VarName`s to
 
 Generally, this warning is likely to occur when you have provided initial parameters or conditioning values as a `Dict{VarName}`, or a `VarNamedTuple` without template information.
 To fix this, it is recommended that you supply a `VarNamedTuple` with template information.
-That is, instead of 
+That is, instead of
 
 ```@example 1
 using DynamicPPL

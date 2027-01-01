@@ -49,21 +49,22 @@ end
 
 N = 20
 y = randn(N)
-threadunsafe_model = threaded(N) | (; y = y)
+threadunsafe_model = threaded(N) | (; y=y)
 threadsafe_model = setthreadsafe(threadunsafe_model, true)
 ```
 
 !!! note "Why are tilde-statements special?"
+    
     Tilde-statements are expanded by the `@model` macro into something that modifies the internal `AbstractVarInfo` object used during model evaluation.
     Essentially, `x ~ dist` expands to something like
-
+    
     ```julia
     x, __abstractvarinfo__ = DynamicPPL.tilde_assume!!(..., __abstractvarinfo__)
     ```
-
+    
     and writing into `__abstractvarinfo__` is, _in general_, not threadsafe.
     Thus, parallelising tilde-statements can lead to data races [as described in the Julia manual](https://docs.julialang.org/en/v1/manual/multi-threading/#Using-@threads-without-data-races).
-
+    
     Turing's threadsafe flag works by giving each task its own accumulator state, and then combining the results at the end of model evaluation.
     The state follows the task rather than the thread, so a task that yields or migrates between threads keeps its own updates.
 
@@ -71,7 +72,7 @@ Once the model has been marked as threadsafe, Turing guarantees to provide the c
 
 ```@example 1
 x = zeros(N)
-logjoint(threadsafe_model, (; x = x))
+logjoint(threadsafe_model, (; x=x))
 ```
 
 (we can compare with the true value)
@@ -83,13 +84,13 @@ sum(logpdf.(Normal(), x)) + sum(logpdf.(Normal.(x), y))
 Note that if you do not use `setthreadsafe`, the above code may give wrong results, or even error:
 
 ```@example 1
-logjoint(threadunsafe_model, (; x = x))
+logjoint(threadunsafe_model, (; x=x))
 ```
 
 You can sample from this model and safely use functions such as `predict` or `returned`, as long as the model is always marked as threadsafe:
 
 ```@example 1
-model = setthreadsafe(threaded(N) | (; y = y), true)
+model = setthreadsafe(threaded(N) | (; y=y), true)
 chn = sample(model, NUTS(), 100)
 ```
 
@@ -99,10 +100,11 @@ predict(pmodel, chn)
 ```
 
 !!! warning "Previous versions"
+    
     Up until Turing v0.41, you did not need to use `setthreadsafe` to enable threadsafe evaluation, and it was automatically enabled whenever Julia was launched with more than one thread.
-
+    
     There were several reasons for changing this: one major one is because threadsafe evaluation comes with a performance cost, which can sometimes be substantial (see below).
-
+    
     Furthermore, the number of threads is not an appropriate way to determine whether threadsafe evaluation is needed!
 
 ## A note on reproducibility
@@ -147,7 +149,7 @@ In this case we _do_ guarantee that sampling is fully deterministic:
         y[i] ~ Normal(x)
     end
 end
-threadsafe_model_data_only = setthreadsafe(threaded_data(N) | (; y = y), true)
+threadsafe_model_data_only = setthreadsafe(threaded_data(N) | (; y=y), true)
 
 chn = sample(Xoshiro(468), threadsafe_model_data_only, NUTS(), 100; verbose=false)
 @show mean(chn[@varname(x)])
@@ -163,32 +165,32 @@ You only need to enable threadsafe evaluation if you are using tilde-statements 
 
 Specifically, you do *not* need to enable threadsafe evaluation if:
 
-- You have parallelism inside the model, but it does not involve tilde-statements or `@addlogprob!`.
+  - You have parallelism inside the model, but it does not involve tilde-statements or `@addlogprob!`.
+    
+    ```julia
+    @model function parallel_no_tilde(y)
+        x ~ Normal()
+        fy = similar(y)
+        Threads.@threads for i in eachindex(y)
+            fy[i] = some_expensive_function(x, y[i])
+        end
+    end
+    # This does not need setthreadsafe
+    model = parallel_no_tilde(y)
+    ```
 
-  ```julia
-  @model function parallel_no_tilde(y)
-      x ~ Normal()
-      fy = similar(y)
-      Threads.@threads for i in eachindex(y)
-          fy[i] = some_expensive_function(x, y[i])
-      end
-  end
-  # This does not need setthreadsafe
-  model = parallel_no_tilde(y)
-  ```
-
-- You are sampling from a model using `MCMCThreads()`, but the model itself does not contain any parallel tilde-statements or `@addlogprob!`.
-
-  ```julia
-  @model function no_parallel(y)
-      x ~ Normal()
-      y ~ Normal(x)
-  end
-
-  # This does not need setthreadsafe
-  model = no_parallel(1.0)
-  chn = sample(model, NUTS(), MCMCThreads(), 100)
-  ```
+  - You are sampling from a model using `MCMCThreads()`, but the model itself does not contain any parallel tilde-statements or `@addlogprob!`.
+    
+    ```julia
+    @model function no_parallel(y)
+        x ~ Normal()
+        y ~ Normal(x)
+    end
+    
+    # This does not need setthreadsafe
+    model = no_parallel(1.0)
+    chn = sample(model, NUTS(), MCMCThreads(), 100)
+    ```
 
 ## Performance considerations
 
@@ -231,6 +233,7 @@ Mooncake [currently does not support multithreading at all](https://github.com/c
 ## Under the hood
 
 !!! note
+    
     This part will likely only be of interest to DynamicPPL developers and the very curious user.
 
 Code in DynamicPPL that uses `VarInfo` is _not_ threadsafe in general.

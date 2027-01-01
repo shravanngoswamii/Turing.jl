@@ -33,9 +33,9 @@ For single-chain sampling, `progress=true` and `progress=false` enable and disab
 
 For multi-chain sampling, `progress` can take the following values:
 
-- `:none` or `false`: no progress bar
-- (default) `:overall` or `true`: creates one overall progress bar for all chains
-- `:perchain`: creates one overall progress bar, plus one extra progress bar per chain (note that this can lead to visual clutter if you have many chains)
+  - `:none` or `false`: no progress bar
+  - (default) `:overall` or `true`: creates one overall progress bar for all chains
+  - `:perchain`: creates one overall progress bar, plus one extra progress bar per chain (note that this can lead to visual clutter if you have many chains)
 
 If you want to globally enable or disable the progress bar, you can use:
 
@@ -69,6 +69,7 @@ chn4 = sample(demo_model(), MH(), 5);
 ```
 
 !!! note
+    
     The outputs of pseudorandom number generators in the standard `Random` library are not guaranteed to be the same across different Julia versions or platforms.
     If you require absolute reproducibility, you should use [the StableRNGs.jl package](https://github.com/JuliaRandom/StableRNGs.jl).
 
@@ -98,14 +99,15 @@ typeof(transitions)
 In Turing.jl, initial parameters for MCMC sampling can be specified using the `initial_params` keyword argument.
 
 !!! warning "New initial_params in Turing v0.41"
+    
     In Turing v0.41, the permitted values for `initial_params` are different. In particular, `Vector`s are no longer permitted, because they are semantically ambiguous (the way in which indices correspond to parameters relies on DynamicPPL internals). This page describes the new behaviour.
 
 For **single-chain sampling** with Turing, the `initial_params` keyword argument should be a `DynamicPPL.AbstractInitStrategy`.
 There are several options; all the `InitFrom...` structs are re-exported by Turing.
 
-- `InitFromPrior()`: generate initial parameters by sampling from the prior
-- `InitFromUniform(lower, upper)`: generate initial parameters by sampling uniformly from the given bounds in linked space
-- `InitFromParams(vnt)`: use the provided initial parameters, supplied as a [`VarNamedTuple`](../varnamedtuple/index.md). `NamedTuple` and `Dict{VarName}` input is also supported.
+  - `InitFromPrior()`: generate initial parameters by sampling from the prior
+  - `InitFromUniform(lower, upper)`: generate initial parameters by sampling uniformly from the given bounds in linked space
+  - `InitFromParams(vnt)`: use the provided initial parameters, supplied as a [`VarNamedTuple`](../varnamedtuple/index.md). `NamedTuple` and `Dict{VarName}` input is also supported.
 
 There are also a number of other overloads for `InitFromParams`, such as `InitFromParams(mode_estimate)`, which lets you use the parameters in the optimisation result obtained via `maximum_a_posteriori` or `maximum_likelihood`.
 Please see the docstrings for `InitFromParams` for more details (use `?InitFromParams` in the REPL).
@@ -113,11 +115,12 @@ Please see the docstrings for `InitFromParams` for more details (use `?InitFromP
 If `initial_params` is unspecified, each sampler will use its own default initialisation strategy: for most samplers this is `InitFromPrior` but for Hamiltonian samplers it is `InitFromUniform(-2, 2)` (which mimics the behaviour of Stan).
 
 ```@example 1
-chn = sample(demo_model(), MH(), 5; initial_params=InitFromParams((x = 1.0, y = -5.0)))
+chn = sample(demo_model(), MH(), 5; initial_params=InitFromParams((x=1.0, y=-5.0)))
 chn[@varname(x), iter=1, chain=1], chn[@varname(y), iter=1, chain=1]
 ```
 
 !!! note
+    
     Note that a number of samplers use warm-up steps by default (see the [Thinning and Warmup section below](#Thinning-and-warmup)), so `chn[@varname(param), iter=1, chain=1]` may not correspond to the exact initial parameters you provided.
     `MH()` does not do this, which is why we use it here.
 
@@ -170,6 +173,7 @@ typeof(saved_state)
 ```
 
 !!! note
+    
     You can also directly access the saved sampler state with `FlexiChains.last_sampler_state(chn1)`, which is equivalent.
 
 Sampling can then be resumed from this state by providing it as the `initial_state` keyword argument.
@@ -180,6 +184,7 @@ chn2 = sample(demo_model(), MH(), 5; initial_state=only(saved_state))
 ```
 
 !!! warning "resume_from"
+    
     The `resume_from` argument has been removed in Turing v0.41; please extract the states with `loadstate(chn)` and pass a state or states as the `initial_state` keyword argument instead, as described here.
     In v0.41, `loadstate` is also exported from Turing rather than DynamicPPL.
 
@@ -192,12 +197,18 @@ chn3 = sample(demo_model(), MH(), MCMCThreads(), 5, 3; initial_state=initial_sta
 ```
 
 !!! note "Initial states versus initial parameters"
+    
     The `initial_state` and `initial_params` keyword arguments are mutually exclusive.
     If both are provided, `initial_params` will be silently ignored.
 
 ```@example 1
-chn2 = sample(rng, demo_model(), MH(), 5;
-    initial_state=only(saved_state), initial_params=InitFromParams((x=0.0, y=0.0))
+chn2 = sample(
+    rng,
+    demo_model(),
+    MH(),
+    5;
+    initial_state=only(saved_state),
+    initial_params=InitFromParams((x=0.0, y=0.0)),
 )
 chn2[@varname(x)][1], chn2[@varname(y)][1]
 ```
@@ -223,13 +234,13 @@ Note that the value of `discard_initial` should also include the `num_warmup` st
 
 Here are some examples of how these two keyword arguments interact:
 
-| `num_warmup=`  | `discard_initial=`   | Description                                                                                                             |
-| -------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 10             | 10                  | Perform 10 warmup steps, discard them; the chain starts from the first non-warmup step                                  |
-| 10             | 15                  | Perform 10 warmup steps, discard them and the next 5 steps; the chain starts from the 6th non-warmup step               |
-| 10             | 5                   | Perform 10 warmup steps, discard the first 5; the chain will contain 5 warmup steps followed by the rest of the chain   |
-| 0              | 10                  | No warmup steps, discard the first 10 steps; the chain starts from the 11th step                                        |
-| 0              | 0                   | No warmup steps, do not discard any steps; the chain starts from the 1st step (corresponding to the initial parameters) |
+| `num_warmup=` | `discard_initial=` | Description                                                                                                             |
+|:------------- |:------------------ |:----------------------------------------------------------------------------------------------------------------------- |
+| 10            | 10                 | Perform 10 warmup steps, discard them; the chain starts from the first non-warmup step                                  |
+| 10            | 15                 | Perform 10 warmup steps, discard them and the next 5 steps; the chain starts from the 6th non-warmup step               |
+| 10            | 5                  | Perform 10 warmup steps, discard the first 5; the chain will contain 5 warmup steps followed by the rest of the chain   |
+| 0             | 10                 | No warmup steps, discard the first 10 steps; the chain starts from the 11th step                                        |
+| 0             | 0                  | No warmup steps, do not discard any steps; the chain starts from the 1st step (corresponding to the initial parameters) |
 
 The defaults for `num_warmup` and `discard_initial` depend on the sampler.
 For a new chain with [`NUTS`](https://turinglang.org/Turing.jl/stable/api/Inference/#Turing.Inference.NUTS) or [`HMCDA`](https://turinglang.org/Turing.jl/stable/api/Inference/#Turing.Inference.HMCDA), use `nadapts` to control adaptation rather than `num_warmup`.

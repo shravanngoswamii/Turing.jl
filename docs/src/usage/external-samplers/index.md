@@ -52,7 +52,6 @@ nothing # hide
 
 Sampling is then as easy as:
 
-
 ```@example 1
 chain = sample(model, externalsampler(rwmh), 10_000)
 ```
@@ -84,10 +83,7 @@ Second, the stepping function of the MCMC algorithm must be defined as new metho
 ```julia
 # First step
 function AbstractMCMC.step(
-    rng::Random.AbstractRNG,
-    model::AbstractMCMC.LogDensityModel,
-    spl::MySampler;
-    kwargs...,
+    rng::Random.AbstractRNG, model::AbstractMCMC.LogDensityModel, spl::MySampler; kwargs...
 )
     [...]
     return transition, state
@@ -100,7 +96,7 @@ function AbstractMCMC.step(
     sampler::MySampler,
     state;
     kwargs...,
-) 
+)
     [...]
     return transition, state
 end
@@ -111,13 +107,14 @@ This is a thin wrapper around an object which satisfies the `LogDensityProblems.
 Thus, in your external sampler, you can access the inner object with `model.logdensity` and call `LogDensityProblems.logdensity(model.logdensity, params)` to calculate the (unnormalised) log density of the model at `params`.
 
 As shown above, there must be two `step` methods:
-    
- - A method that performs the first step, performing any initialisation it needs to; and
- - A method that performs the following steps and takes an extra input, `state`, which carries the initialisation information.
+
+  - A method that performs the first step, performing any initialisation it needs to; and
+  - A method that performs the following steps and takes an extra input, `state`, which carries the initialisation information.
 
 The output of both of these methods must be a tuple containing:
- - a 'transition', which is essentially the 'visible output' of the sampler: this object is later used to construct an `FlexiChains.VNChain`;
- - a 'state', representing the current state of the sampler, which is passed to the next step of the MCMC algorithm.
+
+  - a 'transition', which is essentially the 'visible output' of the sampler: this object is later used to construct an `FlexiChains.VNChain`;
+  - a 'state', representing the current state of the sampler, which is passed to the next step of the MCMC algorithm.
 
 Apart from this, your sampler state should also implement `AbstractMCMC.getparams(state)`, which returns the parameters as a vector exactly as your sampler sees them, and `AbstractMCMC.getstats(state)`, which returns a `NamedTuple` of sampler statistics for the step (or `NamedTuple()` if there are none).
 Both take the state, not the transition.

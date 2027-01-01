@@ -56,13 +56,7 @@ function plot_sampler(chain; label="")
 
     # Make surface plot.
     p = surface(
-        σ_rng,
-        μ_rng,
-        evaluate;
-        camera=(30, 65),
-        colorbar=false,
-        color=:inferno,
-        title=label,
+        σ_rng, μ_rng, evaluate; camera=(30, 65), colorbar=false, color=:inferno, title=label
     )
 
     line_range = 1:length(ms)
@@ -147,7 +141,6 @@ The No U-Turn Sampler (NUTS) is an implementation of the algorithm found in the 
 
 NUTS tends to be very good at traversing complex posteriors quickly.
 
-
 ```@example 1
 c5 = sample(Xoshiro(468), model, NUTS(0.65), 1000)
 plot_sampler(c5)
@@ -173,7 +166,7 @@ plot_sampler(c7)
 
 ### PG
 
-The Particle Gibbs (PG) sampler is an implementation of an algorithm from the paper ["Particle Markov chain Monte Carlo methods"](https://www.stats.ox.ac.uk/~doucet/andrieu_doucet_holenstein_PMCMC.pdf) by Andrieu, Doucet, and Holenstein (2010).
+The Particle Gibbs (PG) sampler is an implementation of an algorithm from the paper ["Particle Markov chain Monte Carlo methods"](https://www.stats.ox.ac.uk/%7Edoucet/andrieu_doucet_holenstein_PMCMC.pdf) by Andrieu, Doucet, and Holenstein (2010).
 
 The first argument of `PG` is the number of particles, and an optional second argument selects the resampling scheme.
 

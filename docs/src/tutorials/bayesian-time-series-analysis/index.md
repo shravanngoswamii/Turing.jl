@@ -204,8 +204,8 @@ function plot_fit(x, y, decomp, ymax)
     return trend_plt, cyclic_plt
 end
 
-model = decomp_model(x, cyclic_features, +) | (; y = yf)
-chain = sample(model, NUTS(), 2000, progress=false)
+model = decomp_model(x, cyclic_features, +) | (; y=yf)
+chain = sample(model, NUTS(), 2000; progress=false)
 yf_samples = predict(decondition(model), chain)
 m, conf = mean_ribbon(yf_samples)
 
@@ -308,8 +308,8 @@ scatter!(t, yf; color=2, label="Data")
 ```
 
 ```@example 1
-model = decomp_model(x, cyclic_features, .*) | (; y = yg)
-chain = sample(model, NUTS(), 2000, progress=false)
+model = decomp_model(x, cyclic_features, .*) | (; y=yg)
+chain = sample(model, NUTS(), 2000; progress=false)
 yg_samples = predict(decondition(model), chain)
 m, conf = mean_ribbon(yg_samples)
 predictive_plt = plot(

@@ -5,9 +5,10 @@ In many places Turing.jl uses a custom data structure, `VarNamedTuple`, to repre
 This completely replaces the usage of `NamedTuple`s or `OrderedDict{VarName}` in previous versions.
 
 !!! note "A refresher on VarNames"
+    
     A `VarName` is an object that represents an expression on the left-hand side of a tilde-statement.
     For example, `x`, `x[1]`, and `x.a` are all valid `VarName`s.
-
+    
     `VarName`s can be constructed using the `@varname` macro:
 
 ```@example 1
@@ -34,7 +35,7 @@ using Turing
     x[2] ~ Beta(2, 2)
     y ~ Normal(x[1] + x[2], 1)
 end
-model = demo_model() | (; y = 1.0)
+model = demo_model() | (; y=1.0)
 
 res = maximum_a_posteriori(model)
 
@@ -83,10 +84,11 @@ However, there are also some cases where we ask users to construct a `VarNamedTu
 
 Some cases where Turing users may need to construct a `VarNamedTuple`s include the following:
 
-- Providing initial parameters for MCMC sampling or optimisation;
-- Providing parameters to condition models on, or to fix.
+  - Providing initial parameters for MCMC sampling or optimisation;
+  - Providing parameters to condition models on, or to fix.
 
 !!! note "A deeper dive into VarNamedTuples"
+    
     If you are developing against Turing or DynamicPPL (e.g. if you are writing custom inference algorithms), you will also probably need to create `VarNamedTuple`s.
     In this case you will likely have to understand their lower-level APIs.
     We strongly recommend reading [the DynamicPPL docs](https://turinglang.org/DynamicPPL.jl/stable/vnt/motivation/), where we explain the design and implementation of `VarNamedTuple`s in *much* more detail.
@@ -94,7 +96,7 @@ Some cases where Turing users may need to construct a `VarNamedTuple`s include t
 To create a `VarNamedTuple`, you _can_ use the `VarNamedTuple` constructor directly:
 
 ```@example 1
-VarNamedTuple(x = 1, y = "a", z = [1, 2, 3])
+VarNamedTuple(; x=1, y="a", z=[1, 2, 3])
 ```
 
 However, this direct constructor only works for variables that are top-level symbols.
@@ -192,7 +194,7 @@ If you have nested structs or arrays, you need to provide templates for the *top
 
 ```@example 1
 vnt = @vnt begin
-    @template y = (a = zeros(2), b = zeros(3))
+    @template y = (a=zeros(2), b=zeros(3))
     y.a[1] := 1.0
     y.b[2] := 2.0
 end

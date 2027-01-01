@@ -4,7 +4,7 @@ This post will look at **variational inference (VI)**, an optimisation approach 
 This post will focus on the usage of VI in Turing rather than the principles and theory underlying VI.
 If you are interested in understanding the mathematics you can checkout [our write-up](../../developers/inference/variational-inference/index.md) or any other resource online (there are a lot of great ones).
 
-Let's start with a minimal example. 
+Let's start with a minimal example.
 Consider a `DynamicPPL.Model`, which we denote as `model`.
 Approximating the posterior associated with `model` via VI is as simple as
 
@@ -36,6 +36,7 @@ nothing # hide
 ```
 
 ## Bayesian Linear Regression Example
+
 Let's start by setting up our example.
 We will re-use the [Bayesian linear regression](../bayesian-linear-regression/index.md) example.
 As we'll see, there is really no additional work required to apply variational inference to a more complex `Model`.
@@ -133,6 +134,7 @@ m = linear_regression(train, train_label, n_obs, n_vars)
 ```
 
 ## Basic Usage
+
 To run VI, we must first set a *variational family*.
 For instance, the most commonly used family is the mean-field Gaussian family.
 For this, Turing provides functions that automatically construct the initialisation corresponding to the model `m`.
@@ -173,6 +175,7 @@ result_avg.q
 ```
 
 !!! note "Averaging"
+    
     Usually, averaging will lead to better performance than simply using the last iterate.
     If you want the last iterate, you can disable averaging in the algorithm:
 
@@ -185,7 +188,7 @@ result_last = vi(
     algorithm=KLMinRepGradDescent(
         AutoForwardDiff();
         operator=AdvancedVI.ClipScale(),
-        averager=AdvancedVI.NoAveraging()
+        averager=AdvancedVI.NoAveraging(),
     ),
 );
 result_last.q
@@ -194,34 +197,41 @@ result_last.q
 To see the difference, we can compare the ELBO of the two:
 
 ```@example 1
-@info("Objective of q_avg and q_last",
-    ELBO_q_avg = estimate_objective(AdvancedVI.RepGradELBO(32), result_avg.q, result_avg.ldf),
-    ELBO_q_last = estimate_objective(AdvancedVI.RepGradELBO(32), result_last.q, result_last.ldf)
+@info(
+    "Objective of q_avg and q_last",
+    ELBO_q_avg = estimate_objective(
+        AdvancedVI.RepGradELBO(32), result_avg.q, result_avg.ldf
+    ),
+    ELBO_q_last = estimate_objective(
+        AdvancedVI.RepGradELBO(32), result_last.q, result_last.ldf
+    )
 )
 ```
 
 We can see that `ELBO_q_avg` is slightly more optimal.
 
 !!! note "Automatic differentiation for VI"
+    
     VI uses automatic differentiation in two places: the `adtype` keyword argument to `vi` selects the backend used to differentiate the model's log density (`AutoForwardDiff()` by default), while the first argument to `KLMinRepGradDescent`, `KLMinRepGradProxDescent`, and `KLMinScoreGradDescent` selects the backend used to differentiate the variational objective.
     (The other `KLMin...` algorithms take no AD backend argument; they rely only on `vi`'s `adtype`.)
     For larger models a reverse-mode backend such as `AutoMooncake()` is often faster than the `AutoForwardDiff()` used above.
     Note that it should be supplied in both places: changing only the algorithm's backend leaves the model's own gradient — usually the expensive part — on `vi`'s default.
     As with sampling, you must load the backend package yourself, for example `import Mooncake`.
     See the [Automatic Differentiation](../../usage/automatic-differentiation/index.md) page for more on backends.
-
+    
     Note that `AutoReverseDiff(; compile=true)` is not supported for VI and raises an error, because a compiled tape can silently give incorrect gradients when reused across optimisation steps.
     Use `AutoReverseDiff(; compile=false)` instead.
-
+    
     Since AdvancedVI 0.7, `KLMinScoreGradDescent` optimises in unconstrained (linked) space, consistent with the other `KLMin...` algorithms.
     For a model with constrained parameters its results may differ slightly from earlier releases.
-
 
 `result.info` also contains information generated during optimisation that could be useful for diagnostics.
 For the default setting, which is `RepGradELBO`, it contains the ELBO estimated at each step, which can be plotted as follows:
 
 ```@example 1
-Plots.plot([i.elbo for i in result_avg.info], xlabel="Iterations", ylabel="ELBO", label="info")
+Plots.plot(
+    [i.elbo for i in result_avg.info]; xlabel="Iterations", ylabel="ELBO", label="info"
+)
 ```
 
 Since the ELBO is estimated by a small number of samples, it appears noisy.
@@ -229,6 +239,7 @@ Furthermore, at each step, the ELBO is evaluated on `q_last`, not `q_avg`, which
 To obtain more accurate ELBO estimates evaluated on `q_avg`, we have to define a custom callback function.
 
 ## Custom Callback Functions
+
 To inspect the progress of optimisation in more detail, one can define a custom callback function.
 For example, the following callback function estimates the ELBO on `q_avg` every 10 steps with a larger number of samples:
 
@@ -238,7 +249,7 @@ function callback(; iteration, averaged_params, restructure, state, kwargs...)
         q_avg = restructure(averaged_params)
         obj = AdvancedVI.RepGradELBO(128) # 128 samples for ELBO estimation
         elbo_avg = -estimate_objective(obj, q_avg, state.prob)
-        (elbo_avg = elbo_avg,)
+        (elbo_avg=elbo_avg,)
     else
         nothing
     end
@@ -261,8 +272,22 @@ Let's plot the result:
 info_mf = result_mf.info
 iters = 1:10:length(info_mf)
 elbo_mf = [i.elbo_avg for i in info_mf[iters]]
-Plots.plot([i.elbo for i in info_mf], xlabel="Iterations", ylabel="ELBO", label="info", linewidth=0.4)
-Plots.plot!(iters, elbo_mf, xlabel="Iterations", ylabel="ELBO", label="callback", ylims=(-200,Inf), linewidth=2)
+Plots.plot(
+    [i.elbo for i in info_mf];
+    xlabel="Iterations",
+    ylabel="ELBO",
+    label="info",
+    linewidth=0.4,
+)
+Plots.plot!(
+    iters,
+    elbo_mf;
+    xlabel="Iterations",
+    ylabel="ELBO",
+    label="callback",
+    ylims=(-200, Inf),
+    linewidth=2,
+)
 ```
 
 We can see that the ELBO values are less noisy and progress more smoothly due to averaging.
@@ -284,10 +309,14 @@ Since `AdvancedVI` does not implement a proximal operator for `Optimisers.Adam`,
 using Optimisers
 
 result = vi(
-    m, q_meanfield_gaussian, n_iters;
+    m,
+    q_meanfield_gaussian,
+    n_iters;
     show_progress=false,
     callback=callback,
-    algorithm=KLMinRepGradDescent(AutoForwardDiff(); optimizer=Optimisers.Adam(3e-3), operator=ClipScale())
+    algorithm=KLMinRepGradDescent(
+        AutoForwardDiff(); optimizer=Optimisers.Adam(3e-3), operator=ClipScale()
+    ),
 );
 nothing # hide
 ```
@@ -296,8 +325,8 @@ nothing # hide
 info_adam = result.info
 iters = 1:10:length(info_adam)
 elbo_adam = [i.elbo_avg for i in info_adam[iters]]
-Plots.plot(iters, elbo_mf, xlabel="Iterations", ylabel="ELBO", label="DoWG")
-Plots.plot!(iters, elbo_adam, xlabel="Iterations", ylabel="ELBO", label="Adam")
+Plots.plot(iters, elbo_mf; xlabel="Iterations", ylabel="ELBO", label="DoWG")
+Plots.plot!(iters, elbo_adam; xlabel="Iterations", ylabel="ELBO", label="Adam")
 ```
 
 Compared to the default option `AdvancedVI.DoWG()`, we can see that `Optimisers.Adam(3e-3)` is converging more slowly.
@@ -323,10 +352,14 @@ In contrast to the mean-field family, the full-rank family will often result in 
 ```@example 1
 result_fr = vi(m, q_fullrank_gaussian, n_iters; show_progress=false, callback)
 
-Plots.plot(elbo_mf, xlabel="Iterations", ylabel="ELBO", label="Mean-Field", ylims=(-200, Inf))
+Plots.plot(
+    elbo_mf; xlabel="Iterations", ylabel="ELBO", label="Mean-Field", ylims=(-200, Inf)
+)
 
 elbo_fr = [i.elbo_avg for i in result_fr.info[iters]]
-Plots.plot!(elbo_fr, xlabel="Iterations", ylabel="ELBO", label="Full-Rank", ylims=(-200, Inf))
+Plots.plot!(
+    elbo_fr; xlabel="Iterations", ylabel="ELBO", label="Full-Rank", ylims=(-200, Inf)
+)
 ```
 
 However, we can see that the full-rank families achieve a higher ELBO in the end.
@@ -345,6 +378,7 @@ rand(result_fr)
 ```
 
 !!! note "Samples in transformed space"
+    
     If you want to obtain samples in transformed space, you can access `result_fr.ldf` to obtain the `LogDensityFunction` used for inference.
     Calling `rand(result_fr.ldf)` will return a vector of samples in the transformed space.
     However, note that these vectors are harder to interpret and work with.

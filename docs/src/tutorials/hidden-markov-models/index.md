@@ -24,14 +24,13 @@ In this example, we'll use something where the states and emission parameters ar
 
 ```@example 1
 # Define the emission parameter.
-y = [fill(1.0, 6)..., fill(2.0, 6)..., fill(3.0, 7)...,
-  fill(2.0, 4)..., fill(1.0, 7)...]
+y = [fill(1.0, 6)..., fill(2.0, 6)..., fill(3.0, 7)..., fill(2.0, 4)..., fill(1.0, 7)...]
 N = length(y);
 K = 3;
 
 # Plot the data we just made.
-plot(y; xlim=(0, 30), ylim=(-1, 5), size=(500, 250), legend = false)
-scatter!(y, color = :blue; xlim=(0, 30), ylim=(-1, 5), size=(500, 250), legend = false)
+plot(y; xlim=(0, 30), ylim=(-1, 5), size=(500, 250), legend=false)
+scatter!(y; color=:blue, xlim=(0, 30), ylim=(-1, 5), size=(500, 250), legend=false)
 ```
 
 We can see that we have three states, one for each height of the plot (1, 2, 3).
@@ -185,10 +184,9 @@ using FillArrays
 using LinearAlgebra
 using LogExpFunctions
 
-
 @model function BayesHmm2(y, K)
     m ~ Bijectors.ordered(MvNormal([1.0, 2.0, 3.0], 0.5I))
-    T ~ filldist(Dirichlet(fill(1/K, K)), K)
+    T ~ filldist(Dirichlet(fill(1 / K, K)), K)
 
     hmm = HMM(softmax(ones(K)), copy(T'), [Normal(m[i], 0.1) for i in 1:K])
     @addlogprob! logdensityof(hmm, y)
@@ -197,25 +195,25 @@ end
 chn2 = sample(BayesHmm2(y, 3), NUTS(), 1000)
 ```
 
-
 We can compare the chains of these two models, confirming the posterior estimate is similar (modulo label switching concerns with the Gibbs model):
-```@example 1
-plot(chn[@varname(m[1])], label = "m[1], Model 1, Gibbs", color = :lightblue)
-plot!(chn2[@varname(m[1])], label = "m[1], Model 2, NUTS", color = :blue)
-plot!(chn[@varname(m[2])], label = "m[2], Model 1, Gibbs", color = :pink)
-plot!(chn2[@varname(m[2])], label = "m[2], Model 2, NUTS", color = :red)
-plot!(chn[@varname(m[3])], label = "m[3], Model 1, Gibbs", color = :yellow)
-plot!(chn2[@varname(m[3])], label = "m[3], Model 2, NUTS", color = :orange)
-```
 
+```@example 1
+plot(chn[@varname(m[1])]; label="m[1], Model 1, Gibbs", color=:lightblue)
+plot!(chn2[@varname(m[1])]; label="m[1], Model 2, NUTS", color=:blue)
+plot!(chn[@varname(m[2])]; label="m[2], Model 1, Gibbs", color=:pink)
+plot!(chn2[@varname(m[2])]; label="m[2], Model 2, NUTS", color=:red)
+plot!(chn[@varname(m[3])]; label="m[3], Model 1, Gibbs", color=:yellow)
+plot!(chn2[@varname(m[3])]; label="m[3], Model 2, NUTS", color=:orange)
+```
 
 ### Recovering Marginalized Trajectories
 
 We can use the `viterbi()` algorithm, also from the `HiddenMarkovModels` package, to recover the most probable state for each parameter set in our posterior sample:
+
 ```@example 1
-@model function BayesHmmRecover(y, K, IncludeGenerated = false)
+@model function BayesHmmRecover(y, K, IncludeGenerated=false)
     m ~ Bijectors.ordered(MvNormal([1.0, 2.0, 3.0], 0.5I))
-    T ~ filldist(Dirichlet(fill(1/K, K)), K)
+    T ~ filldist(Dirichlet(fill(1 / K, K)), K)
 
     hmm = HMM(softmax(ones(K)), copy(T'), [Normal(m[i], 0.1) for i in 1:K])
     @addlogprob! logdensityof(hmm, y)
@@ -236,15 +234,14 @@ Plotting the estimated states, we can see that the results align well with our e
 import FlexiChains
 
 Niters = FlexiChains.niters(chn_recover)
-p = plot(xlim=(0, 30), ylim=(-1, 5), size=(500, 250))
+p = plot(; xlim=(0, 30), ylim=(-1, 5), size=(500, 250))
 idxs = sample(1:Niters, 100; replace=false)
 for i in idxs
     plot!(
-        chn_recover[@varname(s), iter=i, chain=1],
-        color = :grey, opacity = 0.1, legend = :false
+        chn_recover[@varname(s), iter=i, chain=1]; color=:grey, opacity=0.1, legend=:false
     )
 end
-scatter!(y, color = :blue)
+scatter!(y; color=:blue)
 
 p
 ```

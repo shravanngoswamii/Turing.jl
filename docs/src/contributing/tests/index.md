@@ -55,8 +55,8 @@ julia --project=. -e 'import Pkg; Pkg.test(; test_args=ARGS)' -- optim hmc --ski
 DynamicPPL has been completely set up to work with TestPicker.
 Consequently, you can run any test file on its own by:
 
-1. Installing TestPicker in your global environment;
-2. From the Julia REPL, pressing `!` to enter the selection mode, typing in a (partial) filename, and running it when prompted.
+ 1. Installing TestPicker in your global environment;
+ 2. From the Julia REPL, pressing `!` to enter the selection mode, typing in a (partial) filename, and running it when prompted.
 
 If you are modifying another package to be compatible with TestPicker, you can follow the style of the test files in DynamicPPL as a guide.
 

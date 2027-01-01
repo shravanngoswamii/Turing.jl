@@ -55,6 +55,7 @@ Specifically, `to_linked_vec` maps from samples (i.e. floats in `[0, 1]`) to a v
 Then `with_logabsdet_jacobian` takes that function and *its* argument, and returns a tuple of the transformed value and the log-absolute-determinant of the Jacobian of the transformation.
 
 !!! note "Jacobians"
+    
     If you are not familiar with Jacobians, this is explained in more detail at [Variable Transformations](../../developers/transforms/distributions/index.md).
 
 This API is most easily explained by example.
@@ -83,7 +84,7 @@ for the inverse transform.
 import Bijectors
 
 struct OnlyLogistic end
-(::OnlyLogistic)(y::AbstractVector{<:Real}) = 1/(1 + exp(-y[1]))
+(::OnlyLogistic)(y::AbstractVector{<:Real}) = 1 / (1 + exp(-y[1]))
 
 Bijectors.VectorBijectors.from_linked_vec(::CustomUniform) = OnlyLogistic()
 

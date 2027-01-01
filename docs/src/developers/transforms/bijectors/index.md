@@ -20,17 +20,18 @@ To return to our univariate example, where we transformed $x$ to $y$ using $y = 
 The input set (the domain) is $(-\infty, \infty)$, and the output set (the codomain) is $(0, \infty)$.
 (Here, $(a, b)$ denotes the open interval from $a$ to $b$ but excluding $a$ and $b$ themselves.)
 
-Since bijections are a one-to-one mapping between elements, we can also reverse the direction of this mapping to create an inverse function. 
+Since bijections are a one-to-one mapping between elements, we can also reverse the direction of this mapping to create an inverse function.
 In the case of $y = \exp(x)$, the inverse function is $x = \log(y)$.
 
 !!! note
+    
     Technically, the bijections in Bijectors.jl are functions $f: X \to Y$ for which:
-
-    - ``f`` is continuously differentiable, i.e. the derivative $\mathrm{d}f(x)/\mathrm{d}x$ exists and is continuous (over the domain of interest $X$);
-    - If $f^{-1}: Y \to X$ is the inverse of $f$, then that is also continuously differentiable (over _its_ own domain, i.e. $Y$).
-
+    
+      - ``f`` is continuously differentiable, i.e. the derivative $\mathrm{d}f(x)/\mathrm{d}x$ exists and is continuous (over the domain of interest $X$);
+      - If $f^{-1}: Y \to X$ is the inverse of $f$, then that is also continuously differentiable (over _its_ own domain, i.e. $Y$).
+    
     The technical mathematical term for this is a diffeomorphism ([Wikipedia](https://en.wikipedia.org/wiki/Diffeomorphism)), but we call them 'bijectors'.
-
+    
     When thinking about continuous differentiability, it's important to be conscious of the domains or codomains that we care about.
     For example, taking the inverse function $\log(y)$ from above, its derivative is $1/y$, which is not continuous at $y = 0$.
     However, we specified that the bijection $y = \exp(x)$ maps values of $x \in (-\infty, \infty)$ to $y \in (0, \infty)$, so the point $y = 0$ is not within the domain of the inverse function.
@@ -40,9 +41,9 @@ For example, the log-normal distribution which we saw in [the previous page](../
 However, we can transform that to an unconstrained distribution (the normal distribution) using the transformation $y = \log(x)$.
 
 !!! note
+    
     Bijectors.jl, as well as DynamicPPL (which we'll come to later), can work with a much broader class of bijective transformations of variables, not just ones that go to the entire real line.
     But for the purposes of MCMC, unconstraining is the most common transformation, so we'll stick with that terminology.
-
 
 The `bijector` function, when applied to a distribution, returns a bijection $f$ that can be used to map the constrained distribution to an unconstrained one.
 Unsurprisingly, for the log-normal distribution, the bijection is (a broadcasted version of) the $\log$ function.
@@ -81,7 +82,7 @@ For example, we can sample from it and plot a histogram:
 
 ```@example 1
 samples_plot = rand(transformed_dist, 5000)
-histogram(samples_plot, bins=50)
+histogram(samples_plot; bins=50)
 ```
 
 We can also obtain the logpdf of the transformed distribution and check that it is the same as that of a normal distribution:
@@ -175,6 +176,7 @@ end
 ```
 
 !!! note
+    
     In the MH algorithm, we technically do not need to explicitly check the proposal, because for any $x \leq 0$, we have that $p(x) = 0$; thus, the acceptance probability will be zero.
     However, doing so here allows us to track how often this happens, and also illustrates the general principle of handling constraints by rejection.
 
@@ -183,7 +185,7 @@ Now to actually perform the sampling:
 ```@example 1
 logp(x) = logpdf(LogNormal(), x)
 samples, n_out_of_bounds = mh(logp, 10000, x -> x > 0)
-histogram(samples, bins=0:0.1:5; xlims=(0, 5))
+histogram(samples; bins=0:0.1:5, xlims=(0, 5))
 ```
 
 How do we know that this has sampled correctly?
@@ -229,7 +231,7 @@ Now, this process gives us samples that have been transformed, so we need to un-
 
 ```@example 1
 samples_untransformed = f_inv(samples_transformed)
-histogram(samples_untransformed, bins=0:0.1:5; xlims=(0, 5))
+histogram(samples_untransformed; bins=0:0.1:5, xlims=(0, 5))
 ```
 
 We can check the mean of the samples too, to see that it is what we expect:
@@ -249,8 +251,8 @@ println("went out of bounds $n_oob_transformed/10000 times")
 
 In the subsections above, we've seen two different methods of sampling from a constrained distribution:
 
-1. Sample directly from the distribution and reject any samples outside of its support.
-2. Transform the distribution to an unconstrained one and sample from that instead. 
+ 1. Sample directly from the distribution and reject any samples outside of its support.
+ 2. Transform the distribution to an unconstrained one and sample from that instead.
 
 (Note that both of these methods are applicable to other samplers as well, such as Hamiltonian Monte Carlo.)
 
@@ -268,11 +270,11 @@ A robust comparison would involve performing both methods many times and seeing 
 ```@example 1
 function get_sample_mean(; transform)
     if transform
-       # Sample from transformed distribution
-       samples = f_inv(first(mh(logq, 10000, x -> true)))
+        # Sample from transformed distribution
+        samples = f_inv(first(mh(logq, 10000, x -> true)))
     else
-       # Sample from original distribution and reject if out of bounds
-       samples = first(mh(logp, 10000, x -> x > 0))
+        # Sample from original distribution and reject if out of bounds
+        samples = first(mh(logp, 10000, x -> x > 0))
     end
     return mean(samples)
 end
@@ -291,6 +293,7 @@ mean(means_with_transformation), var(means_with_transformation)
 We can see from this small study that although both methods give us the correct mean (on average), the method with the transformation is more reliable, in that the variance is much lower!
 
 !!! note
+    
     Alternatively, we could also try to directly measure how correlated the samples are.
     One way to do this is to calculate the _effective sample size_ (ESS), which is described in [the Stan documentation](https://mc-stan.org/docs/reference-manual/analysis.html#effective-sample-size.section), and implemented in [MCMCDiagnosticTools.jl](https://github.com/TuringLang/MCMCDiagnosticTools.jl).
     A larger ESS implies that the samples are less correlated, and thus more representative of the underlying distribution:

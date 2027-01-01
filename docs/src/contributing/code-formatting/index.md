@@ -24,6 +24,7 @@ Run this command from the root of the repository before committing your changes.
 ## Faster Formatting
 
 !!! note
+    
     This section is optional, but highly recommended if you are comfortable with Julia and are working on Turing codebases regularly.
 
 Running `julia -e ...`, especially on v1 of JuliaFormatter, can be very slow due to Julia's TTFX.
@@ -49,6 +50,7 @@ repos:
 ```
 
 !!! note
+    
     If you are intending to format on every commit, you will likely find that the basic `julia -e ...` method is intolerably slow!
     We therefore recommend using the PackageCompiler-enabled method for the pre-commit hook.
 

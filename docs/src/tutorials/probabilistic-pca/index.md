@@ -93,8 +93,8 @@ nothing # hide
 All packages used in this tutorial are listed here.
 You can install them via `using Pkg; Pkg.add("package_name")`.
 
-
 !!! warning "Package usages:"
+    
     We use `DataFrames` for instantiating matrices, `LinearAlgebra` and `FillArrays` to perform matrix operations;
     `Turing` for model specification and MCMC sampling, `Mooncake` for automatic differentiation when sampling.
     `StatsPlots` for visualising the results. `, Measures` for setting plot margin units.
@@ -367,7 +367,6 @@ When you are in doubt about the number of dimensions to project onto, ARD might 
 
 p-PCA is a linear map which linearly transforms the data between the original and projected spaces.
 It can also be thought of as a matrix factorisation method, in which $\mathbf{X}=(\mathbf{W} \times \mathbf{Z})^T$. The projection matrix can be understood as a new basis in the projected space, and $\mathbf{Z}$ are the new coordinates.
-
 
 [^1]: Gilbert Strang, *Introduction to Linear Algebra*, 5th Ed., Wellesley-Cambridge Press, 2016.
 [^2]: Probabilistic PCA by TensorFlow, "https://www.tensorflow.org/probability/examples/Probabilistic_PCA".

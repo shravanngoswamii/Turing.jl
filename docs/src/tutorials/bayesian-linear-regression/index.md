@@ -204,9 +204,11 @@ DataFrame(; MPG=testset[!, target], Bayes=test_prediction_bayes, OLS=test_predic
 ```
 
 Now let's evaluate the loss for each method, and each prediction set. We will use the mean squared error to evaluate loss, given by
+
 ```math
 \mathrm{MSE} = \frac{1}{n} \sum_{i=1}^n {(y_i - \hat{y_i})^2}
 ```
+
 where $y_i$ is the actual value (true MPG) and $\hat{y_i}$ is the predicted value using either OLS or Bayesian linear regression. A lower MSE indicates a closer fit to the data.
 
 ```@example 1

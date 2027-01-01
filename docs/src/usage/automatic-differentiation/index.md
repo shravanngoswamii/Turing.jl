@@ -47,6 +47,7 @@ Thus, it is possible that some of them will either error (because they don't kno
 Turing is most extensively tested with **ForwardDiff.jl** (the default), **Enzyme.jl**, **Mooncake.jl**, and **ReverseDiff.jl**.
 
 !!! note "Gradient preparation"
+    
     AbstractPPL's interface provides a `prepare` step that performs a one-time setup to make subsequent gradient computations faster (this wraps the equivalent preparation step of the underlying AD backend).
     Turing will automatically perform this preparation for you when calling functions such as `sample` or `vi`, so you do not need to worry about this step.
 
@@ -83,6 +84,7 @@ end
 In this specific instance, ForwardDiff is clearly faster (due to the small size of the model).
 
 !!! note "A note about ReverseDiff's compile argument"
+    
     The additional keyword argument `compile=true` for `AutoReverseDiff` specifies whether to pre-record the tape only once and reuse it later.
     By default, this is set to `false`, which means no pre-recording.
     Setting `compile=true` can substantially improve performance, but risks silently incorrect results if not used with care.
@@ -104,7 +106,7 @@ c = sample(
         :m => HMC(0.1, 5; adtype=AutoForwardDiff()),
         :s² => HMC(0.1, 5; adtype=AutoReverseDiff()),
     ),
-    1000,
+    1000;
     progress=false,
 )
 ```

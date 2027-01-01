@@ -1,0 +1,5 @@
+style="blue"
+format_markdown = true
+import_to_using = false
+# Keeps `x ~ Normal()` on the last line of a model from becoming `return x ~ Normal()`.
+always_use_return = false

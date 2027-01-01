@@ -22,5 +22,5 @@ end
 
 # Pull 2,000 samples using DynamicNUTS.
 dynamic_nuts = externalsampler(DynamicHMC.NUTS())
-chn = sample(gdemo(1.5, 2.0), dynamic_nuts, 2000, progress=false)
+chn = sample(gdemo(1.5, 2.0), dynamic_nuts, 2000; progress=false)
 ```

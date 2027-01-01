@@ -150,7 +150,9 @@ n, _ = size(data)
 
 num_chains = 4
 m = poisson_regression(data, data_labels, n, 10)
-chain = sample(m, NUTS(), MCMCThreads(), 2_500, num_chains; discard_adapt=false, progress=false)
+chain = sample(
+    m, NUTS(), MCMCThreads(), 2_500, num_chains; discard_adapt=false, progress=false
+)
 nothing # hide
 ```
 
@@ -159,6 +161,7 @@ chain # hide
 ```
 
 !!! warning "Sampling With Multiple Threads"
+    
     The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance. If you do not, the multiple chains
     will run sequentially, and you may notice a warning. For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
 

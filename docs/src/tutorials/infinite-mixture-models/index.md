@@ -250,10 +250,7 @@ Finally, we can plot the number of clusters in each sample.
 
 ```@example 1
 # Extract the number of clusters for each sample of the Markov chain.
-k = map(
-    t -> length(unique(chain[@varname(z), iter=t, stack=true])),
-    1:iterations,
-);
+k = map(t -> length(unique(chain[@varname(z), iter=t, stack=true])), 1:iterations);
 
 # Visualize the number of clusters.
 plot(k; xlabel="Iteration", ylabel="Number of clusters", label="Chain 1")
@@ -273,25 +270,24 @@ One issue with the Chinese restaurant process construction is that the number of
 It may be desirable to use alternative constructions in certain cases.
 Alternative methods of constructing a Dirichlet process can be employed via the following representations:
 
-- Size-Biased Sampling Process:
+  - Size-Biased Sampling Process:
+    
+    ```math
+    j_k \sim \mathrm{Beta}(1, \alpha) \cdot \mathrm{surplus}
+    ```
 
-  ```math
-  j_k \sim \mathrm{Beta}(1, \alpha) \cdot \mathrm{surplus}
-  ```
-
-- Stick-Breaking Process:
-
-  ```math
-  v_k \sim \mathrm{Beta}(1, \alpha)
-  ```
-
-- Chinese Restaurant Process:
-
-  ```math
-  p(z_n = k | z_{1:n-1}) \propto \begin{cases}
-  \frac{m_k}{n-1+\alpha}, \text{ if } m_k > 0\\\
-  \frac{\alpha}{n-1+\alpha}
-  \end{cases}
-  ```
+  - Stick-Breaking Process:
+    
+    ```math
+    v_k \sim \mathrm{Beta}(1, \alpha)
+    ```
+  - Chinese Restaurant Process:
+    
+    ```math
+    p(z_n = k | z_{1:n-1}) \propto \begin{cases}
+    \frac{m_k}{n-1+\alpha}, \text{ if } m_k > 0\\\
+    \frac{\alpha}{n-1+\alpha}
+    \end{cases}
+    ```
 
 For more details see [this article](https://www.stats.ox.ac.uk/%7Eteh/research/npbayes/Teh2010a.pdf).

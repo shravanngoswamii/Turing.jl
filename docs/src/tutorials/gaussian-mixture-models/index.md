@@ -8,8 +8,8 @@ The aim of this task is to infer a latent grouping (hidden structure) from unlab
 We generate a synthetic dataset of $N = 60$ two-dimensional points $x_i \in \mathbb{R}^2$ drawn from a Gaussian mixture model.
 For simplicity, we use $K = 2$ clusters with
 
-- equal weights, i.e., we use mixture weights $w = [0.5, 0.5]$, and
-- isotropic Gaussian distributions of the points in each cluster.
+  - equal weights, i.e., we use mixture weights $w = [0.5, 0.5]$, and
+  - isotropic Gaussian distributions of the points in each cluster.
 
 More concretely, we use the Gaussian distributions $\mathcal{N}([\mu_k, \mu_k]^\mathsf{T}, I)$ with parameters $\mu_1 = -3.5$ and $\mu_2 = 0.5$.
 
@@ -49,20 +49,26 @@ More precisely, we want to infer the mixture weights, the parameters $\mu_1$ and
 In a Bayesian [Gaussian mixture model](https://en.wikipedia.org/wiki/Mixture_model#Gaussian_mixture_model) with $K$ components, each data point $x_i$ ($i = 1,\ldots,N$) is generated according to the following generative process.
 First we draw the model parameters: the cluster means $\mu_k$ and the mixture weights $w$ that determine the probability of each cluster.
 We use standard normal distributions as priors for $\mu_k$ and a Dirichlet distribution with parameters $\alpha_1 = \cdots = \alpha_K = 1$ as prior for $w$:
+
 ```math
 \begin{aligned}
 \mu_k &\sim \mathcal{N}(0, 1) \qquad (k = 1,\ldots,K)\\
 w &\sim \operatorname{Dirichlet}(\alpha_1, \ldots, \alpha_K)
 \end{aligned}
 ```
+
 After having constructed all the necessary model parameters, we can generate an observation by first selecting one of the clusters
+
 ```math
 z_i \sim \operatorname{Categorical}(w) \qquad (i = 1,\ldots,N),
 ```
+
 and then drawing the datum accordingly, i.e., in our example drawing
+
 ```math
 x_i \sim \mathcal{N}([\mu_{z_i}, \mu_{z_i}]^\mathsf{T}, I) \qquad (i=1,\ldots,N).
 ```
+
 For more details on Gaussian mixture models, refer to Chapter 9 of Christopher M. Bishop, *Pattern Recognition and Machine Learning*.
 
 We specify the model in Turing:
@@ -114,11 +120,12 @@ sampler = Gibbs(:k => PG(100), (:μ, :w) => HMC(0.05, 10))
 nsamples = 150
 nchains = 4
 burn = 10
-chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial=burn);
 nothing # hide
 ```
 
 !!! warning "Sampling With Multiple Threads"
+    
     The `sample()` call above assumes that you have at least two threads available in your Julia instance.
     If you do not, the multiple chains will run sequentially, and you may notice a warning.
     For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
@@ -185,7 +192,7 @@ nothing # hide
 Now, re-running our model, we can see that the assigned means are consistent between chains:
 
 ```@example 1
-chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial=burn);
 nothing # hide
 ```
 
@@ -241,7 +248,6 @@ scatter(
 )
 ```
 
-
 ## Marginalizing Out The Assignments
 
 We can write out the marginal posterior of (continuous) $w, \mu$ by summing out the influence of our (discrete) assignments $z_i$ from our likelihood:
@@ -255,7 +261,6 @@ In our case, this gives us:
 ```math
 p(y \mid w, \mu) = \sum_{k=1}^K w_k \cdot \operatorname{MvNormal}(y \mid \mu_k, I)
 ```
-
 
 ### Marginalizing By Hand
 
@@ -291,9 +296,10 @@ nothing # hide
 ```
 
 !!! warning "Manually Incrementing Probablity"
+    
     When possible, use of `@addlogprob!` should be avoided, as it exists outside the usual structure of a Turing model.
     In most cases, a custom distribution should be used instead.
-
+    
     The next section demonstrates the preferred method: using the `MixtureModel` distribution we have seen already to perform the marginalization automatically.
 
 ### Marginalizing For Free With Distribution.jl's `MixtureModel` Implementation
@@ -322,6 +328,7 @@ nothing # hide
 As we have summed out the discrete components, we can perform inference using `NUTS()` alone.
 
 !!! warning "ForwardDiff"
+    
     In this example we are using Mooncake.jl as the automatic differentiation backend for `NUTS()`.
     If you want to replicate this Turing's default ForwardDiff backend, you will need to [enable NaN-safe mode](https://juliadiff.org/ForwardDiff.jl/stable/user/advanced/#Fixing-NaN/Inf-Issues), or else the `gmm_recover` model can run into issues with NaN values.
 
@@ -329,7 +336,7 @@ As we have summed out the discrete components, we can perform inference using `N
 import Mooncake
 
 sampler = NUTS(; adtype=AutoMooncake())
-chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial = burn);
+chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial=burn);
 nothing # hide
 ```
 
@@ -346,7 +353,7 @@ end
 `NUTS()` significantly outperforms our compositional Gibbs sampler, in large part because our model is now Rao-Blackwellized thanks to the marginalization of our assignment parameter.
 
 ```@example 1
-plot(chains[[@varname(μ[1]), @varname(μ[2])]], legend=true)
+plot(chains[[@varname(μ[1]), @varname(μ[2])]]; legend=true)
 ```
 
 ## Inferred Assignments With The Marginalized Model
@@ -369,7 +376,7 @@ end
 
 @model function gmm_recover(x)
     K = 2
-    D, N =  size(x)
+    D, N = size(x)
     μ ~ ordered(MvNormal(Zeros(K), I))
     w ~ Dirichlet(K, 1.0)
     dists = [MvNormal(Fill(μₖ, D), I) for μₖ in μ]
@@ -384,7 +391,7 @@ We sample from this model as before:
 
 ```@example 1
 model = gmm_recover(x)
-chains = sample(model, sampler, MCMCThreads(), nsamples, nchains, discard_initial = burn);
+chains = sample(model, sampler, MCMCThreads(), nsamples, nchains; discard_initial=burn);
 nothing # hide
 ```
 

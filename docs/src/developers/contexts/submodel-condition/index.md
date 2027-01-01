@@ -33,6 +33,7 @@ keys(vi)
 ```
 
 !!! note
+    
     In this case, where `to_submodel` is called without any other arguments, the prefix to be used is automatically inferred from the name of the variable on the left-hand side of the tilde.
     We will return to the 'manual prefixing' case later.
 
@@ -78,6 +79,7 @@ DynamicPPL.contextual_isassumption(cond_ctx, @varname(x))
 ```
 
 !!! note
+    
     Notice that (neglecting `missing` values) the return value of `contextual_isassumption` is the _opposite_ of `hasconditioned_nested`, i.e. for a variable that _is_ conditioned on, `contextual_isassumption` returns `false`.
 
 If a variable `x` is conditioned on, then the effect of this is to set the value of `x` to the given value (while still including its contribution to the log probability density).
@@ -90,6 +92,7 @@ rand(cond_model)
 ## Joint behaviour: desiderata at the model level
 
 !!! note
+    
     The same points apply to both conditioning and fixing, so we will discuss it generically in terms of `CondFixContext`.
     The code examples will use conditioning to demonstrate this.
 
@@ -134,6 +137,7 @@ This is an incredibly salient point because it means that submodels can be treat
 For example, this means we can reuse `inner_cond` in another model with a different prefix, and it will _still_ have its inner `x` value be conditioned, despite the prefix differing.
 
 !!! note
+    
     In the current version of DynamicPPL, these criteria are all fulfilled.
     However, this was not the case in the past: in particular, point (3) was not fulfilled, and users had to condition the internal submodel with the prefixes that were used outside.
     (See [this GitHub issue](https://github.com/TuringLang/DynamicPPL.jl/issues/857) for more information; this issue was the direct motivation for this documentation page.)
@@ -175,12 +179,15 @@ using DynamicPPL: PrefixContext, DefaultContext, CondFixContext, Condition
 outer_cond = @vnt begin
     a.x := 1.0
 end
-inner_ctx_with_outer_cond = CondFixContext{Condition}(outer_cond, PrefixContext(@varname(a)))
+inner_ctx_with_outer_cond = CondFixContext{Condition}(
+    outer_cond, PrefixContext(@varname(a))
+)
 
 inner_cond = @vnt begin
     x := 1.0
 end
-inner_ctx_with_inner_cond = PrefixContext(@varname(a), CondFixContext{Condition}(inner_cond)
+inner_ctx_with_inner_cond = PrefixContext(
+    @varname(a), CondFixContext{Condition}(inner_cond)
 )
 ```
 
@@ -258,8 +265,7 @@ end
 big_ctx = PrefixContext(
     @varname(a),
     CondFixContext{Condition}(
-        vnt_by,
-        PrefixContext(@varname(b), CondFixContext{Condition}(vnt_x)),
+        vnt_by, PrefixContext(@varname(b), CondFixContext{Condition}(vnt_x))
     ),
 )
 ```
@@ -307,6 +313,7 @@ The implementation of related functions such as `hasconditioned_nested` and `get
 When editing this code, it is worth being mindful of this as a potential source of incorrectness.
 
 !!! note
+    
     If you have encountered left and right folds, the above discussion illustrates the difference between them: the wrong implementation of `myprefix` uses a left fold (which collects prefixes in the opposite order from which they are encountered), while the correct implementation uses a right fold.
 
 ## Loose end: Manual prefixing

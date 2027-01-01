@@ -52,7 +52,7 @@ We can pass these data as arguments to the `gdemo` function, and run a sampler t
 Here, we collect 1000 samples using the No U-Turn Sampler (NUTS) algorithm.
 
 ```@example 1
-chain = sample(gdemo(1.5, 2), NUTS(), 1000, progress=false)
+chain = sample(gdemo(1.5, 2), NUTS(), 1000; progress=false)
 ```
 
 We can plot the results:
@@ -70,9 +70,10 @@ mean(chain[@varname(m)]), mean(chain[@varname(s²)])
 ### Where to go next
 
 !!! note "Note on prerequisites"
+    
     Familiarity with Julia is assumed throughout the Turing documentation.
     If you are new to Julia, [Learning Julia](https://julialang.org/learning/) is a good starting point.
-
+    
     The underlying theory of Bayesian machine learning is not explained in detail in this documentation.
     A thorough introduction to the field is [*Pattern Recognition and Machine Learning*](https://www.springer.com/us/book/9780387310732) (Bishop, 2006); an online version is available [here (PDF, 18.1 MB)](https://www.microsoft.com/en-us/research/uploads/prod/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf).
 

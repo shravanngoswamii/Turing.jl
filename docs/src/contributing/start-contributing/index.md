@@ -7,19 +7,17 @@ If you're not sure where to begin, feel free to ask on any issue, or come say he
 
 ## What kinds of contributions are we looking for?
 
-- **Bug reports and edge cases:** If you run into something that doesn't work, please [open an issue](https://github.com/TuringLang/Turing.jl/issues)! If you aren't sure which repository to post on, don't worry: just post it on the main Turing.jl repo and we can triage it.
+  - **Bug reports and edge cases:** If you run into something that doesn't work, please [open an issue](https://github.com/TuringLang/Turing.jl/issues)! If you aren't sure which repository to post on, don't worry: just post it on the main Turing.jl repo and we can triage it.
+    
+    We're especially keen on finding cases where automatic differentiation fails.
+    If you find a model that doesn't work with AD, please report it, and we can help to report it upstream.
 
-  We're especially keen on finding cases where automatic differentiation fails.
-  If you find a model that doesn't work with AD, please report it, and we can help to report it upstream.
-
-- **Tutorials and example models:** If you have an interesting model that you think others could learn from, we'd love to hear about it!
-  You don't have to write a full docs page immediately; just open an issue and we'd be very happy to chat about it.
-
-- **Documentation improvements:**
-  Fixing typos, improving explanations, or even just suggestions for what new content to add are all very welcome.
-
-- **Code contributions:**
-  Check the issue trackers for open issues, especially on [Turing.jl](https://github.com/TuringLang/Turing.jl/issues) and [DynamicPPL.jl](https://github.com/TuringLang/DynamicPPL.jl/issues)!
+  - **Tutorials and example models:** If you have an interesting model that you think others could learn from, we'd love to hear about it!
+    You don't have to write a full docs page immediately; just open an issue and we'd be very happy to chat about it.
+  - **Documentation improvements:**
+    Fixing typos, improving explanations, or even just suggestions for what new content to add are all very welcome.
+  - **Code contributions:**
+    Check the issue trackers for open issues, especially on [Turing.jl](https://github.com/TuringLang/Turing.jl/issues) and [DynamicPPL.jl](https://github.com/TuringLang/DynamicPPL.jl/issues)!
 
 However, please don't let these categories restrict you: please do feel free to open pull requests or issues for anything you think would be a useful contribution!
 
@@ -28,17 +26,15 @@ However, please don't let these categories restrict you: please do feel free to 
 The Turing ecosystem really comprises [a number of Julia packages](https://turinglang.org/library).
 The most important ones to know about are:
 
-- [**Turing.jl**](https://github.com/TuringLang/Turing.jl) is the top-level package that users interact with.
-  It uses the functionality from the other packages to provide a user-friendly interface for probabilistic programming.
-  Turing defines some of its own MCMC inference algorithms, but many of them are implemented by wrapping other packages (e.g. AdvancedHMC.jl).
+  - [**Turing.jl**](https://github.com/TuringLang/Turing.jl) is the top-level package that users interact with.
+    It uses the functionality from the other packages to provide a user-friendly interface for probabilistic programming.
+    Turing defines some of its own MCMC inference algorithms, but many of them are implemented by wrapping other packages (e.g. AdvancedHMC.jl).
 
-- [**DynamicPPL.jl**](https://github.com/TuringLang/DynamicPPL.jl) is the 'heart' of Turing: it defines the modelling language itself and core operations on models.
-  Currently, most active development work happens on DynamicPPL.
-
-- [**AbstractMCMC.jl**](https://github.com/TuringLang/AbstractMCMC.jl) is a lightweight package that defines an interface for samplers.
-  If you're implementing a new sampler, you should follow the API defined here.
-
-- [**Bijectors.jl**](https://github.com/TuringLang/Bijectors.jl), and specifically the `Bijectors.VectorBijectors` module, defines transformations between constrained and unconstrained parameter spaces.
+  - [**DynamicPPL.jl**](https://github.com/TuringLang/DynamicPPL.jl) is the 'heart' of Turing: it defines the modelling language itself and core operations on models.
+    Currently, most active development work happens on DynamicPPL.
+  - [**AbstractMCMC.jl**](https://github.com/TuringLang/AbstractMCMC.jl) is a lightweight package that defines an interface for samplers.
+    If you're implementing a new sampler, you should follow the API defined here.
+  - [**Bijectors.jl**](https://github.com/TuringLang/Bijectors.jl), and specifically the `Bijectors.VectorBijectors` module, defines transformations between constrained and unconstrained parameter spaces.
 
 If you're looking to contribute documentation, do also check out our guide to [documentation contributions](../documentation/index.md), as that describes how Turing's docs are structured.
 

@@ -43,19 +43,20 @@ These respectively correspond to likelihood and prior terms.
 It is easier to start by explaining when a variable is treated as an observed value.
 This can happen in one of two ways:
 
-- The variable is passed as one of the arguments to the model function; or
-- The value of the variable in the model is explicitly conditioned or fixed.
+  - The variable is passed as one of the arguments to the model function; or
+  - The value of the variable in the model is explicitly conditioned or fixed.
 
 !!! warning
+    
     Note that it is not enough for the variable to be defined in the current scope. For example, in
-
+    
     ```julia
     @model function mymodel(x)
         y = x + 1
         y ~ Normal(0, 1)
     end
     ```
-
+    
     `y` is not treated as an observed value.
 
 In such a case, `x` is considered to be an observed value, assumed to have been drawn from the distribution `distr`.
@@ -66,7 +67,6 @@ On the other hand, if neither of the above are true, then this is treated as an 
 ### Simple Gaussian Demo
 
 Below is a simple Gaussian demo illustrating the basic usage of Turing.jl.
-
 
 ```@example 1
 # Import packages.
@@ -111,12 +111,12 @@ c5 = sample(gdemo(1.5, 2), NUTS(0.65), 1000)
 
 The arguments for each sampler are:
 
-- SMC: resampling scheme (optional). The number of samples requested from `sample` is the number of particles in the single sweep.
-- PG: number of particles, resampling scheme (optional).
-- HMC: leapfrog step size, leapfrog step numbers.
-- MH: propose from the prior if `MH()`, or from a Gaussian random walk if `MH(cov)` over the unconstrained parameter vector, as in `MH(0.1 * I(2))`.
-- Gibbs: pairs of variable names and the component sampler for each.
-- NUTS: number of adaptation steps (optional), target accept ratio.
+  - SMC: resampling scheme (optional). The number of samples requested from `sample` is the number of particles in the single sweep.
+  - PG: number of particles, resampling scheme (optional).
+  - HMC: leapfrog step size, leapfrog step numbers.
+  - MH: propose from the prior if `MH()`, or from a Gaussian random walk if `MH(cov)` over the unconstrained parameter vector, as in `MH(0.1 * I(2))`.
+  - Gibbs: pairs of variable names and the component sampler for each.
+  - NUTS: number of adaptation steps (optional), target accept ratio.
 
 More information about each sampler can be found in [Turing.jl's API docs](https://turinglang.org/Turing.jl).
 
@@ -166,7 +166,7 @@ In this case, the model does not need to be defined with `arg_1` and `arg_2` as 
 end
 
 # Condition the model on data.
-model = model_name() | (arg_1 = 1, arg_2 = 2) 
+model = model_name() | (arg_1=1, arg_2=2)
 ```
 
 ### Analysing MCMC chains
@@ -361,7 +361,6 @@ Arguments to Turing models can have default values much like how default values 
 For instance, the following will assign `missing` to `x` and treat it as a random variable.
 If the default value is not `missing`, `x` will be assigned that value and will be treated as an observation instead.
 
-
 ```@example 1
 using Turing
 
@@ -399,15 +398,15 @@ The element type of a vector (or matrix) of random variables should match the `e
 
 Some automatic differentiation backends (used in conjunction with Hamiltonian samplers such as `HMC` or `NUTS`) further require that the vector's element type needs to either be:
 
-1. `Real` to enable auto-differentiation through the model which uses special number types that are sub-types of `Real`. While this will let your model run, it is not recommended by default since it can lead to type instability. Instead, consider using:
+ 1. `Real` to enable auto-differentiation through the model which uses special number types that are sub-types of `Real`. While this will let your model run, it is not recommended by default since it can lead to type instability. Instead, consider using:
 
-2. Some type parameter `T` defined in the model header using the type parameter syntax, e.g. `function gdemo(x, ::Type{T} = Float64) where {T}`. This will be automatically promoted during model runtime as necessary.
+ 2. Some type parameter `T` defined in the model header using the type parameter syntax, e.g. `function gdemo(x, ::Type{T} = Float64) where {T}`. This will be automatically promoted during model runtime as necessary.
 
 Similarly, when using a particle sampler, the Julia variable used should either be:
 
-1. An `Array`, or
+ 1. An `Array`, or
 
-2. An instance of some type parameter `T` defined in the model header using the type parameter syntax, e.g. `function gdemo(x, ::Type{T} = Vector{Float64}) where {T}`.
+ 2. An instance of some type parameter `T` defined in the model header using the type parameter syntax, e.g. `function gdemo(x, ::Type{T} = Vector{Float64}) where {T}`.
 
 ### Querying Probabilities from Model or Chain
 
@@ -484,12 +483,12 @@ This can be done with
     y ~ Normal(x)
 end
 
-nmodel = normal_model() | (; y = 2.0,)
+nmodel = normal_model() | (; y=2.0,)
 
 maximum_likelihood(nmodel)
 ```
 
-or 
+or
 
 ```@example 1
 maximum_a_posteriori(nmodel)
@@ -552,7 +551,8 @@ c_smc = sample(gdemo(1.5, 2), SMC(), 1000)
 Every draw of an `SMC` chain carries the same `log_normalizing_constant`, whose exponential is an unbiased estimate of the marginal likelihood of the data under the usual particle-filter assumptions, and an `ess_per_step` vector with the effective sample size after each likelihood term.
 
 ```@example 1
-c_smc[FlexiChains.Extra(:log_normalizing_constant)][1], c_smc[FlexiChains.Extra(:ess_per_step)][1]
+c_smc[FlexiChains.Extra(:log_normalizing_constant)][1],
+c_smc[FlexiChains.Extra(:ess_per_step)][1]
 ```
 
 By default both samplers resample with the stratified scheme whenever the effective sample size drops below half the number of particles.

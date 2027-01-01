@@ -39,8 +39,8 @@ Because the mock filter computes a Gaussian log-likelihood with unit variance, t
 
 Use `@addlogprob!` whenever the likelihood of your observations is computed by code that lives outside Turing's `~` syntax. Typical cases include:
 
-- **State-space filtering** — packages such as `SSMProblems.jl` and `GeneralisedFilters.jl` evaluate the marginal likelihood via Kalman or particle filters.
-- **Hidden Markov Models** — the [HMM tutorial](../../tutorials/hidden-markov-models/index.md#Efficient-Inference-With-The-Forward-Algorithm) shows the same pattern using `HiddenMarkovModels.jl` and `logdensityof`.
-- **Any domain-specific likelihood** — whenever you have a function that returns a log-probability, you can plug it in with `@addlogprob!`.
+  - **State-space filtering** — packages such as `SSMProblems.jl` and `GeneralisedFilters.jl` evaluate the marginal likelihood via Kalman or particle filters.
+  - **Hidden Markov Models** — the [HMM tutorial](../../tutorials/hidden-markov-models/index.md#Efficient-Inference-With-The-Forward-Algorithm) shows the same pattern using `HiddenMarkovModels.jl` and `logdensityof`.
+  - **Any domain-specific likelihood** — whenever you have a function that returns a log-probability, you can plug it in with `@addlogprob!`.
 
 For more details on the macro itself, see [Modifying the Log Probability](../modifying-logprob/index.md).

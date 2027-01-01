@@ -64,7 +64,7 @@ The next step is to define a [feedforward neural network](https://en.wikipedia.o
 
 ![A feedforward network with an input layer of two nodes, hidden layers of three and two nodes, and an output layer of one node.](network.svg)
 
-The `nn_initial` is an instance that acts as a function and can take data as inputs and output predictions. We will define distributions on the neural network parameters. 
+The `nn_initial` is an instance that acts as a function and can take data as inputs and output predictions. We will define distributions on the neural network parameters.
 
 ```@example 1
 # Construct a neural network using Lux
@@ -105,7 +105,7 @@ To interface with external libraries it is often desirable to use the [`Stateful
 const nn = StatefulLuxLayer{true}(nn_initial, nothing, st)
 
 # Specify the probabilistic model.
-@model function bayes_nn(xs, ts; sigma = sigma, ps = ps, nn = nn)
+@model function bayes_nn(xs, ts; sigma=sigma, ps=ps, nn=nn)
     # Sample the parameters
     nparameters = Lux.parameterlength(nn_initial)
     parameters ~ MvNormal(zeros(nparameters), Diagonal(abs2.(sigma .* ones(nparameters))))

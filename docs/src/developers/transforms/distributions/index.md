@@ -4,8 +4,8 @@ This series of articles will seek to motivate the [Bijectors.jl package](https:/
 
 It assumes:
 
-- some basic knowledge of probability distributions (the notions of sampling from them and calculating the probability density function for a given distribution); and
-- some calculus (the chain and product rules for differentiation, and changes of variables in integrals).
+  - some basic knowledge of probability distributions (the notions of sampling from them and calculating the probability density function for a given distribution); and
+  - some calculus (the chain and product rules for differentiation, and changes of variables in integrals).
 
 ```@example 1
 import Random
@@ -22,7 +22,7 @@ Let's sample from a normal distribution and then plot a histogram of the samples
 
 ```@example 1
 samples = rand(Normal(), 5000)
-histogram(samples, bins=50)
+histogram(samples; bins=50)
 ```
 
 (Calling `Normal()` without any arguments, as we do here, gives us a normal distribution with mean 0 and standard deviation 1.)
@@ -65,7 +65,7 @@ end
 MyLogNormal() = MyLogNormal(0.0, 1.0)
 
 function Base.rand(rng::Random.AbstractRNG, d::MyLogNormal)
-  exp(rand(rng, Normal(d.μ, d.σ)))
+    exp(rand(rng, Normal(d.μ, d.σ)))
 end
 ```
 
@@ -74,7 +74,7 @@ Now we can do the same as above:
 ```@example 1
 samples_lognormal = rand(MyLogNormal(), 5000)
 # Cut off the tail for clearer visualisation
-histogram(samples_lognormal, bins=0:0.1:5; xlims=(0, 5))
+histogram(samples_lognormal; bins=0:0.1:5, xlims=(0, 5))
 ```
 
 How do we implement `logpdf` for our new distribution, though?
@@ -175,6 +175,7 @@ In this case, we had $y = \exp(x)$, so $\mathrm{d}x/\mathrm{d}y = 1/y$.
 (This equation is (11.5) in Bishop's textbook.)
 
 !!! note
+    
     The absolute value here takes care of the case where $f$ is a decreasing function, i.e., $f(x) > f(y)$ when $x < y$.
     You can try this out with the transformation $y = -\exp(x)$.
     If $a < b$, then $-\exp(a) > -\exp(b)$, and so you will have to swap the integration limits to ensure that the integral comes out positive.
@@ -215,15 +216,16 @@ where $\mathbf{J}^{-1}$ is the inverse of the Jacobian matrix.
 This is the same as equation (11.9) in Bishop.
 
 !!! note
+    
     Instead of inverting the original Jacobian matrix to get $\mathbf{J}^{-1}$, we could also use the Jacobian of the inverse function:
-
+    
     ```math
     \mathbf{J}_\text{inv} = \begin{pmatrix}
     \partial x_1/\partial y_1 & \partial x_1/\partial y_2 \\
     \partial x_2/\partial y_1 & \partial x_2/\partial y_2
     \end{pmatrix}.
     ```
-
+    
     As it turns out, these are entirely equivalent: the Jacobian of the inverse function is the inverse of the original Jacobian matrix.
 
 The rest of this section will be devoted to an example to show that this works, and contains some slightly less pretty mathematics.
@@ -335,10 +337,11 @@ q(y_1, y_2) &= p(x_1, x_2) \cdot |\det(\mathbf{J})| \\
 as desired.
 
 !!! note
+    
     We haven't yet explicitly accounted for the fact that $p(x_1, x_2)$ is 0 if either $x_1$ or $x_2$ are outside the range $(0, 1]$.
     For example, if this constraint on $x_1$ and $x_2$ were to result in inaccessible values of $y_1$ or $y_2$, then $q(y_1, y_2)$ should be 0 for those values.
     Formally, for the transformation $f: X \to Y$ where $X$ is the unit square (i.e. $0 < x_1, x_2 \leq 1$), $q(y_1, y_2)$ should only take the above value for the [image](https://en.wikipedia.org/wiki/Image_(mathematics)) of $f$, and anywhere outside of the image it should be 0.
-
+    
     In our case, the $\log(x_1)$ term in the transform varies between 0 and $\infty$, and the $\cos(2\pi x_2)$ term ranges from $-1$ to $1$.
     Hence $y_1$, which is the product of these two terms, ranges from $-\infty$ to $\infty$, and likewise for $y_2$.
     So the image of $f$ is the entire real plane, and we don't have to worry about this.

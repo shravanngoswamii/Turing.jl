@@ -76,14 +76,13 @@ To make the example more realistic, we generate data as random [Poisson](https:/
 Poisson-distributed data are common in ecology (for instance, counts of animals detected by a camera trap).
 We assume the Poisson rate parameter $\lambda$ is proportional to the underlying animal densities, with proportionality constant $q = 1.7$ (representing observation efficiency).
 
-
 ```@example 1
 sol = solve(prob, Tsit5(); saveat=0.1)
 q = 1.7
 odedata = rand.(Poisson.(q * Array(sol)))
 
 # Plot simulation and noisy observations.
-plot(sol, label=["Prey" "Predator"])
+plot(sol; label=["Prey" "Predator"])
 scatter!(sol.t, odedata'; color=[1 2], label="")
 ```
 
@@ -120,7 +119,7 @@ In the case of continuous observations (e.g. data derived from modelling chemica
     p = [α, β, γ, δ]
     predicted = solve(prob, Tsit5(); p=p, saveat=0.1, abstol=1e-6, reltol=1e-6)
     ϵ = 1e-5
-    
+
     # Observations.
     for i in eachindex(predicted.u)
         data[:, i] ~ arraydist(Poisson.(q .* predicted.u[i] .+ ϵ))
@@ -304,7 +303,9 @@ Now we define the Turing model for the Lotka–Volterra model with a delay, and 
 
     # Simulate Lotka–Volterra model.
     p = [α, β, γ, δ]
-    predicted = solve(prob, MethodOfSteps(Tsit5()); p=p, saveat=0.1, abstol=1e-6, reltol=1e-6)
+    predicted = solve(
+        prob, MethodOfSteps(Tsit5()); p=p, saveat=0.1, abstol=1e-6, reltol=1e-6
+    )
     ϵ = 1e-5
 
     # Observations.

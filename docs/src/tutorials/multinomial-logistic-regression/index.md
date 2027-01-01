@@ -56,7 +56,9 @@ This standardisation improves sampler efficiency by ensuring all features are on
 
 ```@example 1
 # Split our dataset 50%/50% into training/test sets.
-(train_features, train_target), (test_features, test_target) = splitobs(shuffleobs((X, Y)); at=0.5)
+(train_features, train_target), (test_features, test_target) = splitobs(
+    shuffleobs((X, Y)); at=0.5
+)
 
 # Standardise the features.
 dt = fit(ZScoreTransform, train_features; dims=2)
@@ -121,6 +123,7 @@ chain = sample(m, NUTS(), MCMCThreads(), 1_500, 3)
 ```
 
 !!! info "Sampling With Multiple Threads"
+    
     The `sample()` call above assumes that you have at least `nchains` threads available in your Julia instance.
     If you do not, the multiple chains will run sequentially, and you may notice a warning.
     For more information, see [the Turing documentation on sampling multiple chains.](../../core-functionality/index.md#Sampling-Multiple-Chains)
@@ -193,7 +196,7 @@ for s in 1:3
         "Percentage of `",
         species[s],
         "` predicted correctly: ",
-        mean(predictions[rows] .== test_target[rows])
+        mean(predictions[rows] .== test_target[rows]),
     )
 end
 ```

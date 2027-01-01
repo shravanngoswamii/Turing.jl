@@ -48,7 +48,6 @@ Here are the first five coin flips:
 data[1:5]
 ```
 
-
 ### Coin Flipping Without Turing
 
 The following example illustrates the effect of updating our beliefs with every piece of new evidence we observe.
@@ -184,7 +183,7 @@ nothing # hide
 We approximate the posterior distribution with 1000 samples:
 
 ```@example 1
-chain = sample(model, sampler, 2_000, progress=false);
+chain = sample(model, sampler, 2_000; progress=false);
 nothing # hide
 ```
 
