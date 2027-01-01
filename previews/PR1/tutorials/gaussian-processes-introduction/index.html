@@ -534,25 +534,25 @@ g(x) &amp; := \frac{1}{1 + e^{-x}}
     return (fx=f(d, jitter), f_latent=f_latent, y=y)
 end</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">putting_model (generic function with 2 methods)</code></pre><p>We first define an <code>AbstractGPs.GP</code>, which represents a distribution over functions, and is entirely separate from Turing.jl. We place a prior over its variance <code>v</code> and length-scale <code>l</code>. <code>f(d, jitter)</code> constructs the multivariate Gaussian comprising the random variables in <code>f</code> whose indices are in <code>d</code> (plus a bit of independent Gaussian noise with variance <code>jitter</code> – see <a href="https://juliagaussianprocesses.github.io/AbstractGPs.jl/dev/api/#FiniteGP-and-AbstractGP">the docs</a> for more details). <code>f(d, jitter)</code> has the type <code>AbstractMvNormal</code>, and is the bit of AbstractGPs.jl that implements the Distributions.jl interface, so it&#39;s legal to put it on the right-hand side of a <code>~</code>. From this you should deduce that <code>f_latent</code> is distributed according to a multivariate Gaussian. The remaining lines comprise standard Turing.jl code that is encountered in other tutorials and Turing documentation.</p><p>Before performing inference, we might want to inspect the prior that our model places over the data, to see whether there is anything obviously wrong. These kinds of prior predictive checks are straightforward to perform using Turing.jl, since it is possible to sample from the prior easily by just calling the model:</p><pre><code class="language-julia hljs">m = putting_model(Float64.(df.distance), df.n)
 m().y</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">19-element Vector{Int64}:
- 679
- 397
- 273
- 196
- 114
-  85
-  41
-  31
-  18
-  16
-  16
-  10
-  15
-  31
-  85
- 117
- 146
-  99
-  84</code></pre><p>We make use of this to see what kinds of datasets we simulate from the prior:</p><pre><code class="language-julia hljs">using Plots
+ 919
+ 449
+ 302
+ 228
+ 152
+ 131
+ 125
+  90
+  87
+  96
+  93
+  73
+  68
+  63
+  95
+  83
+  87
+  84
+  85</code></pre><p>We make use of this to see what kinds of datasets we simulate from the prior:</p><pre><code class="language-julia hljs">using Plots
 
 function plot_data(d, n, y, xticks, yticks)
     ylims = (0, round(maximum(n), RoundUp; sigdigits=2))
@@ -570,7 +570,7 @@ hists = map(1:20) do j
     yticks = rem(j, 5) == 1 ? :auto : nothing
     return plot_data(df.distance, df.n, m().y, xticks, yticks)
 end
-plot(hists...; layout=(4, 5))</code></pre><img src="index-73a131aa.svg" alt="Example block output"/><p>In this case, the only prior knowledge we is that the proportion of successful shots ought to decrease monotonically as the distance from the hole increases, which should show up in the data as the blue lines generally go down as we move from left to right on each graph. Unfortunately, there is not a simple way to enforce monotonicity in the samples from a GP, and we can see this in some of the plots above, so we must hope that we have enough data to ensure that this relationship holds approximately under the posterior. In any case, you can judge for yourself whether you think this is the most useful visualisation that we can perform; if you think there is something better to look at, please let us know!</p><p>Moving on, we generate samples from the posterior using the default <code>NUTS</code> sampler. We&#39;ll make use of <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake.jl</a>, as it has better performance than <a href="https://github.com/JuliaDiff/ForwardDiff.jl/">ForwardDiff.jl</a> on this example. See the <a href="../../usage/automatic-differentiation/">automatic differentiation docs</a> for more info.</p><pre><code class="language-julia hljs">using Random
+plot(hists...; layout=(4, 5))</code></pre><img src="index-fb74d66b.svg" alt="Example block output"/><p>In this case, the only prior knowledge we is that the proportion of successful shots ought to decrease monotonically as the distance from the hole increases, which should show up in the data as the blue lines generally go down as we move from left to right on each graph. Unfortunately, there is not a simple way to enforce monotonicity in the samples from a GP, and we can see this in some of the plots above, so we must hope that we have enough data to ensure that this relationship holds approximately under the posterior. In any case, you can judge for yourself whether you think this is the most useful visualisation that we can perform; if you think there is something better to look at, please let us know!</p><p>Moving on, we generate samples from the posterior using the default <code>NUTS</code> sampler. We&#39;ll make use of <a href="https://github.com/chalk-lab/Mooncake.jl">Mooncake.jl</a>, as it has better performance than <a href="https://github.com/JuliaDiff/ForwardDiff.jl/">ForwardDiff.jl</a> on this example. See the <a href="../../usage/automatic-differentiation/">automatic differentiation docs</a> for more info.</p><pre><code class="language-julia hljs">using Random
 using Mooncake: Mooncake
 
 m_post = m | (y=df.y,)
@@ -579,7 +579,7 @@ m_post = m | (y=df.y,)
 # Mooncake.jl for automatic differentiation&#39;. This struct is
 # reexported by Turing. However, you must also import
 # Mooncake itself which allows the AD call to execute.
-chn = sample(Xoshiro(123456), m_post, NUTS(; adtype=AutoMooncake()), 1_000, progress=false)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
+chn = sample(Xoshiro(123456), m_post, NUTS(; adtype=AutoMooncake()), 1_000; progress=false)</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi"><span class="sgr90">╭─</span><span class="sgr1">FlexiChain (1000 iterations, 1 chain)</span><span class="sgr90"> ───────────────────────────────────────╮</span>
 <span class="sgr90">│</span> <span class="sgr38_5" style="color:#ff875f">↓ iter  = 501:1500</span>                                                           <span class="sgr90">│</span>
 <span class="sgr90">│</span> <span class="sgr38_5" style="color:#0087d7">→ chain = 1:1</span>                                                                <span class="sgr90">│</span>
 <span class="sgr90">│</span>                                                                              <span class="sgr90">│</span>
@@ -599,4 +599,4 @@ samples = map(returned(m_post, chn)[1:10:end]) do x
 end
 p = plot()
 plot!(d_pred, reduce(hcat, samples); label=&quot;&quot;, color=:blue, alpha=0.2)
-scatter!(df.distance, df.y ./ df.n; label=&quot;&quot;, color=:red)</code></pre><img src="index-39c44c41.svg" alt="Example block output"/><p>We can see that the general trend is indeed down as the distance from the hole increases, and that if we move away from the data, the posterior uncertainty quickly inflates. This suggests that the model is probably going to do a reasonable job of interpolating between observed data, but less good a job at extrapolating to larger distances.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bayesian-time-series-analysis/">« Bayesian Time Series Analysis</a><a class="docs-footer-nextpage" href="../gaussian-process-latent-variable-models/">Gaussian Process Latent Variable Models »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 12:31">Thursday 31 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+scatter!(df.distance, df.y ./ df.n; label=&quot;&quot;, color=:red)</code></pre><img src="index-51f59054.svg" alt="Example block output"/><p>We can see that the general trend is indeed down as the distance from the hole increases, and that if we move away from the data, the posterior uncertainty quickly inflates. This suggests that the model is probably going to do a reasonable job of interpolating between observed data, but less good a job at extrapolating to larger distances.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bayesian-time-series-analysis/">« Bayesian Time Series Analysis</a><a class="docs-footer-nextpage" href="../gaussian-process-latent-variable-models/">Gaussian Process Latent Variable Models »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 17:34">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

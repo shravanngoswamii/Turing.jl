@@ -546,10 +546,10 @@ plot!(
     label=[&quot;f₁(t)&quot; &quot;f₂(t)&quot; &quot;f₃(t)&quot;],
     style=[:dot :dash :dashdot],
     linewidth=1,
-)</code></pre><img src="index-efd5fa56.svg" alt="Example block output"/><p>Even though we use simple components, combining them can give rise to fairly complex time series. In this time series, cyclic effects are just added on top of the trend. If we instead multiply the components the cyclic effects cause the series to oscillate between larger and larger values, since they get scaled by the trend.</p><pre><code class="language-julia hljs">g(t) = f₁(t) * f₂(t) * f₃(t)
+)</code></pre><img src="index-b2cc830d.svg" alt="Example block output"/><p>Even though we use simple components, combining them can give rise to fairly complex time series. In this time series, cyclic effects are just added on top of the trend. If we instead multiply the components the cyclic effects cause the series to oscillate between larger and larger values, since they get scaled by the trend.</p><pre><code class="language-julia hljs">g(t) = f₁(t) * f₂(t) * f₃(t)
 
 plot(g, tt; label=&quot;f(t)&quot;, title=&quot;Observed time series&quot;, legend=:topleft, linewidth=3)
-plot!([f₁, f₂, f₃], tt; label=[&quot;f₁(t)&quot; &quot;f₂(t)&quot; &quot;f₃(t)&quot;], linewidth=1)</code></pre><img src="index-9adda978.svg" alt="Example block output"/><p>Unlike <span>$f$</span>, <span>$g$</span> oscillates around <span>$0$</span> since it is being multiplied with sines and cosines. To let a multiplicative decomposition oscillate around the trend we could define it as <span>$\tilde{g}(t) = f₁(t) * (1 + f₂(t)) * (1 + f₃(t)),$</span> but for convenience we will leave it as is. The inference machinery is the same for both cases.</p><h2 id="Model-fitting"><a class="docs-heading-anchor" href="#Model-fitting">Model fitting</a><a id="Model-fitting-1"></a><a class="docs-heading-anchor-permalink" href="#Model-fitting" title="Permalink"></a></h2><p>Having discussed time series decomposition, let us fit a model to the time series above and recover the true parameters. Before building our model, we standardise the time axis to <span>$[0, 1]$</span> and subtract the max of the time series. This helps convergence while maintaining interpretability and the correct scales for the cyclic components.</p><pre><code class="language-julia hljs">σ_true = 0.35
+plot!([f₁, f₂, f₃], tt; label=[&quot;f₁(t)&quot; &quot;f₂(t)&quot; &quot;f₃(t)&quot;], linewidth=1)</code></pre><img src="index-40db9d7f.svg" alt="Example block output"/><p>Unlike <span>$f$</span>, <span>$g$</span> oscillates around <span>$0$</span> since it is being multiplied with sines and cosines. To let a multiplicative decomposition oscillate around the trend we could define it as <span>$\tilde{g}(t) = f₁(t) * (1 + f₂(t)) * (1 + f₃(t)),$</span> but for convenience we will leave it as is. The inference machinery is the same for both cases.</p><h2 id="Model-fitting"><a class="docs-heading-anchor" href="#Model-fitting">Model fitting</a><a id="Model-fitting-1"></a><a class="docs-heading-anchor-permalink" href="#Model-fitting" title="Permalink"></a></h2><p>Having discussed time series decomposition, let us fit a model to the time series above and recover the true parameters. Before building our model, we standardise the time axis to <span>$[0, 1]$</span> and subtract the max of the time series. This helps convergence while maintaining interpretability and the correct scales for the cyclic components.</p><pre><code class="language-julia hljs">σ_true = 0.35
 t = collect(tt[begin:3:end])
 t_min, t_max = extrema(t)
 x = (t .- t_min) ./ (t_max - t_min)
@@ -557,7 +557,7 @@ yf = f.(t) .+ σ_true .* randn(size(t))
 yf_max = maximum(yf)
 yf = yf .- yf_max
 
-scatter(x, yf; title=&quot;Standardised data&quot;, legend=false)</code></pre><img src="index-2d031abb.svg" alt="Example block output"/><p>Let us now build our model. We want to assume a linear trend, and cyclic effects. Encoding a linear trend is easy enough, but what about cyclical effects? We will take a scattergun approach, and create multiple cyclical features using both sine and cosine functions and let our inference machinery figure out which to keep. To do this, we define how long a one period should be, and create features in reference to said period. How long a period should be is problem dependent, but as an example let us say it is <span>$1$</span> year. If we then find evidence for a cyclic effect with a frequency of 2, that would mean a biannual effect. A frequency of 4 would mean quarterly etc. Since we are using synthetic data, we are simply going to let the period be 1, which is the entire length of the time series.</p><pre><code class="language-julia hljs">freqs = 1:10
+scatter(x, yf; title=&quot;Standardised data&quot;, legend=false)</code></pre><img src="index-b8da72ab.svg" alt="Example block output"/><p>Let us now build our model. We want to assume a linear trend, and cyclic effects. Encoding a linear trend is easy enough, but what about cyclical effects? We will take a scattergun approach, and create multiple cyclical features using both sine and cosine functions and let our inference machinery figure out which to keep. To do this, we define how long a one period should be, and create features in reference to said period. How long a period should be is problem dependent, but as an example let us say it is <span>$1$</span> year. If we then find evidence for a cyclic effect with a frequency of 2, that would mean a biannual effect. A frequency of 4 would mean quarterly etc. Since we are using synthetic data, we are simply going to let the period be 1, which is the entire length of the time series.</p><pre><code class="language-julia hljs">freqs = 1:10
 num_freqs = length(freqs)
 period = 1
 cyclic_features = [sinpi.(2 .* freqs&#39; .* x ./ period) cospi.(2 .* freqs&#39; .* x ./ period)]
@@ -567,7 +567,7 @@ freq_ptl = plot(
     cyclic_features[:, plot_freqs];
     label=permutedims([&quot;sin(2π$(f)x)&quot; for f in plot_freqs]),
     title=&quot;Cyclical features subset&quot;,
-)</code></pre><img src="index-b5dc6e96.svg" alt="Example block output"/><p>Having constructed the cyclical features, we can finally build our model. The model we will implement looks like this</p><p class="math-container">\[f(t) = \alpha + \beta_t t + \sum_{i=1}^F \beta_{\sin{},i} \sin{}(2\pi f_i t) + \sum_{i=1}^F \beta_{\cos{},i} \cos{}(2\pi f_i t),\]</p><p>with a Gaussian likelihood <span>$y \sim \mathcal{N}(f(t), \sigma^2)$</span>. For convenience we are treating the cyclical feature weights <span>$\beta_{\sin{},i}$</span> and <span>$\beta_{\cos{},i}$</span> the same in code and weight them with <span>$\beta_c$</span>. And just because it is so easy, we parameterise our model with the operation with which to apply the cyclic effects. This lets us use the exact same code for both additive and multiplicative models. Finally, we plot prior predictive samples to make sure our priors make sense.</p><pre><code class="language-julia hljs">@model function decomp_model(t, c, op)
+)</code></pre><img src="index-99bcaea4.svg" alt="Example block output"/><p>Having constructed the cyclical features, we can finally build our model. The model we will implement looks like this</p><p class="math-container">\[f(t) = \alpha + \beta_t t + \sum_{i=1}^F \beta_{\sin{},i} \sin{}(2\pi f_i t) + \sum_{i=1}^F \beta_{\cos{},i} \cos{}(2\pi f_i t),\]</p><p>with a Gaussian likelihood <span>$y \sim \mathcal{N}(f(t), \sigma^2)$</span>. For convenience we are treating the cyclical feature weights <span>$\beta_{\sin{},i}$</span> and <span>$\beta_{\cos{},i}$</span> the same in code and weight them with <span>$\beta_c$</span>. And just because it is so easy, we parameterise our model with the operation with which to apply the cyclic effects. This lets us use the exact same code for both additive and multiplicative models. Finally, we plot prior predictive samples to make sure our priors make sense.</p><pre><code class="language-julia hljs">@model function decomp_model(t, c, op)
     α ~ Normal(0, 10)
     βt ~ Normal(0, 2)
     βc ~ MvNormal(Zeros(size(c, 2)), I)
@@ -584,7 +584,7 @@ y_prior_samples = mapreduce(hcat, 1:100) do _
     rand(decomp_model(t, cyclic_features, +))[@varname(y)]
 end
 plot(t, y_prior_samples; linewidth=1, alpha=0.5, color=1, label=&quot;&quot;, title=&quot;Prior samples&quot;)
-scatter!(t, yf; color=2, label=&quot;Data&quot;)</code></pre><img src="index-922a99ef.svg" alt="Example block output"/><p>With the model specified and with a reasonable prior we can now let Turing decompose the time series for us!</p><pre><code class="language-julia hljs">function mean_ribbon(chn)
+scatter!(t, yf; color=2, label=&quot;Data&quot;)</code></pre><img src="index-d4be1fe2.svg" alt="Example block output"/><p>With the model specified and with a reasonable prior we can now let Turing decompose the time series for us!</p><pre><code class="language-julia hljs">function mean_ribbon(chn)
     subsetted_chn = chn[[@varname(y)]]
     low = Array(quantile(subsetted_chn, 0.025))
     up = Array(quantile(subsetted_chn, 0.975))
@@ -631,8 +631,8 @@ function plot_fit(x, y, decomp, ymax)
     return trend_plt, cyclic_plt
 end
 
-model = decomp_model(x, cyclic_features, +) | (; y = yf)
-chain = sample(model, NUTS(), 2000, progress=false)
+model = decomp_model(x, cyclic_features, +) | (; y=yf)
+chain = sample(model, NUTS(), 2000; progress=false)
 yf_samples = predict(decondition(model), chain)
 m, conf = mean_ribbon(yf_samples)
 
@@ -649,7 +649,7 @@ scatter!(predictive_plt, t, yf .+ yf_max; color=2, label=&quot;Data&quot;, legen
 
 decomp = returned(model, chain)
 decomposed_plt = plot_fit(t, yf, decomp, yf_max)
-plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))</code></pre><img src="index-a6fc8943.svg" alt="Example block output"/><p>Inference is successful and the posterior beautifully captures the data. We see that the least squares linear fit deviates somewhat from the posterior trend. Since our model takes cyclic effects into account separately, we get a better estimate of the true overall trend than if we would have just fitted a line. But what frequency content did the model identify? Let&#39;s start by wrangling the data into a nice format for plotting:</p><pre><code class="language-julia hljs">import DimensionalData as DD
+plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))</code></pre><img src="index-6b49f5eb.svg" alt="Example block output"/><p>Inference is successful and the posterior beautifully captures the data. We see that the least squares linear fit deviates somewhat from the posterior trend. Since our model takes cyclic effects into account separately, we get a better estimate of the true overall trend than if we would have just fitted a line. But what frequency content did the model identify? Let&#39;s start by wrangling the data into a nice format for plotting:</p><pre><code class="language-julia hljs">import DimensionalData as DD
 
 function get_cyclic_coefficients(chain)
     βc = chain[@varname(βc), stack=true]   # iters x chains x params
@@ -663,16 +663,16 @@ end
   <span class="sgr38_5" style="color:#ff875f">↓ iter</span> Sampled{Int64} <span class="sgr38_5" style="color:#ff875f">1001:3000</span> <span class="sgr38_5" style="color:#808080">ForwardOrdered</span> <span class="sgr38_5" style="color:#808080">Regular</span> <span class="sgr38_5" style="color:#808080">Points</span>,
   <span class="sgr38_5" style="color:#0087d7">→ freq</span> Sampled{Int64} <span class="sgr38_5" style="color:#0087d7">1:20</span> <span class="sgr38_5" style="color:#808080">ForwardOrdered</span> <span class="sgr38_5" style="color:#808080">Regular</span> <span class="sgr38_5" style="color:#808080">Points</span>
 <span class="sgr90">└─────────────────────────────────────────────────────────────────┘</span>
-    <span class="sgr38_5" style="color:#ff875f">↓</span> <span class="sgr38_5" style="color:#0087d7">→</span>   <span class="sgr38_5" style="color:#0087d7">1</span>         <span class="sgr38_5" style="color:#0087d7">2</span>        …  <span class="sgr38_5" style="color:#0087d7">18</span>         <span class="sgr38_5" style="color:#0087d7">19</span>          <span class="sgr38_5" style="color:#0087d7">20</span>
- <span class="sgr38_5" style="color:#ff875f">1001</span>    -0.68416   4.82913      0.224957   0.16602    -0.127893
- <span class="sgr38_5" style="color:#ff875f">1002</span>    -0.309518  4.92405      0.225529   0.0597567  -0.00232001
- <span class="sgr38_5" style="color:#ff875f">1003</span>    -0.636654  4.70507      0.242669   0.113934   -0.135563
- <span class="sgr38_5" style="color:#ff875f">1004</span>    -0.597653  4.79495      0.236092   0.0766397  -0.0529935
-    ⋮                        ⋱                          ⋮
- <span class="sgr38_5" style="color:#ff875f">2997</span>    -0.700337  4.78119      0.161706   0.116601   -0.0107353
- <span class="sgr38_5" style="color:#ff875f">2998</span>    -0.542442  4.68847      0.149561   0.154288   -0.0442615
- <span class="sgr38_5" style="color:#ff875f">2999</span>    -0.633147  4.76029      0.147658   0.145951   -0.16553
- <span class="sgr38_5" style="color:#ff875f">3000</span>    -0.669403  4.63159  …   0.247843   0.028383   -0.0290189</code></pre><pre><code class="language-julia hljs">function plot_cyclic_features(βsin, βcos)
+    <span class="sgr38_5" style="color:#ff875f">↓</span> <span class="sgr38_5" style="color:#0087d7">→</span>   <span class="sgr38_5" style="color:#0087d7">1</span>         <span class="sgr38_5" style="color:#0087d7">2</span>        …  <span class="sgr38_5" style="color:#0087d7">18</span>         <span class="sgr38_5" style="color:#0087d7">19</span>           <span class="sgr38_5" style="color:#0087d7">20</span>
+ <span class="sgr38_5" style="color:#ff875f">1001</span>    -0.469107  4.89626      0.215993   0.201952    -0.0244902
+ <span class="sgr38_5" style="color:#ff875f">1002</span>    -0.609325  4.74498      0.19059    0.0647269   -0.0601678
+ <span class="sgr38_5" style="color:#ff875f">1003</span>    -0.363163  4.8922       0.237102   0.0226086   -0.0996819
+ <span class="sgr38_5" style="color:#ff875f">1004</span>    -0.524595  4.81889      0.290404   0.00771139  -0.0196084
+    ⋮                        ⋱                           ⋮
+ <span class="sgr38_5" style="color:#ff875f">2997</span>    -0.683385  4.75799      0.26637    0.145333     0.00376221
+ <span class="sgr38_5" style="color:#ff875f">2998</span>    -0.749397  4.7544       0.180139   0.0421724   -0.100367
+ <span class="sgr38_5" style="color:#ff875f">2999</span>    -0.816532  4.63929      0.195562   0.161936    -0.00909863
+ <span class="sgr38_5" style="color:#ff875f">3000</span>    -0.751592  4.74621  …   0.198604   0.106932     0.0346139</code></pre><pre><code class="language-julia hljs">function plot_cyclic_features(βsin, βcos)
     labels = permutedims([&quot;$i&quot; for i in freqs])
     colors = collect(freqs)&#39;
     style = reshape([i &lt;= 10 ? :solid : :dash for i in 1:length(labels)], 1, :)
@@ -705,14 +705,14 @@ end
     )
 end
 
-plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])</code></pre><img src="index-1ca889be.svg" alt="Example block output"/><p>Plotting the posterior over the cyclic features reveals that the model managed to extract the true frequency content.</p><p>Since we wrote our model to accept a combining operator, we can easily run the same analysis for a multiplicative model.</p><pre><code class="language-julia hljs">yg = g.(t) .+ σ_true .* randn(size(t))
+plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])</code></pre><img src="index-b282da44.svg" alt="Example block output"/><p>Plotting the posterior over the cyclic features reveals that the model managed to extract the true frequency content.</p><p>Since we wrote our model to accept a combining operator, we can easily run the same analysis for a multiplicative model.</p><pre><code class="language-julia hljs">yg = g.(t) .+ σ_true .* randn(size(t))
 
 y_prior_samples = mapreduce(hcat, 1:100) do _
     rand(decomp_model(t, cyclic_features, .*))[@varname(y)]
 end
 plot(t, y_prior_samples; linewidth=1, alpha=0.5, color=1, label=&quot;&quot;, title=&quot;Prior samples&quot;)
-scatter!(t, yf; color=2, label=&quot;Data&quot;)</code></pre><img src="index-00442064.svg" alt="Example block output"/><pre><code class="language-julia hljs">model = decomp_model(x, cyclic_features, .*) | (; y = yg)
-chain = sample(model, NUTS(), 2000, progress=false)
+scatter!(t, yf; color=2, label=&quot;Data&quot;)</code></pre><img src="index-1592e7a7.svg" alt="Example block output"/><pre><code class="language-julia hljs">model = decomp_model(x, cyclic_features, .*) | (; y=yg)
+chain = sample(model, NUTS(), 2000; progress=false)
 yg_samples = predict(decondition(model), chain)
 m, conf = mean_ribbon(yg_samples)
 predictive_plt = plot(
@@ -728,5 +728,5 @@ scatter!(predictive_plt, t, yg; color=2, label=&quot;Data&quot;, legend=:topleft
 
 decomp = returned(model, chain)
 decomposed_plt = plot_fit(t, yg, decomp, 0)
-plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))</code></pre><img src="index-3a07e866.svg" alt="Example block output"/><p>The model fits! What about the inferred cyclic components?</p><pre><code class="language-julia hljs">βc = get_cyclic_coefficients(chain)
-plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])</code></pre><img src="index-21917821.svg" alt="Example block output"/><p>While a multiplicative model does manage to fit the data, it does not recover the true parameters for this dataset.</p><h2 id="Wrapping-up"><a class="docs-heading-anchor" href="#Wrapping-up">Wrapping up</a><a id="Wrapping-up-1"></a><a class="docs-heading-anchor-permalink" href="#Wrapping-up" title="Permalink"></a></h2><p>In this tutorial we have seen how to implement and fit time series models using additive and multiplicative decomposition. We also saw how to visualise the model fit, and how to interpret learned cyclical components.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../probabilistic-pca/">« Probabilistic PCA</a><a class="docs-footer-nextpage" href="../gaussian-processes-introduction/">Gaussian Processes: Introduction »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 12:34">Thursday 31 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+plot(predictive_plt, decomposed_plt...; layout=(3, 1), size=(700, 1000))</code></pre><img src="index-c3a3980d.svg" alt="Example block output"/><p>The model fits! What about the inferred cyclic components?</p><pre><code class="language-julia hljs">βc = get_cyclic_coefficients(chain)
+plot_cyclic_features(βc[:, begin:num_freqs], βc[:, (num_freqs + 1):end])</code></pre><img src="index-48b3b219.svg" alt="Example block output"/><p>While a multiplicative model does manage to fit the data, it does not recover the true parameters for this dataset.</p><h2 id="Wrapping-up"><a class="docs-heading-anchor" href="#Wrapping-up">Wrapping up</a><a id="Wrapping-up-1"></a><a class="docs-heading-anchor-permalink" href="#Wrapping-up" title="Permalink"></a></h2><p>In this tutorial we have seen how to implement and fit time series models using additive and multiplicative decomposition. We also saw how to visualise the model fit, and how to interpret learned cyclical components.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../probabilistic-pca/">« Probabilistic PCA</a><a class="docs-footer-nextpage" href="../gaussian-processes-introduction/">Gaussian Processes: Introduction »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 17:34">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

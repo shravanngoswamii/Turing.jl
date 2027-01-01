@@ -605,15 +605,11 @@ n_features = 4
 # latent dimension for GP case
 ndim = 4;</code></pre><pre><code class="language-julia hljs">ppca = pPCA(dat[1:n_data, 1:n_features])
 chain_ppca = sample(ppca, NUTS(; adtype=AutoMooncake()), 1000);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌ Info: Found initial step size
-└   ϵ = 0.4
-┌ Warning: There were 1 divergent transitions. Consider reparameterising your model or using a smaller step size. For adaptive samplers such as NUTS and HMCDA, consider increasing `target_accept`.
-└ @ Turing.Inference ~/work/Turing.jl/Turing.jl/src/mcmc/hmc.jl:515</code></pre><pre><code class="language-julia hljs"># we extract the posterior mean estimates of the parameters from the chain
+└   ϵ = 0.4</code></pre><pre><code class="language-julia hljs"># we extract the posterior mean estimates of the parameters from the chain
 z_mean = mean(chain_ppca[@varname(z)])
-scatter(z_mean[1, :], z_mean[2, :]; group=labels[1:n_data], xlabel=L&quot;z_1&quot;, ylabel=L&quot;z_2&quot;)</code></pre><img src="index-2339ab70.svg" alt="Example block output"/><p>We can see that the pPCA fails to distinguish the groups. This is due to the non-linearities that we introduced, as without them the groups can be clearly distinguished using pPCA (see the pPCA tutorial).</p><p>Let&#39;s try the same with our linear kernel GPLVM model.</p><pre><code class="language-julia hljs">gplvm_linear = GPLVM_linear(dat[1:n_data, 1:n_features], ndim)
+scatter(z_mean[1, :], z_mean[2, :]; group=labels[1:n_data], xlabel=L&quot;z_1&quot;, ylabel=L&quot;z_2&quot;)</code></pre><img src="index-c4cbacc8.svg" alt="Example block output"/><p>We can see that the pPCA fails to distinguish the groups. This is due to the non-linearities that we introduced, as without them the groups can be clearly distinguished using pPCA (see the pPCA tutorial).</p><p>Let&#39;s try the same with our linear kernel GPLVM model.</p><pre><code class="language-julia hljs">gplvm_linear = GPLVM_linear(dat[1:n_data, 1:n_features], ndim)
 chain_linear = sample(gplvm_linear, NUTS(; adtype=AutoMooncake()), 500);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌ Info: Found initial step size
-└   ϵ = 0.025
-┌ Warning: There were 1 divergent transitions. Consider reparameterising your model or using a smaller step size. For adaptive samplers such as NUTS and HMCDA, consider increasing `target_accept`.
-└ @ Turing.Inference ~/work/Turing.jl/Turing.jl/src/mcmc/hmc.jl:515</code></pre><pre><code class="language-julia hljs"># we extract the posterior mean estimates of the parameters from the chain
+└   ϵ = 0.025</code></pre><pre><code class="language-julia hljs"># we extract the posterior mean estimates of the parameters from the chain
 z_mean = mean(chain_linear[@varname(Z)])
 alpha_mean = mean(chain_linear[@varname(α)])
 
@@ -626,9 +622,7 @@ scatter(
     ylabel=L&quot;z_{\mathrm{ard}_2}&quot;,
 )</code></pre><p>We can see that similar to the pPCA case, the linear kernel GPLVM fails to distinguish between the groups.</p><p>Finally, we demonstrate that by changing the kernel to a non-linear function, we are able to separate the data again.</p><pre><code class="language-julia hljs">gplvm = GPLVM(dat[1:n_data, 1:n_features], ndim)
 chain_gplvm = sample(gplvm, NUTS(; adtype=AutoMooncake()), 500);</code></pre><pre class="documenter-example-output"><code class="nohighlight hljs ansi">┌ Info: Found initial step size
-└   ϵ = 0.05
-┌ Warning: There were 2 divergent transitions. Consider reparameterising your model or using a smaller step size. For adaptive samplers such as NUTS and HMCDA, consider increasing `target_accept`.
-└ @ Turing.Inference ~/work/Turing.jl/Turing.jl/src/mcmc/hmc.jl:515</code></pre><pre><code class="language-julia hljs">z_mean = mean(chain_gplvm[@varname(Z)])
+└   ϵ = 0.2</code></pre><pre><code class="language-julia hljs">z_mean = mean(chain_gplvm[@varname(Z)])
 alpha_mean = mean(chain_gplvm[@varname(α)])
 
 alpha1, alpha2 = partialsortperm(alpha_mean, 1:2; rev=true)
@@ -638,9 +632,9 @@ scatter(
     group=labels[1:n_data],
     xlabel=L&quot;z_{\mathrm{ard}_1}&quot;,
     ylabel=L&quot;z_{\mathrm{ard}_2}&quot;,
-)</code></pre><img src="index-d56f62d0.svg" alt="Example block output"/><pre><code class="language-julia hljs">let
+)</code></pre><img src="index-f430adec.svg" alt="Example block output"/><pre><code class="language-julia hljs">let
     @assert abs(
         mean(z_mean[alpha1, labels[1:n_data] .== &quot;setosa&quot;]) -
         mean(z_mean[alpha1, labels[1:n_data] .!= &quot;setosa&quot;]),
     ) &gt; 0.5
-end</code></pre><p>Now, the split between the two groups is visible again.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../gaussian-processes-introduction/">« Gaussian Processes: Introduction</a><a class="docs-footer-nextpage" href="../../contributing/start-contributing/">Start Contributing »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Thursday 31 December 2026 12:34">Thursday 31 December 2026</span>. Using Julia version 1.11.9.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+end</code></pre><p>Now, the split between the two groups is visible again.</p></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../gaussian-processes-introduction/">« Gaussian Processes: Introduction</a><a class="docs-footer-nextpage" href="../../contributing/start-contributing/">Start Contributing »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Friday 1 January 2027 17:34">Friday 1 January 2027</span>. Using Julia version 1.13.6.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
